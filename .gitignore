@@ -13,6 +13,10 @@
 **/.opencode/
 **/.pi/
 
+# run-apps skill runtime state (kubeconfig, scoped tokens, port-forward pids)
+**/.agents/runtime/
+**/__pycache__/
+
 # isolated storybook gallery (spec prototype) — deps and static build stay out of git
 **/.storybook/node_modules/
 **/.storybook/storybook-static/
