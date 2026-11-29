@@ -152,7 +152,7 @@ CATALOG = App(
     name="catalog",
     port=8080,
     realm="catalog",
-    suite="e2e/healthcheck.hurl",
+    suite="e2e/healthcheck.prove.md",
     users=(
         ("author", "catalog-author-client"),
         ("reviewer", "catalog-reviewer-client"),
@@ -207,7 +207,7 @@ SHOPPING = App(
     name="shopping",
     port=8082,
     realm="shopping",
-    suite="e2e/healthcheck.hurl",
+    suite="e2e/healthcheck.prove.md",
     users=(
         ("customer", "customer-client"),
         ("service", "shopping-service-client"),
@@ -1537,6 +1537,19 @@ def warm_up(app: App, token: str) -> None:
 
 def cmd_test(args) -> int:
     chosen = targets(args.service)
+    for app in chosen:
+        if app.suite.endswith(".prove.md"):
+            # The suites are prove scenarios now, and prove needs the runner's token/date
+            # wiring (`run-prove.sh`), not hurl's --variable list.
+            runner = WORKSPACE / "run-prove.sh"
+            if not runner.exists():
+                raise Fail(f"{app.name}: {runner.relative_to(WORKSPACE)} is missing")
+            result = run([str(runner), app.name], check=False, timeout=1800)
+            print(tail((result.stdout or "") + (result.stderr or ""), 20), flush=True)
+            if result.returncode != 0:
+                raise Fail(f"{app.name}: prove suite failed (exit {result.returncode})")
+            ok(f"{app.name}: prove suite green (twice)")
+            return 0
     for app in chosen:
         if not app.configured:
             raise Fail(

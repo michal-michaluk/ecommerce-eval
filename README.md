@@ -49,3 +49,24 @@ cd services/catalog
 ```
 
 Prerequisites per service are documented in its `docs/tech-update.md`.
+
+## Contracts — prove scenarios
+
+Every executable contract is a plain-markdown `prove` scenario (`*.prove.md`), never a hand-typed
+request list: the document *is* the test, every response is compared as a whole document, and every
+value a service generates is captured and referenced instead of written down.
+
+```bash
+./run-prove.sh all              # catalog | fulfillment | shopping | basket | all
+```
+
+The runner starts nothing: it checks the cluster is GREEN, mints the Keycloak tokens, derives the two
+delivery-estimate dates, and runs each scenario of the target **twice**, back to back, failing non-zero
+if either pass fails. From the host it re-executes itself in the sandbox, where the cluster lives.
+`prove validate <scenario>` is the offline gate — no cluster, no tokens. Where a service and its suite
+disagree, the runner reports it instead of hiding it: catalog carries no element-12 surface on this
+branch, and fulfillment has no warehouse adapter wired, so both stop at their first claim.
+
+`docs/specs/basket/prototypes/prove-local.sh` remains the single-purpose runner for the basket contract
+(it also asserts prove's variable precedence); `run-prove.sh basket` is the same contract without that
+assertion.
