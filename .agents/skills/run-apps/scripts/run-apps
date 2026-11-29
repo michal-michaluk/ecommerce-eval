@@ -1445,6 +1445,12 @@ def cmd_stop(args) -> int:
     save_state(state)
     ok("; ".join(stopped) if stopped else "none running")
 
+    if NATIVE:
+        step("native k3s")
+        stopped = run(["sudo", "-n", "/usr/local/bin/k3s-cluster-down"], check=False, timeout=120)
+        if stopped.returncode != 0:
+            raise Fail(f"k3s-cluster-down failed:\n{tail((stopped.stdout or '') + (stopped.stderr or ''))}")
+        ok("native k3s stopped")
     step(f"cluster container {CLUSTER}")
     for name in (CLUSTER, *LEGACY_CLUSTERS):
         # `podman rm -f` exits 0 for a container that never existed, so ask first what is there.
