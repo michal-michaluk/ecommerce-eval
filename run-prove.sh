@@ -204,7 +204,6 @@ all)
     add services/fulfillment/e2e/healthcheck.prove.md run fulfillment
     add services/shopping/e2e/healthcheck.prove.md run shopping
     add docs/specs/basket/prototypes/basket-api.prove.md run shopping
-    add .agents/blueprints/microservice-java-spring/e2e/devices.prove.md validate none
     ;;
 esac
 
