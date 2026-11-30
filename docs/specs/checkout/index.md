@@ -86,7 +86,7 @@ Not applicable — the operator deliberately skipped initialising `docs/adr/01-s
 
 ## Scope
 
-**In scope** — the fifteen elements in §Elements, i.e. every capability 1–15 above plus the three consumed integrations and the intake change that carry them.
+**In scope** — the fifteen elements in §Elements, i.e. every capability 1–15 above plus the three consumed integrations and the intake change that carry them. Elements 01 and 02 are delivered as their wire contract plus the Storybook prototype that already exists; this repository carries no frontend, so no view code is built (D41).
 
 **Deferred** (detached, one issue each):
 

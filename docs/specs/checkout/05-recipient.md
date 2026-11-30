@@ -76,8 +76,10 @@ events) — and the stored data is read when the order is composed (element 06) 
 - **RULE-1 One recipient, owned here, kept under two keys.** `CheckoutProcess` holds exactly one recipient, keyed by
   the `basketId` of the handover it belongs to; it is written by the customer and read by the order composition. Beside it the
   slice keeps the customer's **last used recipient** in its own `last_recipient` store, keyed by `customerId`, written in the
-  same transaction that creates the order (the freeze, `open → confirmed`, element 03 RULE-13; element 15 §Change list creates
-  the store) and read by the prefill of the next checkout — a checkout's own store, not a CRM one. Both keys are needed for D14's
+  same transaction as the `ordered` transition (element 03 RULE-13; element 15 §Change list creates the store) and read by the
+  prefill of the next checkout — a checkout's own store, not a CRM one. Writing it at `ordered` rather than at the freeze keeps
+  a checkout released to `open` by a definite fulfilment refusal from leaving behind a recipient for an order that does not
+  exist (D38, D42). Both keys are needed for D14's
   two halves: "stored with the order-in-progress" is the
   `basketId` key, "reused on the next visit" is the `customerId` key, because the basket a checkout hangs on is archived by
   the order (D23) and a new basket would otherwise start with an empty form. The CRM is **one source of a prefill**,
