@@ -1,0 +1,3 @@
+# deps are installed here (`npm install` in this directory), pinned exactly in package.json and resolved
+# through package-lock.json — the checkout gallery is not allowed to borrow another storybook's node_modules
+node_modules
