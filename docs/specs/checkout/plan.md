@@ -125,10 +125,10 @@ Session: `2026-11-30T19:16:24Z` · branch `feat/checkout-spec` (spec `e2dc14d`) 
 - **review_prompt:** Review the work in `/Users/michal/workspace/bottega-ai-mind/eval/ecommerce`; do not inspect any other repository; if a premise below is false, say so and stop. Check that the port takes exactly the three request members, that determinism holds (same input → same output), that the three failure modes are configuration-driven and distinct, and that no rounding or tolerance enters the amount comparison. Report only.
 
 #### offer-price-read
-- **Goal:** the slice's own `OfferSnapshotRead` port and fixture — one batched read, `OfferSnapshot(offerId, productNumber?, name?, currentPrice, discount, availability, readAt)`, omitted ids and read failures distinguished, `catalog: price-changed` / `catalog: unavailable` faults by configuration (D46).
+- **Goal:** the slice's own `OfferSnapshotRead` port and fixture — one batched read, `OfferSnapshot(offerId, productNumber?, name?, currentPrice?, discount?, availability, readAt?)` — the pair and the instant absent together on a failed read (D52), omitted ids and read failures distinguished, `catalog: price-changed` / `catalog: unavailable` faults by configuration (D46), the fixture's seeds a constructor parameter (D53).
 - **Executor:** general
 - **Docs:** `14-offer-price-read.md` (§Port, failure table, Q20/Q21/D39); `08-checkout-repricing.md` RULE-3/4/B-1…B-4; `10-checkout-guard.md` C5; D39, D46; `docs/arch/microservice-java-spring/{ports,domain-model-policy}.md`
-- **IN / OUT:** IN: `kernel/{Money,Availability,Handover}`; OUT: `checkout/{OfferSnapshotRead,OfferSnapshot,FixtureOfferSnapshotRead}.java`, `src/test/java/shop/shopping/checkout/OfferSnapshotReadTest.java`. NOT `application.yml`, NOT the repricing calculation
+- **IN / OUT:** IN: `kernel/{Money,Availability,Handover}`; OUT: `checkout/{OfferSnapshotRead,OfferSnapshot,FixtureOfferSnapshotRead,OfferSnapshotReadConfiguration}.java`, `src/test/java/shop/shopping/checkout/OfferSnapshotReadTest.java`. NOT `application.yml`, NOT the repricing calculation
 - **checks:**
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && ./gradlew test --tests '*OfferSnapshot*'`
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && sqt check .`
