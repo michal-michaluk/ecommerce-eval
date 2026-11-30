@@ -1,0 +1,74 @@
+{
+  "flows": [
+    {
+      "name": "default: every control of the view — address, methods, delivery point, price change, blocked — ending at the placed order and its duplicate",
+      "start": "checkout-default--default",
+      "steps": [
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#cancel-recipient", "expect": "checkout-default--default" },
+        { "click": "#more-methods", "expect": "checkout-delivery-options--default" },
+        { "click": "#fewer-methods", "expect": "checkout-default--default" },
+        { "click": "#change-point", "expect": "checkout-delivery-options--default" },
+        { "click": "#method-onebox", "expect": "checkout-default--default" },
+        { "click": "#delivery-banner", "expect": "checkout-delivery-options--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#save-recipient", "expect": "checkout-default--default" },
+        { "click": "#proto-price", "expect": "checkout-price-changed--default" },
+        { "click": "#proto-blocked", "expect": "checkout-blocked--default" },
+        { "click": "#more-methods", "expect": "checkout-delivery-options--default" },
+        { "click": "#confirm", "expect": "checkout-placed--default" },
+        { "click": "#proto-duplicate", "expect": "checkout-duplicate--default" },
+        { "click": "#back", "expect": "checkout-placed--default" }
+      ]
+    },
+    {
+      "name": "price changed: every method of leaving it — its three delivery links, its address link, blocked — ending at the placed order",
+      "start": "checkout-price-changed--default",
+      "steps": [
+        { "click": "#change-point", "expect": "checkout-delivery-options--default" },
+        { "click": "#proto-price", "expect": "checkout-price-changed--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#proto-price", "expect": "checkout-price-changed--default" },
+        { "click": "#more-methods", "expect": "checkout-delivery-options--default" },
+        { "click": "#proto-price", "expect": "checkout-price-changed--default" },
+        { "click": "#delivery-banner", "expect": "checkout-delivery-options--default" },
+        { "click": "#proto-blocked", "expect": "checkout-blocked--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#delivery-banner", "expect": "checkout-delivery-options--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#save-recipient", "expect": "checkout-default--default" },
+        { "click": "#proto-blocked", "expect": "checkout-blocked--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#cancel-recipient", "expect": "checkout-default--default" },
+        { "click": "#confirm", "expect": "checkout-placed--default" },
+        { "click": "#proto-duplicate", "expect": "checkout-duplicate--default" },
+        { "click": "#back", "expect": "checkout-placed--default" }
+      ]
+    },
+    {
+      "name": "recipient edit: to blocked, out through the delivery banner, to the options and the price change, then confirm the changed price",
+      "start": "checkout-recipient-edit--default",
+      "steps": [
+        { "click": "#proto-blocked", "expect": "checkout-blocked--default" },
+        { "click": "#delivery-banner", "expect": "checkout-delivery-options--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#more-methods", "expect": "checkout-delivery-options--default" },
+        { "click": "#change-address", "expect": "checkout-recipient-edit--default" },
+        { "click": "#change-point", "expect": "checkout-delivery-options--default" },
+        { "click": "#proto-price", "expect": "checkout-price-changed--default" },
+        { "click": "#confirm", "expect": "checkout-placed--default" },
+        { "click": "#proto-duplicate", "expect": "checkout-duplicate--default" },
+        { "click": "#back", "expect": "checkout-placed--default" }
+      ]
+    },
+    {
+      "name": "recipient edit straight to confirm (the form's values as rendered) and the duplicate",
+      "start": "checkout-recipient-edit--default",
+      "steps": [
+        { "click": "#confirm", "expect": "checkout-placed--default" },
+        { "click": "#proto-duplicate", "expect": "checkout-duplicate--default" },
+        { "click": "#back", "expect": "checkout-placed--default" }
+      ]
+    }
+  ]
+}

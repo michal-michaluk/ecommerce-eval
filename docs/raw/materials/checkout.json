@@ -1,0 +1,174 @@
+{
+  "source": "docs/raw/checkout.png",
+  "sourceKind": "single screenshot of a checkout page (3832x5962 px), portrait, full page",
+  "capturedUi": "Allegro checkout ('Dostawa i płatność'), Poland, currency PLN, language pl",
+  "note": "Every visible piece of information is represented. `checkout` is the checkout page ordered as the page orders it — recipient, shipment, delivery, payment, discounts, summary; `pageFurniture` is everything on the screenshot that is not the checkout; `derivedChecks` holds arithmetic and reading ambiguities found while transcribing; `notPresent` lists what a checkout page usually shows and this one does not.",
+
+  "checkout": {
+    "title": "Dostawa i płatność",
+
+    "smartOffer": {
+      "heading": "Twój Smart! wygasa",
+      "brand": "allegro SMART!",
+      "body": "Kup Smart! i ciesz się darmową dostawą przy zakupach od jednego sprzedającego od 49,90 zł.",
+      "bodyAction": "Sprawdź szczegóły",
+      "card": {
+        "term": "12 miesięcy",
+        "benefit": "darmowe dostawy i zwroty bez limitu",
+        "badge": "POLECANY",
+        "price": { "amount": 59.9, "currency": "PLN" },
+        "priceNote": "3x1 PŁATNE",
+        "action": "WYBIERZ"
+      }
+    },
+
+    "recipient": {
+      "heading": "Odbiorca przesyłki",
+      "name": "Michał Michaluk",
+      "addressLines": ["Żwirki i Wigury 7/9", "54-621 Wrocław", "Polska"],
+      "phone": "+48504773082",
+      "changeAction": "ZMIEŃ ADRES",
+      "invoice": {
+        "question": "Potrzebujesz faktury do zamówienia?",
+        "control": "checkbox",
+        "checked": false,
+        "label": "Chcę otrzymać fakturę",
+        "helper": "Jeżeli w tym kroku nie podasz NIP-u i innych danych firmowych, możesz nie otrzymać faktury za ten zakup."
+      }
+    },
+
+    "shipments": [
+      {
+        "label": "Przesyłka 1 z 1",
+        "seller": "UGREEN POLSKA",
+        "sellerKind": "Firma",
+        "itemCount": 2,
+        "shipmentTotal": { "amount": 162.92, "currency": "PLN", "label": "162,92 zł" },
+        "itemImages": [
+          { "type": "product-photo", "count": 2 }
+        ],
+        "expandAction": { "label": "Rozwiń szczegóły zakupu", "state": "collapsed" }
+      }
+    ],
+
+    "delivery": {
+      "banner": {
+        "text": "Wybierz wygodną dostawę Allegro Delivery!",
+        "action": "Sprawdź"
+      },
+      "heading": "Dostawa",
+      "chosen": {
+        "method": "Allegro Delivery",
+        "pointName": "Allegro One Box",
+        "pointAddress": "Żwirki i Wigury 11",
+        "promise": "dostawa jutro – kup do 17:50",
+        "distance": "54 m od adresu",
+        "pointDescription": "Opis: Zielony automat przy parkingu płatnym",
+        "openingHours": "Godziny otwarcia: całodobowo",
+        "changePointAction": "Zmień punkt",
+        "price": { "amount": 10.49, "currency": "PLN", "label": "10,49 zł", "struck": true },
+        "smartPrice": { "badge": "SMART", "amount": 0.0, "currency": "PLN", "label": "0,00 zł" }
+      },
+      "moreMethodsControl": { "label": "POKAŻ WIĘCEJ METOD DOSTAW", "icon": "chevron-down" },
+      "purchaseNotes": {
+        "label": "Uwagi do zakupu (opcjonalnie)",
+        "action": "DODAJ"
+      }
+    },
+
+    "payment": {
+      "heading": "Płatność",
+      "promo": {
+        "text": "Odbierz do 225 zł w kuponach na Allegro z Allegro Pay. RRSO 0%.",
+        "action": "Dowiedz się więcej"
+      },
+      "deferredGroup": [
+        {
+          "method": "Allegro Pay",
+          "logo": "PAY",
+          "detail": "162,92 zł w ciągu 30 dni",
+          "action": "AKTYWUJ",
+          "state": "not-active"
+        },
+        {
+          "method": "Allegro Kliki",
+          "logo": "KLIK",
+          "detail": "Cashback do 9,44 zł",
+          "action": "AKTYWUJ",
+          "state": "not-active"
+        }
+      ],
+      "separator": "lub",
+      "standardGroup": [
+        { "method": "Karta płatnicza", "logo": "visa-mastercard" },
+        { "method": "Google Pay", "logo": "google-pay" },
+        { "method": "Apple Pay", "logo": "apple-pay" },
+        { "method": "BLIK", "logo": "blik" },
+        { "method": "Przelew", "logo": "bank-transfer" }
+      ],
+      "selectionModel": "single choice among all methods; the two Allegro-branded entries must be activated before they can be chosen"
+    },
+
+    "discounts": {
+      "heading": "Zniżki",
+      "codeInput": { "question": "Masz kod lub kartę podarunkową?", "action": "DODAJ" },
+      "yourDiscounts": {
+        "heading": "Twoje zniżki:",
+        "card": {
+          "title": "2 Smart! Monety",
+          "body": "Wymień Monety na kupon.",
+          "blockedReason": "Wybierz metode płatności aby móc wymienić monety.",
+          "state": "disabled"
+        }
+      }
+    },
+
+    "summary": {
+      "heading": "Podsumowanie",
+      "productValue": { "label": "Wartość produktów", "amount": 162.92, "currency": "PLN" },
+      "delivery": {
+        "label": "Dostawa",
+        "before": { "amount": 10.49, "currency": "PLN", "struck": true },
+        "after": { "amount": 0.0, "currency": "PLN" }
+      },
+      "total": { "label": "Razem", "amount": 162.92, "currency": "PLN", "emphasis": true },
+      "savings": { "label": "oszczędzasz", "amount": 10.49, "currency": "PLN" },
+      "primaryAction": { "label": "KUPUJĘ I PŁACĘ", "style": "primary" }
+    }
+  },
+
+  "pageFurniture": {
+    "chrome": "site header is the allegro wordmark only (no menu, no search); footer is 'Serwisy Grupy Allegro' linking Allegro.cz / Allegro.sk / Allegro.hu and Onedelivery.cz",
+    "background": "light grey page, white section cards, right-hand sticky summary card",
+    "watermark": "large translucent CCC letters in the lower right of the capture",
+    "noSession": "no login state, no customer name in the header, no step indicator or progress bar"
+  },
+
+  "derivedChecks": {
+    "arithmetic": [
+      "162,92 (Wartość produktów) + 0,00 (Dostawa) = 162,92 — 'Razem' is the paid amount",
+      "10,49 struck delivery − 0,00 charged = 10,49 — equals 'oszczędzasz 10,49 zł'",
+      "162,92 is the whole amount charged to Allegro Pay ('w ciągu 30 dni'), i.e. the total, not the product value",
+      "9,44 cashback ≈ 5,8 % of 162,92 — no rounding rule visible"
+    ],
+    "ambiguities": [
+      "the product value 162,92 differs from the basket screenshot (164,88 for the same two UGREEN items) — the basket was modified between captures, so the two screenshots cannot be chained by arithmetic",
+      "the shipment block shows '2 produkty' and two thumbnails but no item titles, quantities or line prices — details are behind 'Rozwiń szczegóły zakupu'",
+      "delivery is already chosen (One Box point) with no visible list of alternatives — 'POKAŻ WIĘCEJ METOD DOSTAW' is collapsed",
+      "no payment method is selected, yet the primary action stays enabled",
+      "delivery price 0,00 zł is attributed to SMART, while the SMART banner says the current subscription is expiring",
+      "the same address appears as the delivery point (Żwirki i Wigury 11) and as the recipient address (Żwirki i Wigury 7/9) — 54 m apart",
+      "no per-seller delivery split is visible although the basket allows several sellers"
+    ]
+  },
+
+  "notPresent": [
+    "any validation, error or blocked-checkout message",
+    "an order review step, delivery-date confirmation step or payment-provider redirect",
+    "any information about the payment provider's terms beyond the RRSO banner",
+    "invoice company fields (NIP, company name) — only the checkbox that would reveal them",
+    "a coupon/gift-card entry form — only the DODAJ action",
+    "any loyalty, points or wallet balance other than the disabled Smart! Monety card",
+    "mobile/responsive layout, or any other step of the checkout flow"
+  ]
+}
