@@ -32,10 +32,9 @@ public class ShoppingException extends RuntimeException {
      * RULE-6), the fine unit cannot hold the result (element 03 RULE-3/RULE-4), a code without a decimal scale carries no
      * amount (element 03 RULE-2, D21) and a merged quantity cannot leave the range a basket holds (element 02 RULE-4).
      *
-     * <p>{@code HANDOVER_STALE} is the checkout slice's own refusal, and no element-07 code names it: element 09 §Failure
-     * outcomes answers "checkout slice rejects the payload" with a {@code 500}, which is what an unmapped code already is, so
-     * the advice rethrows it instead of borrowing {@code CONCURRENT_MODIFICATION} — that code is the basket's own lost race,
-     * and the client retries it (D62).
+     * <p>{@code HANDOVER_STALE} is the checkout slice's own refusal, and no element-07 code names it: it reaches the wire as
+     * element 11 §4's {@code 409} carrying both revisions, so the advice maps it instead of borrowing
+     * {@code CONCURRENT_MODIFICATION} — that code is the basket's own lost race, and the client retries it (D62).
      *
      * <p>The checkout slice widens this same enum instead of declaring a second one, because one unchecked type per service is
      * the whole mechanism ({@code error.single-per-context}). {@code CHECKOUT_FROZEN} sits beside {@code HANDOVER_STALE} as the
