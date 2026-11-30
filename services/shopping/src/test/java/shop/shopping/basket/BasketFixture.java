@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.UUID;
 
 import shop.shopping.kernel.Availability;
+import shop.shopping.kernel.ArchivedBasket;
 import shop.shopping.kernel.CheckoutHandovers;
 import shop.shopping.kernel.Money;
 import shop.shopping.kernel.MoneyFixture;
@@ -224,5 +225,10 @@ public class BasketFixture {
 
     public static CustomerId aFreshCustomer() {
         return new CustomerId("C-" + UUID.randomUUID().toString().substring(0, 8));
+    }
+
+    /** The archive command an accepted order sends: the basket it closed, its checkout and the instant it became `ordered`. */
+    public static ArchivedBasket anOrderClosing(BasketId basketId) {
+        return new ArchivedBasket(basketId.value(), "CO-1a2b3c4d", NOW);
     }
 }

@@ -197,6 +197,24 @@ class BasketEditor {
     }
 
     /**
+     * Closes the basket — the terminal state an accepted order leaves behind (element 03 RULE-11, D23).
+     *
+     * <p>Archiving is the one command that does not refuse a terminal basket: the order that closes the basket is committed
+     * before this write, so a retry reaches an {@code archived} basket and is answered {@code false} instead of
+     * {@code BASKET_INACTIVE} — the state is the answer, not a refusal (Q-03-2, Q-03-5). No fact is recorded: what happened is
+     * the order, the customer did nothing, and element 02's event vocabulary is what the customer did.
+     *
+     * @return {@code true} when this call archived it, {@code false} when it already was archived
+     */
+    boolean archive() {
+        if (state != BasketState.active) {
+            return false;
+        }
+        state = BasketState.archived;
+        return true;
+    }
+
+    /**
      * Reads the basket as an immutable snapshot.
      *
      * @return the state as the read side stores and serves it
