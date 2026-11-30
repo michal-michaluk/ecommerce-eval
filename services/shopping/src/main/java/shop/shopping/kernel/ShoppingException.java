@@ -36,6 +36,19 @@ public class ShoppingException extends RuntimeException {
      * outcomes answers "checkout slice rejects the payload" with a {@code 500}, which is what an unmapped code already is, so
      * the advice rethrows it instead of borrowing {@code CONCURRENT_MODIFICATION} — that code is the basket's own lost race,
      * and the client retries it (D62).
+     *
+     * <p>The checkout slice widens this same enum instead of declaring a second one, because one unchecked type per service is
+     * the whole mechanism ({@code error.single-per-context}). {@code CHECKOUT_FROZEN} sits beside {@code HANDOVER_STALE} as the
+     * intake path's second typed refusal and invents no status of its own, because no checkout route carries a handover (checkout
+     * element 03 RULE-13, D29, D30). The rest are the twelve codes checkout element 11 §Error advice maps to a status, plus
+     * {@code CRM_UNAVAILABLE} — the CRM port's one refusal, which never reaches the wire because every caller keeps going
+     * (checkout element 13 §Port).
+     *
+     * <p>{@code CHECKOUT_NOT_READY} is deliberately absent: the guard raises no error at all (checkout element 10 rule 5), so the
+     * refusing handler renders that refusal from the verdict it already holds. The reason markers these refusals carry stay
+     * strings on the wire — a client branches on them inside a body, and never instead of the error the same body names (checkout
+     * elements 09 and 10 §Reason codes). Two codes double as element 10's own reason strings, {@code DELIVERY_METHOD_NOT_FEASIBLE}
+     * and {@code INVOICING_DATA_INCOMPLETE}, and deliberately: one name for the fact on both paths, the refusal and the verdict.
      */
     public enum Error {
         QUANTITY_NOT_POSITIVE("quantity must be at least 1, got %s"),
@@ -54,7 +67,99 @@ public class ShoppingException extends RuntimeException {
         BASKET_INACTIVE("basket %s is %s, only an active basket changes"),
         CONCURRENT_MODIFICATION("basket %s was changed by someone else"),
         HANDOVER_STALE("basket %s handed over revision %s, checkout already holds %s"),
-        OFFER_READ_UNAVAILABLE("offer %s could not be read");
+
+        /**
+         * A handover reached a checkout whose order is already frozen — {@code confirmed} or {@code ordered} — and is refused
+         * before it is priced: the basket, the checkout and the state that froze it (checkout element 03 RULE-13, element 15
+         * §Change list, D29).
+         */
+        CHECKOUT_FROZEN("basket %s was handed over while checkout %s is %s"),
+
+        OFFER_READ_UNAVAILABLE("offer %s could not be read"),
+
+        /**
+         * No checkout was ever opened for that basket: the basket id, so a client can tell a basket it never handed over from
+         * another customer's, which this refusal deliberately does not distinguish (checkout element 11 §1, D41).
+         */
+        CHECKOUT_NOT_FOUND("no checkout for basket %s"),
+
+        /**
+         * The checkout is {@code confirmed} or {@code ordered}, so only the read answers and both writes are refused: the basket
+         * and that state (checkout element 11 §2, §3).
+         */
+        CHECKOUT_NOT_OPEN("checkout for basket %s is %s, only an open checkout changes"),
+
+        /**
+         * The requested method is not one of the configured, enabled entries — retired between render and confirm, or switched
+         * off, never defaulted to another: the method code (checkout element 09 M1, element 04 RULE-7).
+         */
+        DELIVERY_METHOD_UNKNOWN("delivery method %s is not offered"),
+
+        /**
+         * The chosen method's destination is absent, of the other kind, or a point method without a point: the method code
+         * (checkout element 09 M4).
+         */
+        DELIVERY_LOCATION_MISSING("delivery method %s needs a destination of its own kind"),
+
+        /**
+         * The content cannot travel that method, so element 09 excludes it — or a newer handover cleared a choice that no longer
+         * holds: the method code and element 09's own reason string, never a re-derived verdict (checkout element 09 §Reason
+         * codes, element 03 D24).
+         */
+        DELIVERY_METHOD_NOT_FEASIBLE("delivery method %s cannot carry this content, %s"),
+
+        /**
+         * An invoice is wanted and the buyer's name or tax id is blank: element 10's own reason strings first, then the absent
+         * components, so one refusal names both what the customer must fix and which field carries it (checkout element 10 C4,
+         * D37).
+         */
+        INVOICING_DATA_INCOMPLETE("invoicing is incomplete, %s with %s absent"),
+
+        /**
+         * The total moved between the read the customer saw and the confirm, so nobody confirms a number they never saw: element
+         * 08's reported difference as one detail — the three movements, each a direction and a non-negative amount — and never a
+         * rendering of them, because the transport renders what the refusal already holds (checkout element 03 RULE-5, element 08
+         * §Formula).
+         */
+        PRICE_CHANGED("the total moved after it was rendered, the difference is %s"),
+
+        /**
+         * The payment confirmation did not answer — a timeout, an error answer, a body that does not read: what the port
+         * reported, so an operator can tell it from a decline (checkout element 07 §Failure modes).
+         */
+        PAYMENT_UNAVAILABLE("the payment confirmation did not answer, %s"),
+
+        /**
+         * The confirmation states another amount than the re-priced total, compared in fine units: the confirmed amount and the
+         * total, both as money (checkout element 07 RULE-3, D22).
+         */
+        PAYMENT_AMOUNT_MISMATCH("the payment confirmed %s but the total is %s"),
+
+        /**
+         * The payment port answered that the payment did not happen. A decline is the customer's own outcome, never an internal
+         * failure, which is why it is not the same code as an unavailable port (checkout element 07 RULE-6, Q-07-3).
+         */
+        PAYMENT_DECLINED("the payment was declined"),
+
+        /**
+         * Fulfilment answered a definite refusal — {@code ORDER_INCOMPLETE}, {@code ORDER_HASH_CONFLICT} or
+         * {@code REQUEST_REJECTED} — so nothing was accepted and the checkout returns to {@code open}: its own code and the
+         * components it names (checkout element 12 §Answers, D38).
+         */
+        FULFILMENT_REFUSED("fulfilment refused the order with %s, %s missing"),
+
+        /**
+         * Fulfilment did not answer or refused our credential, so the outcome is unknown and the checkout stays
+         * {@code confirmed} until an identical retry: what happened, one string (checkout element 12 §Answers, D38, D45).
+         */
+        FULFILMENT_UNAVAILABLE("fulfilment did not answer, %s"),
+
+        /**
+         * The CRM did not answer — a timeout, an error answer, a rejected credential, a body that does not read — for one of its
+         * three operations: the operation and what happened. It never reaches the wire, because the CRM holds no veto over a
+         * checkout and every caller keeps going (checkout element 13 §Port, D11, D14).
+         */
+        CRM_UNAVAILABLE("the CRM did not answer %s, %s");
 
         private final String template;
 
