@@ -11,6 +11,10 @@
 # Secret, and a merge generator would rename it out from under the Deployment, so
 # `.agents/skills/run-apps/manifests/shopping/kustomization.yaml` carries the shared address.
 # There is no broker in this set: the service consumes no event channel (plan D39).
+#
+# This overlay is the faults-free deployment. D46's fault profiles are the strategic-merge patch files in
+# `faults/` — one per profile, each setting a single fixture configuration value on the applied Deployment;
+# `faults/README.md` lists them, how one is applied and how it is reverted.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 

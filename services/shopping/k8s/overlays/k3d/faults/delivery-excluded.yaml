@@ -1,0 +1,43 @@
+# D46 profile `delivery-excluded` — a strategic-merge patch on the deployed Deployment, applied with
+# `kubectl patch --type=strategic --patch-file`. It changes one fixture configuration value and nothing
+# else. The guard rails are restated because a patch is scanned as a whole Deployment, exactly as
+# `deployment-patch.yaml` restates them (Trivy KSV-0014/KSV-0118); the merged pod is unchanged — the
+# values are the base's. Mechanism, the other profiles and the revert: README.md.
+#
+# `SPRING_APPLICATION_JSON` rather than a `SHOPPING_CHECKOUT_…` variable: the block is
+# `checkout.delivery.policy.fixture`, a map keyed by method code, and no environment-variable name can
+# carry such a key — relaxed binding strips every character that is not alphanumeric or `-`, so
+# `…_FIXTURE_ALLEGRO_ONE_BOX` would bind `allegroonebox`, and the bracket form that preserves a key is
+# not a legal Kubernetes environment name. The JSON carrier is an environment value too, and it states
+# the key exactly. Nothing else in the deployment sets this variable today, so the patch replaces no
+# other document.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shopping
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: shopping
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: SPRING_APPLICATION_JSON
+              value: '{"checkout":{"delivery":{"policy":{"fixture":{"ALLEGRO_ONE_BOX":"excluded:CONTENT_NOT_ELIGIBLE"}}}}}'
