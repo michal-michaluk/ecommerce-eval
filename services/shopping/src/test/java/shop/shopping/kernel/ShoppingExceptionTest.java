@@ -20,6 +20,8 @@ import static shop.shopping.kernel.ShoppingException.Error.DELIVERY_METHOD_UNKNO
 import static shop.shopping.kernel.ShoppingException.Error.FULFILMENT_REFUSED;
 import static shop.shopping.kernel.ShoppingException.Error.FULFILMENT_UNAVAILABLE;
 import static shop.shopping.kernel.ShoppingException.Error.INVOICING_DATA_INCOMPLETE;
+import static shop.shopping.kernel.ShoppingException.Error.ORDER_INCOMPLETE;
+import static shop.shopping.kernel.ShoppingException.Error.ORDER_LINE_DUPLICATE;
 import static shop.shopping.kernel.ShoppingException.Error.PAYMENT_AMOUNT_MISMATCH;
 import static shop.shopping.kernel.ShoppingException.Error.PAYMENT_DECLINED;
 import static shop.shopping.kernel.ShoppingException.Error.PAYMENT_UNAVAILABLE;
@@ -33,7 +35,8 @@ import static shop.shopping.kernel.ShoppingException.Error.PRICE_CHANGED;
  * <p>{@code CHECKOUT_NOT_READY} is absent on purpose: a guard refusal raises no error at all (element 10 rule 5), because the
  * refusing handler renders that refusal from the verdict it already holds. The reason markers the refusals carry — element 09's
  * and element 10's §Reason codes — are strings on the wire, so they are details here and never constants, and both absences are
- * asserted below: the vocabulary the checkout slice adds is exactly its own codes.
+ * asserted below: the vocabulary the checkout slice adds is exactly its own codes, plus the two composition preconditions that
+ * answer no client at all (element 06 RULE-4, RULE-6).
  */
 class ShoppingExceptionTest {
 
@@ -70,6 +73,8 @@ class ShoppingExceptionTest {
                                 + "Money[amount=164880, currency=PLN, kind=charge]",
                         List.of(MoneyFixture.anAmount(166880), MoneyFixture.anAmount(164880))),
                 Arguments.of(PAYMENT_DECLINED, "the payment was declined", List.of()),
+                Arguments.of(ORDER_INCOMPLETE, "the order is incomplete, delivery is absent", List.of("delivery")),
+                Arguments.of(ORDER_LINE_DUPLICATE, "the order carries two lines for product 75423", List.of("75423")),
                 Arguments.of(FULFILMENT_REFUSED,
                         "fulfilment refused the order with ORDER_INCOMPLETE, [lines.name] missing",
                         List.of("ORDER_INCOMPLETE", List.of("lines.name"))),
@@ -96,7 +101,8 @@ class ShoppingExceptionTest {
                 .containsExactly("CHECKOUT_FROZEN", "CHECKOUT_NOT_FOUND", "CHECKOUT_NOT_OPEN", "DELIVERY_METHOD_UNKNOWN",
                         "DELIVERY_LOCATION_MISSING", "DELIVERY_METHOD_NOT_FEASIBLE", "INVOICING_DATA_INCOMPLETE",
                         "PRICE_CHANGED", "PAYMENT_UNAVAILABLE", "PAYMENT_AMOUNT_MISMATCH", "PAYMENT_DECLINED",
-                        "FULFILMENT_REFUSED", "FULFILMENT_UNAVAILABLE", "CRM_UNAVAILABLE");
+                        "ORDER_INCOMPLETE", "ORDER_LINE_DUPLICATE", "FULFILMENT_REFUSED", "FULFILMENT_UNAVAILABLE",
+                        "CRM_UNAVAILABLE");
     }
 
     @Test

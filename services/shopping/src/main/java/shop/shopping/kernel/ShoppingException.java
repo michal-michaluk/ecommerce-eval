@@ -44,7 +44,9 @@ public class ShoppingException extends RuntimeException {
      * (checkout element 13 §Port).
      *
      * <p>{@code CHECKOUT_NOT_READY} is deliberately absent: the guard raises no error at all (checkout element 10 rule 5), so the
-     * refusing handler renders that refusal from the verdict it already holds. The reason markers these refusals carry stay
+     * refusing handler renders that refusal from the verdict it already holds. {@code ORDER_INCOMPLETE} and
+     * {@code ORDER_LINE_DUPLICATE} answer nothing either: they are the order composition's own preconditions (checkout element 06
+     * RULE-4, RULE-6), refused before an order exists, so a reached one is a defect. The reason markers these refusals carry stay
      * strings on the wire — a client branches on them inside a body, and never instead of the error the same body names (checkout
      * elements 09 and 10 §Reason codes). Two codes double as element 10's own reason strings, {@code DELIVERY_METHOD_NOT_FEASIBLE}
      * and {@code INVOICING_DATA_INCOMPLETE}, and deliberately: one name for the fact on both paths, the refusal and the verdict.
@@ -139,6 +141,21 @@ public class ShoppingException extends RuntimeException {
          * failure, which is why it is not the same code as an unavailable port (checkout element 07 RULE-6, Q-07-3).
          */
         PAYMENT_DECLINED("the payment was declined"),
+
+        /**
+         * The composed order is missing a part element 06 RULE-4 requires — a line, a location, a method code, a buyer name or
+         * one of the four address components: the absent path. It is a composition precondition and never a client answer: the
+         * guard (element 10) and the payment confirmation refuse such a checkout first, so a reached one is our defect and the
+         * advice leaves it unmapped.
+         */
+        ORDER_INCOMPLETE("the order is incomplete, %s is absent"),
+
+        /**
+         * Two lines name one product number, which element 06 RULE-6 refuses: the product number. A composition precondition as
+         * well, and not the client's either — the handover is keyed by offer, so two offers of one product are ours to prevent
+         * before fulfilment answers {@code ORDER_LINE_DUPLICATE} itself.
+         */
+        ORDER_LINE_DUPLICATE("the order carries two lines for product %s"),
 
         /**
          * Fulfilment answered a definite refusal — {@code ORDER_INCOMPLETE}, {@code ORDER_HASH_CONFLICT} or

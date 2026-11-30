@@ -187,7 +187,8 @@ class BasketErrorAdviceTest {
         }
         assertThat(rethrown).containsExactlyInAnyOrder(Error.QUANTITY_OUT_OF_RANGE, Error.AMOUNT_NEGATIVE,
                 Error.AMOUNT_WOULD_BE_NEGATIVE, Error.AMOUNT_KIND_MISMATCH, Error.AMOUNT_OUT_OF_RANGE,
-                Error.CURRENCY_UNSUPPORTED, Error.CRM_UNAVAILABLE);
+                Error.CURRENCY_UNSUPPORTED, Error.CRM_UNAVAILABLE, Error.ORDER_INCOMPLETE,
+                Error.ORDER_LINE_DUPLICATE);
     }
 
     @Test
