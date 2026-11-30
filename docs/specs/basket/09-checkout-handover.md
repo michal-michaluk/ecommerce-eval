@@ -52,7 +52,7 @@ The basket keeps exactly one derived field of it — `lastHandover { revision, c
 | nothing selected | refused before handover — `422 NOTHING_SELECTED` (element 07) |
 | a selected item is `unavailable` or `outOfStock` | refused — `422 BLOCKED_BY_ITEMS` with the offer ids, their statuses and the `stale` flag (D33) |
 | basket became `active → archived` meanwhile | refused — `422 BASKET_INACTIVE` |
-| checkout slice rejects the payload | `500`, logged; basket unchanged, retry allowed. **Unreachable in this increment**: the only refusal the in-process receiver can answer is its own `HANDOVER_STALE` (D35), and the basket hands over the revision it has just stored |
+| checkout slice rejects the payload | `500`, logged; basket unchanged, retry allowed. `HANDOVER_STALE` is **unreachable in this increment** — the basket hands over the revision it has just stored (D35) — and would answer `409` with both revisions were it reachable (checkout `11-checkout-http-api.md` §4). A checkout past its freeze is answered as the basket's own refusal: `422` with `{ "error": "CHECKOUT_FROZEN" }` on `PATCH /baskets/{basketId}/checkout`, the envelope `BASKET_INACTIVE` already uses, basket unchanged and no handover held (checkout `03-checkout-process.md` RULE-13, `11-checkout-http-api.md` §Error advice, checkout `log.md` D29, D30) |
 | checkout slice not deployed yet | `503`; basket unchanged — expected until D4's spec lands. **Unreachable in this increment**: both slices ship in one process, so there is nothing to be undeployed |
 
 ## Resolved questions
