@@ -1,0 +1,29 @@
+databaseChangeLog:
+
+  # The customer's last used recipient, keyed by the customer (element 05 RULE-1, element 15 §Change list): the prefill of the next
+  # checkout without a CRM read. One row per customer, upserted by the `ordered` transition, in the same transaction (D42) — a
+  # checkout released to `open` by a definite fulfilment refusal therefore leaves no row behind (D38).
+  - changeSet:
+      id: 0004-last-recipient
+      author: michal.michaluk
+      changes:
+        - createTable:
+            tableName: last_recipient
+            columns:
+              - column:
+                  name: customer_id
+                  type: varchar(64)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: last_recipient_pkey
+                    nullable: false
+              - column:
+                  name: recipient
+                  type: jsonb
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false

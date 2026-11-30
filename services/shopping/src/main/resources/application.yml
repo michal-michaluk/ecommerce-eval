@@ -46,6 +46,58 @@ basket:
     zone: ${SHOPPING_BASKET_ESTIMATE_ZONE:Europe/Warsaw}
     fallback: ${SHOPPING_BASKET_ESTIMATE_FALLBACK:unknown}
 
+checkout:
+  # Element 04's catalogue (D3, D26, D47), read by `ConfiguredDeliveryMethods` in configured order — the order a client
+  # renders. `price` is the amount charged and the only one that reaches `repricedTotals.delivery`; `listPrice` is the amount
+  # the page strikes out and is absent when the entry carries no strike (D32); `kind` decides whether a choice needs a point or
+  # an address; `eligibility.content` is the only content fact element 09 may exclude an entry on and is empty for both, because
+  # no material carries a size, weight or category (Q10). Exactly two entries ship: `PUNKT_ODBIORU` and `AUTOMAT_PACZKOWY` stay
+  # prototype-only fixture rows (D47).
+  delivery:
+    methods:
+      - code: ALLEGRO_ONE_BOX
+        name: Allegro Delivery
+        kind: point
+        enabled: "${SHOPPING_CHECKOUT_ALLEGRO_ONE_BOX_ENABLED:true}"
+        price: "${SHOPPING_CHECKOUT_ALLEGRO_ONE_BOX_PRICE:0}"
+        listPrice: "${SHOPPING_CHECKOUT_ALLEGRO_ONE_BOX_LIST_PRICE:10490}"
+        promise: "${SHOPPING_CHECKOUT_ALLEGRO_ONE_BOX_PROMISE:dostawa jutro – kup do 17:50}"
+        eligibility:
+          content: []
+      - code: COURIER
+        name: Kurier
+        kind: address
+        enabled: "${SHOPPING_CHECKOUT_COURIER_ENABLED:true}"
+        price: "${SHOPPING_CHECKOUT_COURIER_PRICE:14990}"
+        promise: "${SHOPPING_CHECKOUT_COURIER_PROMISE:dostawa 1–2 dni robocze}"
+        eligibility:
+          content: []
+  # Element 07 §The port: the fake confirmation answers `method` from configuration (D9's value, D15 replaced only D9's
+  # mechanism — nothing in the slice hardcodes a method code) and is told to fail rather than to guess. `fault` takes
+  # `none`, `unavailable` (no answer at all), `declined` (the payment did not happen) or `amount-mismatch` (an answer carrying
+  # another amount, which the fine-unit comparison refuses, D28) — the fault-injection shape of basket D38, as D46 fixes it.
+  payment:
+    method-code: "${SHOPPING_CHECKOUT_PAYMENT_METHOD_CODE:PAY_DEFERRED}"
+    fault: "${SHOPPING_CHECKOUT_PAYMENT_FAULT:none}"
+  # Element 14's fixture read (D46): `none`, `price-changed` (a re-read that moves the total, i.e. the input `422 PRICE_CHANGED`
+  # is decided on) or `unavailable` (a failed read: every requested id unavailable, no exception leaving the adapter).
+  catalogue:
+    fault: "${SHOPPING_CHECKOUT_CATALOGUE_FAULT:none}"
+  # Element 13's fixture (D46): `none` or `unavailable`, the latter answering `CRM_UNAVAILABLE` on all three operations. The CRM
+  # holds no veto — every failure is a log line and a degraded display (D11, D14).
+  crm:
+    fault: "${SHOPPING_CHECKOUT_CRM_FAULT:none}"
+  # Element 12 §Timeout (D45, Q13): client-credentials against the realm's `shopping-service-client` for the one scope the order
+  # handover needs, and the two timeouts that bound the one blocking call. Neither value is a claimed SLO — they are
+  # configuration, changed without a spec change. `client-secret` is a placeholder: the deployment states the real one.
+  fulfilment:
+    base-url: "${SHOPPING_CHECKOUT_FULFILMENT_BASE_URL:http://fulfillment.invalid}"
+    token-uri: "${SHOPPING_CHECKOUT_FULFILMENT_TOKEN_URI:https://keycloak.invalid/realms/shopping/protocol/openid-connect/token}"
+    client-id: "${SHOPPING_CHECKOUT_FULFILMENT_CLIENT_ID:shopping-service-client}"
+    client-secret: "${SHOPPING_CHECKOUT_FULFILMENT_CLIENT_SECRET:placeholder}"
+    connect-timeout: "${SHOPPING_CHECKOUT_FULFILMENT_CONNECT_TIMEOUT:2s}"
+    read-timeout: "${SHOPPING_CHECKOUT_FULFILMENT_READ_TIMEOUT:10s}"
+
 server:
   shutdown: graceful
   error:
