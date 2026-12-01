@@ -39,10 +39,10 @@ import static shop.shopping.checkout.CheckoutApiFixture.routesOf;
  * body and {@code paidTotal} the freeze stored (element 15 §Change list, D35). The order body is asserted from {@code order_body}
  * itself, because it is what a {@code confirmed} retry re-sends byte-identically (RULE-12).
  *
- * <p><strong>The next-visit prefill is the store's answer, not this read's.</strong> Element 11 §1 keeps {@code recipient} null until
- * one is saved, and element 10 C3 judges that same held value, so the two fields can never disagree; what {@code ordered} writes is
- * the customer's last used recipient, which the next checkout of that customer resolves to without a CRM answer (element 05 RULE-1,
- * element 15 T8, D14, D42).
+ * <p><strong>The next visit resolves the recipient the order wrote.</strong> {@code ordered} stores the customer's last used
+ * recipient ({@code last_recipient}) in the same transaction, and the next checkout of that customer answers it — the prefill is
+ * resolved on the read and never stored, so the row it prefills still holds no recipient until the customer saves one (element 05
+ * RULE-1, RULE-8, element 15 T8, D14, D42).
  */
 @IntegrationTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -64,10 +64,7 @@ class CheckoutRestartTest {
     CheckoutHandovers handovers;
 
     @Autowired
-    CheckoutApiFixture.Ports.Payments payments;
-
-    @Autowired
-    CheckoutApiFixture.Ports.Fulfilment fulfilment;
+    CheckoutApiFixture.Ports farSide;
 
     @Autowired
     JdbcTemplate jdbc;
@@ -77,8 +74,7 @@ class CheckoutRestartTest {
     @BeforeEach
     void anEmptyDatabaseAndAnAcceptingFarSide() {
         mvc = routesOf(context);
-        payments.forget();
-        fulfilment.forget();
+        farSide.forget();
         forgetEverything();
     }
 
@@ -134,9 +130,22 @@ class CheckoutRestartTest {
                   "basketId": "B-9c41",
                   "state": "open",
                   "revision": 1,
-                  "recipient": null
+                  "recipient": {
+                    "name": "Jan Kowalski",
+                    "phone": "+48512345678",
+                    "address": {
+                      "street": "ul. Mineralna 5", "city": "Kraków", "postalCode": "30-001", "country": "PL"
+                    },
+                    "invoice": { "needed": false, "buyerName": null, "nip": null }
+                  },
+                  "guard": {
+                    "ready": false,
+                    "reasons": ["DELIVERY_NOT_CHOSEN", "RECIPIENT_MISSING"],
+                    "missing": ["recipient"]
+                  }
                 }
                 """);
+        assertThat(checkouts.get(ANOTHER_BASKET).orElseThrow().toSnapshot().recipient()).isNull();
     }
 
     private MockHttpServletResponse confirm() throws Exception {

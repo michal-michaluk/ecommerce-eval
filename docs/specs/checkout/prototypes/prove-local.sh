@@ -15,6 +15,14 @@
 # A dry run is NOT side-effect free: the first probe is step 1's own `GET /baskets`, which auto-creates
 # the customer's basket (basket D29). It is the same request prove would send a second later.
 #
+# This run is repeatable because the prefill is stateful, exactly as the basket's run is repeatable because it
+# starts from its own fresh basket. `ordered` writes the ordering customer's last used recipient
+# (`last_recipient`, element 05 RULE-1) and the next read answers it, so a warm database would make step 6 —
+# this contract's own open checkout, whose golden states `"recipient": null` — show the recipient the previous
+# run left behind. The row is therefore cleared before prove starts, keyed by the token's subject, which is the
+# customer the run orders as. The golden is not weakened by this and is not touched: a first visit has nothing
+# to prefill, and that is the fact step 6 asserts (element 05 RULE-8, element 11 §1).
+#
 # Why every value travels as `--var`: prove resolves a variable as capture > `--var` > the document's
 # `**vars:**` > `env.<name>.vars`, so the defaults in checkout-api.prove.md (base_url :8082 and the two
 # `override-with---var-*` placeholders) would win over prove.yaml. The document is the spec and is not
@@ -257,6 +265,26 @@ customer_token=$(token SHOPPING_CUSTOMER_TOKEN)
 service_token=$(token SHOPPING_SERVICE_TOKEN)
 [[ -n $customer_token && -n $service_token ]] || die "$tokens_env carries an empty shopping token"
 
+# The customer the run orders as: the token's subject is the `customerId` the handover carries and the key
+# `last_recipient` is written under (D14, element 05 RULE-1), so the reset below names the same customer prove does.
+customer_subject=$(printf '%s' "$customer_token" | python3 -c 'import base64, json, sys
+payload = sys.stdin.read().split(".")[1]
+print(json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["sub"])') ||
+    die "cannot read the subject of SHOPPING_CUSTOMER_TOKEN — the reset needs the customer `last_recipient` is keyed by"
+[[ $customer_subject =~ ^[A-Za-z0-9._:-]+$ ]] ||
+    die "the token's subject '$customer_subject' is not the id shape last_recipient is keyed by — not deleting anything"
+
+# The prefill is stateful, so the run clears the one row it would inherit (see the header). `deploy/postgresql` is the
+# shop-wide instance of the run-apps skill (`catalog` is its namespace, `postgresql` its deployment name) and `shopping` is the
+# logical database that skill creates for this service — the same address its own `postgres_databases` reads. The command's own
+# error is printed above this line, so the message names every cause it can have instead of guessing the first: an unready or
+# missing instance, a renamed deployment or database, and an image predating `last_recipient` all read differently.
+reset_last_recipient() {
+    kubectl --kubeconfig "$kubeconfig" -n catalog exec deploy/postgresql -- \
+        psql -U postgres -d shopping -tAc "delete from last_recipient where customer_id = '$customer_subject'" >/dev/null ||
+        die "cannot clear the ordering customer's last_recipient row — the failed command's own error is above. Check, in this order: '$run_apps_label status' reports the postgresql pod Ready (an unready or recreated instance answers nothing); the deployment is still deploy/postgresql in namespace catalog and its database still 'shopping' (a rename in the skill is the fix, not this file); and only then does an image predating that table (element 15 T8) explain 'relation last_recipient does not exist' — '$run_apps_label rebuild shopping' is the fix for that one"
+}
+
 # Each --var shadows the identically named entry of the document's `**vars:**` block.
 # Each --var shadows the identically named entry of the document's `**vars:**` block. `est_from` and `est_to` are the default
 # estimate's two ends (element 05 §Configuration): steps 3 and 4 assert the basket body the run builds on, and its
@@ -307,5 +335,7 @@ if [[ $dry_run -eq 1 ]]; then
     printf '\n'
     exit 0
 fi
+
+reset_last_recipient
 
 exec prove run --config "$here/prove.yaml" --env local "${vars[@]}" "$@"

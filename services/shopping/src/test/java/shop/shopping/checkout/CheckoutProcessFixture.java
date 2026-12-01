@@ -1,6 +1,7 @@
 package shop.shopping.checkout;
 
 import java.time.Instant;
+import java.util.List;
 
 import shop.shopping.kernel.HandoverFixture;
 import shop.shopping.kernel.Money;
@@ -97,6 +98,17 @@ public class CheckoutProcessFixture {
 
     public static Recipient aRecipient() {
         return new Recipient("Jan Kowalski", "+48512345678", anAddress(), anInvoicingThatIsNotWanted());
+    }
+
+    /** Element 13 §Fixture adapter's {@code C-42}: a name, a phone and a four-component address, an empty history. */
+    public static CustomerProfile aCustomerProfile() {
+        return new CustomerProfile("Celina Klient", "+48504773082",
+                new CustomerAddress("Żwirki i Wigury 7/9", "54-621", "Wrocław", "PL"), List.of());
+    }
+
+    /** The same read with two components the CRM did not state — what a prefill must leave absent, never blank (element 05 RULE-8). */
+    public static CustomerProfile aCustomerProfileWithoutAPhoneAndAnAddress() {
+        return new CustomerProfile("Celina Klient", null, null, List.of());
     }
 
     public static Recipient anInvoicedRecipient() {

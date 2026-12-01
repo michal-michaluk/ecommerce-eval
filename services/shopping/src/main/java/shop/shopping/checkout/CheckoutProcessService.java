@@ -51,6 +51,12 @@ import shop.shopping.kernel.ShoppingException;
  * <p><strong>The CRM holds no veto.</strong> The contact write and the {@code ordered} report are best effort, and
  * {@code CRM_UNAVAILABLE} is swallowed here exactly as {@link CustomerData} states: the recipient is the checkout's own and the
  * report is a notification, never a two-phase commit (D11, D14, element 05 RULE-8, element 13 §Port).
+ *
+ * <p><strong>The read prefills, and only the read.</strong> A checkout holding no recipient answers the one element 05 RULE-1 defines:
+ * the customer's last used recipient from {@link LastRecipientStore}, and only when that store is empty what the CRM read still
+ * knows — with the read's refusal swallowed, so an outage costs the customer the prefill and nothing else. Nothing is stored by it:
+ * the guard keeps judging the held value (element 10 C3), so the form the customer sees cannot allow a confirmation the row could not
+ * compose (element 05 RULE-8, element 11 §1).
  */
 @Service
 @Transactional
@@ -270,8 +276,30 @@ class CheckoutProcessService {
                 new CheckoutView.LocationView(kindOf(choice), choice.location().pointId(), choice.location().address()));
     }
 
-    private static CheckoutView.RecipientView recipientOf(CheckoutProcess checkout) {
-        return checkout.recipient() == null ? null : CheckoutView.RecipientView.of(checkout.recipient());
+    private CheckoutView.RecipientView recipientOf(CheckoutProcess checkout) {
+        return checkout.recipient() != null
+                ? CheckoutView.RecipientView.of(checkout.recipient())
+                : prefillOf(checkout.customerId()).map(CheckoutView.RecipientView::of).orElse(null);
+    }
+
+    /**
+     * Element 05 RULE-1: the customer's last used recipient first, the CRM read only when that store answers nothing — one source
+     * answers one prefill and the two are never merged (RULE-8). Neither answer is stored, so the next visit is the only thing this
+     * affects.
+     */
+    private Optional<RecipientPrefill> prefillOf(String customerId) {
+        Optional<RecipientPrefill> remembered = lastRecipients.recipientOf(customerId).map(RecipientPrefill::remembered);
+        return remembered.isPresent() ? remembered : readFromTheCrm(customerId);
+    }
+
+    /** The CRM read is best effort by construction: its one refusal is a logged fault and an empty block, never a failed read. */
+    private Optional<RecipientPrefill> readFromTheCrm(String customerId) {
+        try {
+            return RecipientPrefill.read(customers.getCustomerData(customerId));
+        } catch (ShoppingException crmDidNotAnswer) {
+            keepGoingAfter(crmDidNotAnswer);
+            return Optional.empty();
+        }
     }
 
     private static CheckoutView.GuardView guardOf(CheckoutProcess checkout, Repriced repriced) {

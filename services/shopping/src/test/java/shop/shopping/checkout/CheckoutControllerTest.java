@@ -70,6 +70,7 @@ class CheckoutControllerTest {
         offers.forget();
         policies.forget();
         customers.forget();
+        jdbc.update("delete from last_recipient");
     }
 
     @Test

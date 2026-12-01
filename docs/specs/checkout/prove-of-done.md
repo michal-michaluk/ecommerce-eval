@@ -9,6 +9,11 @@ today+2/+4 in Europe/Warsaw, then all 24 steps). `RP-n` / `I-n` / `G-n` are the 
 Fault profiles are the strategic-merge patches of `services/shopping/k8s/overlays/k3d/faults/`, applied one at a time (the
 previous entry removed by name first, as that directory's `README.md` requires).
 
+**Follow-up, same branch (`feat/checkout`).** `DoD30` was the one row that failed for a missing product behaviour, and it is
+closed: the read-path prefill exists (element 05 RULE-1/RULE-8, D55 in `log.md`) and the contract's runner now clears the ordering
+customer's `last_recipient` row before it starts, because the prefill makes a run stateful. §Known gaps keeps only what is still
+open. Every other row below is the audit run's own observation and is unchanged.
+
 **Verdict vocabulary — exactly one token per row, so the tally is countable from the table.**
 
 | Result | Meaning |
@@ -16,7 +21,12 @@ previous entry removed by name first, as that directory's `README.md` requires).
 | `PASS` | every part of the row's expected value was observed, on the request the row names |
 | `PASS (observation moved)` | every part of the row's expected value was observed, but one of them on the request that actually carries it rather than on the row's trigger; the row says which, and the row's prose is imprecise rather than the service wrong |
 | `PASS (partial)` | part of the row's expected value was observed; the rest has no surface in this repository, and the row says which |
-| `NOT PROVEN` | none of the row's expected value was observed; adjacent facts that *were* observed are recorded in the cell and in §Known gaps, so the token means the expectation, not the row's trigger, was not met |
+| `FAIL` | the row's expected value was observed and it was **wrong** — a behaviour the row requires did not hold |
+
+A fourth token this table once defined — one meaning that none of the row's expected value was observed — is retired with this
+follow-up: no row carries it, because `DoD30`, the row it was written for, is now proven (§Closed since this audit). `FAIL` is
+spelled above so a row that observes a wrong value still has a name; a row nothing observes has no token until one is defined again,
+which is deliberate: the grid is the gate, and the gate is the tally.
 
 | # | Row | Command or evidence | Observed | Result |
 | --- | --- | --- | --- | --- |
@@ -51,7 +61,7 @@ previous entry removed by name first, as that directory's `README.md` requires).
 | DoD27 | one order composed twice | `./gradlew test --tests '*OrderHashTest'` | tests=18, failures=0 = 6 `@Test` + 12 variations (`OrderHashTest.java`; `OrderCompositionTest.OrderFixture.otherContents()` holds exactly 12 `new Variation(…)` at `OrderCompositionTest.java:325-356`): `same content + same placedAt` → equal `orderHash`, equal `equals`, equal `hashCode`; 12 `another …` variations (product number, name, quantity, second line, delivery code, location kind, point, address component, payment method, buyer name, added tax id, instant) each `isNotEqualTo` the base; `placedAt` truncated to the column's micros keeps the hash; lines hash ascending whatever their arrival order; a stored hash is never recomputed | PASS |
 | DoD28 | no guard-verdict column exists | `grep -c 'verdict' services/shopping/src/main/resources/db/changelog/*checkout*` | `0` (grep exit `1`, no match) across the two checkout changesets (`0003-checkout-process.yaml`, `0004-last-recipient.yaml`) — the verdict is computed on every read | PASS |
 | DoD29 | a restart changes nothing the row holds | `kubectl -n shopping rollout restart deploy/shopping` → new pod `1/1 Ready`, bridge restored, then `GET /checkouts/B-996f1e13` | `200`, `state ordered`, `checkoutId CO-c0f3da72`, `revision 3`, `paidTotal 164880`, `delivery {methodCode ALLEGRO_ONE_BOX, price 0, location {PICKUP_POINT, POINT-WRO-001}}`, `recipient {name "Celina Klient", phone "+48504773082"}`, `order {orderHash sha256:17248d31…399f, placedAt 2026-12-01T02:00:24.052055Z, processingId OP-2026-0004}` — all five survive the process | PASS |
-| DoD30 | the next checkout prefills the recipient | `grep -rn "recipientOf\|getCustomerData" services/shopping/src/main/java`, then `CheckoutRestartTest.remembersTheRecipientForTheCustomersNextCheckout`, then a live second checkout of the ordering customer | `LastRecipientStore.recipientOf` has **0** callers outside its own adapter and `CustomerData.getCustomerData` **0** callers — `ordered` writes `last_recipient` (`CheckoutProcessService.java:192`) and nothing ever reads it back; the test asserts the store holds the recipient **and** that the next checkout answers `"recipient": null`; the live next checkout also answered `recipient null`. The store exists, the prefill does not | NOT PROVEN |
+| DoD30 | the next checkout prefills the recipient | `grep -rn "recipientOf\|getCustomerData" services/shopping/src/main/java`; `./gradlew test --tests '*Prefill*' --tests '*CheckoutRestart*' --tests '*CheckoutConfirm*' --tests '*CheckoutController*'`; a live second checkout of the ordering customer; `prove-local.sh` twice | `LastRecipientStore.recipientOf` has **one** caller and `CustomerData.getCustomerData` **one** — `CheckoutProcessService.prefillOf` reads the store first (`CheckoutProcessService.java:291`) and only when that store answers nothing the CRM read (`:298`), whose `CRM_UNAVAILABLE` is swallowed so the block stays empty; nothing is stored, so `ordered` (`:198`) remains the only writer of `last_recipient`. In one Gradle invocation: `CheckoutPrefillTest` 6/6, `CheckoutRestartTest` 2/2, `CheckoutConfirmTest` 15/15, `CheckoutControllerTest` 17/17. **Store first, observed live:** after step 16's order the customer's own fresh basket `B-dd09aec9` was handed over and `GET /checkouts/B-dd09aec9` answered `state open` with `recipient {name "Celina Klient", phone "+48504773082", address {street "Żwirki i Wigury 7/9", city "Wrocław", postalCode "54-621", country "PL"}, invoice {needed false, buyerName null, nip null}}`, while `checkout_process.recipient` for that basket stayed empty (a prefill is a form, not a saved fact) and `guard {ready false, reasons ["DELIVERY_NOT_CHOSEN","RECIPIENT_MISSING"], missing ["recipient"]}` still judged the held value. **CRM fallback, observed in the test:** `CheckoutPrefillTest.fallsBackToTheCustomerDataWhenTheStoreHoldsNothing` (name, phone and the four components mapped by name — `city` `Wrocław`, `postalCode` `54-621`) and `…LeavesTheComponentTheCustomerDataDidNotStateAbsent`; the deployed token's subject is Keycloak's UUID, so element 13's `C-42` seed is not what a contract run reads, which is why this half is a test and not a cluster observation. **The run is repeatable because of the reset:** two consecutive `prove-local.sh` runs answered 24/24 while `last_recipient` held the previous run's row, and the same contract hand-run without the reset fails step 6 with `$['recipient']: expected null, actual {"name":"Celina Klient",…}` | PASS |
 | DoD31 | the offer read fails | `catalogue-unavailable.yaml`, rollout, then handover, `GET`, and two confirms | lines `state: stale` with `handoverPrice` kept as `currentPrice` (`99890`, `64990`), `repricedTotals 164880/0/164880`, `difference {productValue same 0, delivery cheaper 9990, totalWithDelivery cheaper 9990}` — a difference is still answered and no price change is claimed; the confirm answers `422 {"error":"CHECKOUT_NOT_READY","reasons":["OFFER_DETAILS_MISSING"]}` twice, identically, and the view is unchanged after it | PASS |
 | DoD32 | fulfilment down, then the retry | `kubectl -n fulfillment scale deploy/fulfillment --replicas=0`, confirm, then `--replicas=1`, `rollout status`, confirm twice | first attempt `503 {"error":"FULFILMENT_UNAVAILABLE"}` with the frozen order stored (`state confirmed`, `orderHash sha256:17248d31…399f`, `paidTotal 164880`); the retry answered `201 created` carrying the **same** `orderHash` and the **same** `placedAt 2026-12-01T02:00:24.052055Z` (byte-identical body, `processingId OP-2026-0004`); the next retry answered `200 duplicate: true` with the same `processingId` | PASS |
 | DoD33 | the CRM is down | `crm-unavailable.yaml`, rollout, then `PATCH …/recipient`, `GET`, confirm | recipient save `200`, `GET` `200` with the stored `recipient.name "Celina Klient"`, confirm `201 ordered` (`processingId OP-2026-0003`, `intakeState pending`), `guard {ready: true, reasons: []}` — nothing blocked, and the basket route answered `archived` afterwards | PASS |
@@ -68,27 +78,44 @@ previous entry removed by name first, as that directory's `README.md` requires).
 
 ## Summary
 
-- proven: **43/45** · failed: 0 · not proven: 2 (`DoD30` not proven, `DoD42` partial)
-- Token tally, so the number above is countable from the table: **42** `PASS`, **1** `PASS (observation moved)` (`DoD9`), **1**
-  `PASS (partial)` (`DoD42`), **1** `NOT PROVEN` (`DoD30`) — 42 + 1 = 43 proven.
-- The contract itself is green twice on this cluster: `prove-local.sh` `status: success`, `total 24, passed 24, failed 0, skipped 0`
-  — once on a freshly rebuilt cluster and once after every fault profile had been applied and reverted.
+- proven: **44/45** · failed: 0 · not proven: 1 (`DoD42` partial)
+- Token tally, so the number above is countable from the table: **43** `PASS`, **1** `PASS (observation moved)` (`DoD9`), **1**
+  `PASS (partial)` (`DoD42`) — 43 + 1 = 44 proven. The invariant a machine can check here is the sum, not the absence of a word:
+  the 45 `DoD` rows carry exactly 44 `PASS*` results and 0 `FAIL`, and every token they carry is defined in §Verdict vocabulary.
+- The contract itself is green on this cluster three times over: `prove-local.sh` `status: success`, `total 24, passed 24, failed 0,
+  skipped 0` — once on a freshly rebuilt cluster, once after every fault profile had been applied and reverted, and twice after the
+  prefill landed (D55), each of the last two starting with `last_recipient` already holding the previous run's recipient and still
+  asserting step 6's `"recipient": null`.
 - Four rows are proven at a level other than the row's own trigger, and each says which: `DoD9` (`paidTotal` lives on step 18's read,
   not on the `201`), `DoD40` (no deployment lever reaches a definite `4xx`), the second half of `DoD42`, and `DoD29`/`DoD41`'s
   byte-identity (`placedAt` + `orderHash` compared across the two POSTs).
-- **What this audit changed:** nothing in the product. Every row was executed against the branch as it stands; the two rows that
-  did not pass are recorded below rather than fixed, because both fixes would move a document this node may not edit.
+- **What this audit changed:** nothing in the product. Every row was executed against the branch as it stands; the one row that did
+  not pass was recorded below rather than fixed, because the fix would move a document this node may not edit.
+- **What closed that row afterwards:** the next-visit prefill (D55) — `RecipientPrefill`, `CheckoutProcessService.prefillOf`, the
+  runner's `last_recipient` reset, the shared-fake isolation, and the DoD30 row's own observation above.
 
 ## Known gaps
 
-- **`DoD30` — the next-visit prefill does not exist.** `last_recipient` is written by `ordered`
-  (`CheckoutProcessService.java:192`) and read by nobody: `LastRecipientStore.recipientOf` has no caller in `src/main` and
-  `CustomerData.getCustomerData` (element 13's CRM read) has none either. `CheckoutRestartTest:124-138` encodes the state as
-  correct — it asserts the store holds the recipient *and* that the next checkout answers `"recipient": null`. Closing it needs a
-  decision this node cannot take: element 05 RULE-1 `Prefill` and element 15 T8 require the next checkout to resolve the stored
-  recipient, while element 11 §1 (`recipient` is `null` until saved) and the contract's step 6 golden (`"recipient": null`) require
-  the opposite on the wire. Implementing the prefill without moving element 11 would make the 24-step contract fail on any warm
-  database, so the row stays unproven.
+- **`element 11 §1` is contradicted by the prefill, and amending it is outside this node's scope.** §1's field table still reads
+  `recipient`: "`null` until chosen or saved", and "populated … exactly §3's body". The read now answers a prefill on a checkout
+  that stores none (`CheckoutProcessService.java:279-282`), and a CRM answer stating only some components renders a §3 body §3
+  itself would refuse (`"phone": null`, `"address": null` — `CheckoutPrefillTest.leavesTheComponentTheCustomerDataDidNotStateAbsent`).
+  The two facts coexist on one answer: `recipient` populated beside `guard {reasons: ["RECIPIENT_MISSING"], missing: ["recipient"]}`,
+  because C3 judges the **held** value — the safe reading, since the confirm composes from the row and a prefill can never make it
+  confirmable. So `missing[]` can name a component the prefill renders. **Recommended amendment (element 11's own edit):** the
+  `delivery`, `recipient` row reads "the stored recipient and, while none is stored, element 05 RULE-1's prefill — `null` only when
+  there is nothing to prefill; the guard judges the stored value, so `missing[]` may name a component the prefill shows". Until that
+  lands the wire and §1 disagree, and D55 (`log.md`) records the disagreement rather than hiding it.
+- **No golden covers the prefill, and the contract cannot see it.** Steps 6 and 12 assert `"recipient": null` in `open`, which is now
+  reachable only because `prototypes/prove-local.sh` deletes the ordering customer's `last_recipient` row first (§Closed since this
+  audit). Two consequences: `prove run` **without** that wrapper fails step 6 on any warm database — by design of a stateful prefill,
+  since the reset is the runner's and not the contract's — and no step asserts the prefilled body, so a regression in the prefill is
+  invisible to the 24 steps (the tests are what pin it). Closing it needs a contract change this node may not make: a step that reads
+  a checkout of a customer whose store holds a recipient.
+- **Two answers for one state, distinguished by seeding only.** `CheckoutControllerTest`'s whole view (a clean `last_recipient`)
+  answers `recipient: null`; `CheckoutRestartTest`/`CheckoutPrefillTest` (a seeded row) answer the prefilled block. Both are the
+  contract, under one rule: `recipient` is `null` **iff** there is nothing to prefill (element 05 RULE-1, element 11 §1). Nothing in
+  the docset stated that rule before D55, which is why the two classes now look contradictory side by side.
 - **`DoD42`, the drop half.** The prototype carries one price-change story and it is a rise; `FixtureOfferSnapshotRead`'s
   `price-changed` moves `OF-1001` **up** only, and the handover price is the basket's own, so no runtime profile can produce a
   product drop on the wire. The drop copy (`Cena produktu spadła od momentu dodania do koszyka.`, element 01 VIEW-11) is specified
@@ -97,26 +124,23 @@ previous entry removed by name first, as that directory's `README.md` requires).
   `lines`, `delivery`, `payment` or `invoicing` (`services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:44-52`) and
   no such body is composable through this slice's configuration; `409 ORDER_HASH_CONFLICT` needs a hash the composition never
   reuses. The row is therefore proven by `CheckoutConfirmTest`, not on the cluster.
-- **Observed, not a row: `CheckoutRestartTest` fails when run beside `CheckoutConfirmTest`.** `--tests '*CheckoutConfirmTest'
-  --tests '*CheckoutRestartTest'` in one Gradle invocation gives `CheckoutRestartTest` 2 failures (`Missing property in path
-  $['order']`, and an empty `last_recipient`). Both classes declare the same `@Import({FixedClockFixture.class,
-  CheckoutApiFixture.Ports.class})` (`CheckoutConfirmTest.java:40`, `CheckoutRestartTest.java:49`), so they share one cached Spring
-  context and one set of fake beans, and **the fake that leaks is not `fulfilment`**: that one is reset by `CheckoutRestartTest`'s own
-  `@BeforeEach` (`payments.forget(); fulfilment.forget();` at `CheckoutRestartTest.java:77-83`, and `fulfilment.forget()` restores
-  `Answer.confirmed`, `CheckoutApiFixture.java:221-224`), so a refusal left by the first class cannot survive into the second. Two
-  other fakes are dirtied by `CheckoutConfirmTest` — which has no `@AfterEach` — and are never reset by `CheckoutRestartTest`, which
-  holds no reference to either: `offers`, driven to `doesNotAnswer()` (`CheckoutConfirmTest.java:177`) and
-  `sells(FIRST_OFFER, MOVED_PRICE)` (`:203`, `:224`), and `policies`, left excluding `COURIER` (`:190`,
-  `policies.excludes(CheckoutProcessFixture.COURIER)`) while the restart fixture's own choice **is** `aCourierChoice()`. Each of
-  them refuses the confirm before an order exists — `OFFER_DETAILS_MISSING`, `PRICE_CHANGED` or `DELIVERY_METHOD_NOT_FEASIBLE`
-  — which is exactly both symptoms (no `order` in the answer, and therefore no `last_recipient` row); which one it is depends on
-  which test of the first class ran last. The pair reproduces on every run (two attempts: 34 tests, 2 failed, identical messages),
-  while the class alone is 2/2 green and the full `build` is 733/733 green, so the fix is a reset
-  of `CheckoutApiFixture.Ports.Offers` **and** `…Ports.Policies` in the class that dirties them or in the sharing fixture —
-  `src/test`'s to make; no test file was touched here.
 - **Observed, not a row: a byte-identical re-handover answers `200`, not `CHECKOUT_FROZEN`.** `BasketService.sentUnlessRepeated`
   (`BasketService.java:250-255`) never asks the port when the basket's own digest already answered it (basket HAND-4), so
   `CHECKOUT_FROZEN` is reachable only for a handover carrying new content — which is what `DoD23` did.
 - **The cluster was rebuilt during this run.** `run-apps restart shopping` is `stop` + `deploy`, so the shop-wide Postgres (and with
   it the fulfilment order numbering behind `DoD9`'s `OP-2026-0002`) restarted once; every row above was observed after that
   rebuild, and the contract was re-run to green afterwards.
+
+## Closed since this audit
+
+- **`DoD30` — the next-visit prefill exists.** `CheckoutProcessService.prefillOf` resolves it in element 05 RULE-1's order — the
+  customer's own `last_recipient` first, element 13's `getCustomerData` only when that store answers nothing, its
+  `CRM_UNAVAILABLE` swallowed so the block stays empty — and stores none of it, so `ordered` is still the only writer and element 10
+  C3 still judges the held value. Because the prefill is stateful, `prototypes/prove-local.sh` clears the ordering customer's
+  `last_recipient` row before prove starts, which is what keeps step 6's `"recipient": null` golden reachable on a warm database —
+  the golden itself is untouched (D55).
+- **The shared-fake isolation is fixed.** `CheckoutApiFixture.Ports.forget()` resets all six fakes, `CheckoutConfirmTest` calls it
+  from `@AfterEach` (the class that dirties the offer read and the policy), `CheckoutRestartTest` calls it from `@BeforeEach`, and
+  `CheckoutConcurrencyTest` now clears `last_recipient` beside `checkout_process` in both of its hooks — the store it wrote in its own
+  committed transaction was the row a later class read as a prefill. The four classes pass together in one Gradle invocation and in
+  the full `build` (739 tests).

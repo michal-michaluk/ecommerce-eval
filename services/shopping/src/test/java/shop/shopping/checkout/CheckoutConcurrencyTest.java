@@ -56,13 +56,23 @@ class CheckoutConcurrencyTest {
     @BeforeEach
     void oneOpenCheckoutAndAnAcceptingFulfilment() {
         fulfilment.forget();
-        jdbc.update("delete from checkout_process");
+        forgetEverything();
         stored.save(CheckoutProcessFixture.aFilledCheckout());
     }
 
+    /**
+     * Both tables this class commits into. Nothing runs in the test's transaction here, so the order it places leaves a
+     * {@code last_recipient} row behind — which is what the next visit prefills from (element 05 RULE-1) — and a class reading a
+     * checkout that holds no recipient would otherwise answer it.
+     */
     @AfterEach
     void leavesNoCheckoutBehind() {
+        forgetEverything();
+    }
+
+    private void forgetEverything() {
         jdbc.update("delete from checkout_process");
+        jdbc.update("delete from last_recipient");
     }
 
     @Test

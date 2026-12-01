@@ -1,5 +1,6 @@
 package shop.shopping.checkout;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +55,9 @@ class CheckoutConfirmTest {
     LastRecipientStore lastRecipients;
 
     @Autowired
+    CheckoutApiFixture.Ports farSide;
+
+    @Autowired
     CheckoutApiFixture.Ports.Offers offers;
 
     @Autowired
@@ -79,12 +83,16 @@ class CheckoutConfirmTest {
     @BeforeEach
     void aRouteChainOverAnUnrefusedFarSide() {
         mvc = routesOf(context);
-        offers.forget();
-        policies.forget();
-        payments.forget();
-        fulfilment.forget();
-        baskets.forget();
-        customers.forget();
+        farSide.forget();
+    }
+
+    /**
+     * The class dirtying the fakes cleans up after itself: {@link CheckoutRestartTest} shares this cached context but holds no
+     * reference to the offers or the policy it moves here (the second class used to fail in the same Gradle invocation, §Known gaps).
+     */
+    @AfterEach
+    void leavesNoFakeDirtied() {
+        farSide.forget();
     }
 
     @Test

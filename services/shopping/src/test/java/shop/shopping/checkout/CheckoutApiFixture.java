@@ -139,6 +139,20 @@ public class CheckoutApiFixture {
             return new Policies();
         }
 
+        /**
+         * Every fake back to the state a test starts from. The one reset a suite needs, because the classes that declare this
+         * {@code @Import} share one cached context and therefore one set of fakes: a class that leaves a read failing, a price
+         * moved or a method excluded would otherwise decide what the next class sees.
+         */
+        void forget() {
+            offers().forget();
+            policies().forget();
+            payments().forget();
+            fulfilment().forget();
+            baskets().forget();
+            crm().forget();
+        }
+
         /** Element 14's read: the two shipped offers, each at a price a test can move (D31, element 08 B-1). */
         static class Offers implements OfferSnapshotRead {
 
@@ -331,11 +345,14 @@ public class CheckoutApiFixture {
 
             private final List<OrderedOrder> orders = new CopyOnWriteArrayList<>();
 
+            private volatile CustomerProfile known = CustomerProfile.nobody();
+
             private volatile boolean answering = true;
 
             @Override
             public CustomerProfile getCustomerData(String customerId) {
-                return CustomerProfile.nobody();
+                refuseWhenSilent("getCustomerData");
+                return known;
             }
 
             @Override
@@ -352,8 +369,14 @@ public class CheckoutApiFixture {
 
             void forget() {
                 answering = true;
+                known = CustomerProfile.nobody();
                 contacts.clear();
                 orders.clear();
+            }
+
+            /** What the read answers — element 13 §Fixture adapter's {@code C-42} seed, or nothing at all. */
+            void knows(CustomerProfile profile) {
+                known = profile;
             }
 
             void doesNotAnswer() {

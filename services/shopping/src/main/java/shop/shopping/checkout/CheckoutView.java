@@ -38,7 +38,8 @@ import shop.shopping.kernel.Money;
  *                        shown, never refused on (basket D31, element 11 §Money on the wire)
  * @param deliveryOptions element 04's enabled entries in configured order, each with element 09's verdict
  * @param delivery        element 03's frozen choice, {@code null} until chosen (D21)
- * @param recipient       the saved recipient and nothing else, {@code null} until one is saved (rule 1, D14)
+ * @param recipient       the stored recipient, and while none is stored the prefill of element 05 RULE-1 — {@code null} only when
+ *                        there is nothing to prefill (element 05 RULE-8, D14)
  * @param guard           element 10's verdict, computed on every read while {@code open} and never stored (D27)
  */
 record CheckoutView(
@@ -171,6 +172,11 @@ record CheckoutView(
      * Element 11 §3's body as the checkout holds it: the same four address components and the same paths {@code missing[]} names
      * (D37, D40).
      *
+     * <p><strong>While nothing is stored, this renders the prefill and not a stored value.</strong> Element 05 RULE-1's read-time
+     * prefill fills the block the customer is about to edit, so a component the prefill's source did not state is {@code null} here
+     * and stays absent — the block is a form, not a saved fact (RULE-8). A stored recipient is never rendered through the prefill:
+     * it always answers whole.
+     *
      * @param name    the consignee, verbatim
      * @param phone   how the receiver is reached, verbatim — no format check (rule 3)
      * @param address the one address that serves delivery and invoicing (rule 6)
@@ -180,6 +186,15 @@ record CheckoutView(
 
         static RecipientView of(Recipient recipient) {
             return new RecipientView(recipient.name(), recipient.phone(), recipient.address(), invoicingOf(recipient));
+        }
+
+        /**
+         * The prefill of a checkout that stores no recipient. Its invoice half is always off: the store does keep the placed
+         * order's `invoicing`, but the flag is the customer's statement about <em>that</em> order and a tax id is never reused,
+         * so a prefill shows none of it and the customer states it again (element 05 RULE-4, Q-05-2).
+         */
+        static RecipientView of(RecipientPrefill prefill) {
+            return new RecipientView(prefill.name(), prefill.phone(), prefill.address(), new InvoicingView(false, null, null));
         }
 
         private static InvoicingView invoicingOf(Recipient recipient) {
