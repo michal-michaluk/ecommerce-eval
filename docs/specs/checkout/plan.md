@@ -7,7 +7,7 @@ Session: `2026-11-30T19:16:24Z` · branch `feat/checkout-spec` (spec `e2dc14d`) 
 - Spec ticket: [#102 checkout — specification session](https://github.com/michal-michaluk/ecommerce-eval/issues/102) (closed)
 - Plan ticket: [#123 checkout — implementation plan](https://github.com/michal-michaluk/ecommerce-eval/issues/123)
 - Element issues: #103–#117 (children of #102)
-- Impl: sub-tasks #124–#147, report [#148](https://github.com/michal-michaluk/ecommerce-eval/issues/148), PR see `feat/checkout`
+- Impl: sub-tasks #124–#147, report [#148](https://github.com/michal-michaluk/ecommerce-eval/issues/148), PR [#149](https://github.com/michal-michaluk/ecommerce-eval/pull/149)
 
 ## Baseline
 
