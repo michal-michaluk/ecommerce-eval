@@ -25,10 +25,10 @@ it is what the price is computed over.
 <!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketSelection.java:5-20, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:117-137 -->
 
 **Active / archived** — `active` means the basket is still editable. `archived` is the terminal state a
-completed checkout leaves behind, and the checkout slice owns that transition; nothing in this increment
-archives a basket.
+completed checkout leaves behind: the `ordered` transition of the checkout archives the basket through a
+kernel port, and that is the only path to `archived`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketState.java:3-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketState.java:3-10, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:10-22 -->
 
 ### 2.2 The money
 
@@ -124,3 +124,78 @@ per-offer queue whose last entry repeats. It exists so the interface is exercisa
 lands, and the slice's own adapter will replace it without the wiring changing.
 
 <!-- evidence: services/shopping/docs/offer-fixture.md:3-7, services/shopping/docs/offer-fixture.md:44-60, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:39-57 -->
+
+### 2.8 The checkout
+
+**Checkout** (also *checkout process*) — one customer's purchase-in-progress for one basket: the accepted
+handover, the delivery choice, the recipient, and the order once it exists. It is keyed by its basket, and a
+basket has one checkout, ever. Its state set is closed — `open`, `confirmed`, `ordered` — and only a definite
+fulfilment refusal walks it back, from `confirmed` to `open`.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:16-21, services/shopping/src/main/java/shop/shopping/checkout/CheckoutState.java:3-16 -->
+
+**Delivery method** — one configured way of getting the goods to the customer, with a code, a name, a kind
+(`point` or `address`), a **charge**, an optional **struck list price**, a promise and the content facts it
+cannot carry. The shipped catalogue holds two entries, and the four rows of the reference screen are its
+prototype, not its configuration.
+
+<!-- evidence: services/shopping/src/main/resources/application.yml:49-74, services/shopping/src/main/java/shop/shopping/checkout/ConfiguredDeliveryMethods.java:7-17 -->
+
+**Delivery choice** — the one method the customer picked, with its destination: a point id for a point method,
+the recipient's address for an address method. Its charge **replaces** the handover's delivery rate rather
+than being added to it, and the movement is reported as a difference.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/DeliveryChoice.java:8-22, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:30-35 -->
+
+**Recipient** — the consignee: a name, a phone and an address of four components, plus an invoice block (a
+flag, a company name and a tax id). It belongs to the checkout, is kept when a newer handover re-prices the
+same checkout, and is reused on the customer's next visit. No tax-id check, no VAT and no invoice document
+exists in this increment.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/Recipient.java:10-23, docs/specs/checkout/log.md:18 -->
+
+**Prefill** — the recipient the checkout answers before the customer saved one: their last used recipient, and
+only when that store is empty what the CRM still knows. A prefill is a form, not a saved fact — it is never
+stored, and the guard judges what the checkout **holds**.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:279-303, services/shopping/src/main/java/shop/shopping/checkout/RecipientPrefill.java:15-31 -->
+
+**Re-pricing and difference** — the checkout re-reads every selected offer and answers the price now against
+the price the basket showed, then three movements: product value, delivery and total, each `same`, `cheaper` or
+`dearer`. A price that moved is reported, never a reason to refuse the read; the confirmation is where a
+moved total becomes a refusal.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:12-41, services/shopping/src/main/java/shop/shopping/checkout/Difference.java:12-27 -->
+
+**Guard** — the five conditions the purchase must satisfy, judged together and reported together: a delivery
+chosen, that delivery feasible for the content, a complete recipient, complete invoicing data when an invoice
+is wanted, and an order line whose offer details were readable. A refusal names the conditions and the blank
+components; the verdict is never stored.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:7-33, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:20-32 -->
+
+**Confirmed** — the state in which the order is frozen and fulfilment has not answered yet: the order body,
+its identity and the instant are stored, the amount the payment confirmed is stored, and a retry re-sends the
+same order. **Ordered** — the state in which fulfilment accepted it; the terminal state.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:128-175, docs/specs/checkout/11-checkout-http-api.md:236-240 -->
+
+**Order** — the immutable content of the purchase in fulfilment's shape: the lines with their product numbers
+and names, the delivery, the payment method, the invoicing block and the instant. It carries no money.
+**Order hash** — its identity, `sha256:` over the content and the instant, minted once and stored, which is
+what makes a retry the same order to fulfilment.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/Order.java:20-55, services/shopping/src/main/java/shop/shopping/checkout/OrderComposition.java:12-30 -->
+
+**Payment confirmation** — what the payment service states about one checkout: an identity, a method and an
+amount. The checkout compares the amount with its own total in fine units, exactly, and carries only the
+method into the order. There is no provider in this increment — a fake answers the port.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/PaymentConfirmation.java:10-23, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:451-464 -->
+
+**Rejected reading:** *the order number is the checkout's identity.* The confirmation screen shows `checkoutId`,
+which is minted once for the handover and stable across revisions, but the identity of the **order** is the
+`orderHash`; two checkouts could not share one, and one checkout cannot hold two orders.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:20-22, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:235-236 -->
+

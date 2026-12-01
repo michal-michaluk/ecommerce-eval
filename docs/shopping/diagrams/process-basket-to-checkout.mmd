@@ -1,8 +1,11 @@
 %% The process a customer goes through, with the routes that carry each step.
-%% Drawn from: docs/specs/basket/prototypes/basket-api.prove.md (24 steps, the contract of record)
-%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:101-157   render, set quantity, remove, select
-%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:231-237   the handover
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutService.java:1-40  checkout receives; no order is created (HAND-3)
+%% Drawn from: docs/specs/basket/prototypes/basket-api.prove.md (24 steps) and docs/specs/checkout/prototypes/checkout-api.prove.md (24 steps)
+%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:101-157      render, set quantity, remove, select
+%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:231-237      the handover
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:113-138   choose the delivery, save the recipient
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:154-202   the confirm, the freeze, the handover, the archive
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:7-33       the five conditions
+%% services/shopping/src/main/java/shop/shopping/kernel/BasketArchive.java:4-14          ordered closes the basket
 flowchart LR
   A["Customer opens the basket<br/>GET /baskets"] --> B["Basket shown<br/>content, totals, estimate"]
   B --> C{"Add, change or remove?"}
@@ -13,8 +16,16 @@ flowchart LR
   E --> G
   F --> G
   G --> B
+  B -->|"nothing selected, blocked row, or inactive basket"| G
   B --> H["Customer goes to checkout<br/>PATCH /baskets/{id}/checkout"]
-  H -->|"nothing selected, blocked row, or inactive basket"| R["422, the basket is unchanged"]
-  H -->|"a selection worth handing over"| I["Handover composed<br/>identity, revision, totals"]
-  I --> J["Checkout slice receives it<br/>creates no order in this increment"]
-  J --> K["The client reads handoverId, revision and totals<br/>the basket stays active and editable"]
+  H -->|"refused"| R["422, the basket is unchanged"]
+  H -->|"a selection worth handing over"| I["Checkout opened<br/>GET /checkouts/{basketId}"]
+  I --> J["Delivery chosen, recipient saved<br/>PATCH …/delivery, PATCH …/recipient"]
+  J --> K{"Guard: five conditions"}
+  K -->|"unmet"| N["422 CHECKOUT_NOT_READY<br/>reasons and missing fields"]
+  N --> J
+  K -->|"met"| L["Confirm<br/>POST …/confirmation"]
+  L -->|"payment declined or unavailable"| N
+  L -->|"fulfilment refused"| N
+  L -->|"order accepted"| M["Order placed<br/>orderHash, processingId, paidTotal"]
+  M --> O["The basket is archived<br/>and the recipient remembered"]

@@ -31,10 +31,10 @@ import java.util.List;
  * the basket's identity, its state and its currency — and it is written by the one call that asks the write model anyway, and
  * only when it says something the row does not already say.
  *
- * <p>What the row cannot follow is a basket leaving the active set: a {@code GET /baskets} refreshes the row of the basket the
- * service answered for, so a basket archived by another route keeps {@code active} until this route reads that customer again —
- * and it then answers the new active basket, not the archived one. Nothing archives a basket in this increment (HAND-3, D4), so
- * the state is unreachable; a completed checkout that archives one must refresh this row, which is the projection's own table.
+ * <p>What the row cannot follow is a basket changing under a route that never asks this table: a {@code GET /baskets} corrects
+ * the row of the basket the service answered for, and that read then answers the new active basket, not the closed one. Two
+ * writes keep the row current — the read that creates or finds a basket, and the archive an accepted order performs, both from
+ * the aggregate's own snapshot (element 03 RULE-11, D23).
  */
 @Component
 @Transactional
@@ -61,7 +61,13 @@ class BasketsProjection {
                 .toList();
     }
 
-    private void recorded(Basket basket) {
+    /**
+     * Writes the row the given basket says it should be, and writes nothing when the row already says it — the one write behind
+     * the read that creates a basket, and the refresh a basket closing needs (element 03 RULE-11, D23).
+     *
+     * @param basket the aggregate's own snapshot
+     */
+    void recorded(Basket basket) {
         SummaryEntity row = summaries.findById(basket.basketId().value())
                 .orElseGet(() -> new SummaryEntity(basket.basketId().value()));
         if (!row.saysTheSameAs(basket)) {

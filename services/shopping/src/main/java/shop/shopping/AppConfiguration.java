@@ -19,6 +19,7 @@ import java.time.Clock;
 
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.PATCH;
+import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
@@ -57,7 +58,13 @@ class AppConfiguration {
                 .build();
     }
 
-    /** The six routes of element 07, each demanding the customer's scope on its own method and path. */
+    /**
+     * The six basket routes of element 07 and the four checkout routes of element 11, each demanding the customer's scope on its own
+     * method and path.
+     *
+     * <p>Every checkout route carries {@code SCOPE_customer} with no exception, above {@code denyAll}: a route added without its line
+     * answers {@code 403} to everybody rather than leaking (element 11 §Route table, Recommendation 4).
+     */
     private static AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry customersOfTheBasket(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
         return auth
@@ -70,7 +77,11 @@ class AppConfiguration {
                 .requestMatchers(pathPattern(PATCH, "/baskets/{basketId}/items")).hasAuthority(Scopes.CUSTOMER)
                 .requestMatchers(pathPattern(PATCH, "/baskets/{basketId}/items/{offerId}")).hasAuthority(Scopes.CUSTOMER)
                 .requestMatchers(pathPattern(PATCH, "/baskets/{basketId}/selection")).hasAuthority(Scopes.CUSTOMER)
-                .requestMatchers(pathPattern(PATCH, "/baskets/{basketId}/checkout")).hasAuthority(Scopes.CUSTOMER);
+                .requestMatchers(pathPattern(PATCH, "/baskets/{basketId}/checkout")).hasAuthority(Scopes.CUSTOMER)
+                .requestMatchers(pathPattern(GET, "/checkouts/{basketId}")).hasAuthority(Scopes.CUSTOMER)
+                .requestMatchers(pathPattern(PATCH, "/checkouts/{basketId}/delivery")).hasAuthority(Scopes.CUSTOMER)
+                .requestMatchers(pathPattern(PATCH, "/checkouts/{basketId}/recipient")).hasAuthority(Scopes.CUSTOMER)
+                .requestMatchers(pathPattern(POST, "/checkouts/{basketId}/confirmation")).hasAuthority(Scopes.CUSTOMER);
     }
 
     /** A missing token is {@code 401} with the status alone: element 07's {@code 401} body is empty. */

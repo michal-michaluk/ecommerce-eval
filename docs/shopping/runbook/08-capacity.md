@@ -15,7 +15,7 @@ applied, and no material carries a volume, latency or concurrency figure.
 
 : The size of the thing, as declared.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:7-8, services/shopping/k8s/base/deployment.yaml:124-151, services/shopping/build.gradle:236-240, services/shopping/src/main/resources/application.yml:3-6 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:7-8, services/shopping/k8s/base/deployment.yaml:144-171, services/shopping/build.gradle:230-245, services/shopping/src/main/resources/application.yml:10-13 -->
 
 ### 8.1 What these numbers imply
 
@@ -28,13 +28,20 @@ applied, and no material carries a volume, latency or concurrency figure.
 - **One replica has a second cost.** The fixture's stock answers are per process, so the deployment cannot be
   scaled out without moving the stock transition — this is a property of the stand-in, not of the basket, but
   it is the state of the deployment today.
+- **A confirm holds a request thread and a database connection while fulfilment answers.** The order hop is
+  bounded by the two configured timeouts and nothing else: fifteen connections and one replica therefore cap
+  how many confirmations can be in flight, and a fulfilment that answers slowly makes the confirm the slowest
+  route in the service.
 
 <!-- evidence: services/shopping/src/main/resources/application.yml:5-6, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:130-140, services/shopping/docs/offer-fixture.md:100-110 -->
+
+<!-- evidence: services/shopping/src/main/resources/application.yml:10-13, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:110-122 -->
 
 ### 8.2 The limits that are rules rather than resources
 
 Two business limits exist and neither is configurable: an offer appears once per basket and its quantity is
-an `int` with no stated maximum, and a basket has no item-count limit in this increment. The specification
+an `int` with no stated maximum, and a basket has no item-count limit in this increment. The checkout adds
+none of its own: one delivery and one recipient per checkout are a shape rather than a limit. The specification
 records the absence of a limit as a decision, and records that a later increment will respect the
 warehouse's stock bands.
 

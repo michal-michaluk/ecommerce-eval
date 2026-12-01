@@ -1,6 +1,6 @@
 ---
 title: "shopping — Integrator Guide"
-subtitle: "How to call the basket API, what comes back, and what the server refuses"
+subtitle: "How to call the basket and checkout API, what comes back, and what the server refuses"
 version: "1.0"
 date: "2026-11-27"
 status: "Draft for review"
@@ -33,6 +33,14 @@ owner: "shopping context team"
 {{< include generated/shopping/chapters/api-patch-item-quantity.md >}}
 
 {{< include generated/shopping/chapters/api-patch-selection.md >}}
+
+{{< include generated/shopping/chapters/api-get-checkout.md >}}
+
+{{< include generated/shopping/chapters/api-post-confirmation.md >}}
+
+{{< include generated/shopping/chapters/api-patch-delivery.md >}}
+
+{{< include generated/shopping/chapters/api-patch-recipient.md >}}
 
 {{< include shopping/integrator/11-response-bodies.md >}}
 

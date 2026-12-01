@@ -1,7 +1,7 @@
 {
   "authentication": {
     "evidence": [
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:56"
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:57"
     ],
     "issuer": {
       "default": "https://keycloak.invalid/realms/shopping",
@@ -15,70 +15,78 @@
     },
     "mechanism": {
       "chain": "oauth2ResourceServer",
-      "line": 56,
+      "line": 57,
       "scheme": "jwt"
     }
   },
   "evidence": [
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:64",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:65",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:66",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:67",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:68",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:69",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:70",
     "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:71",
     "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:72",
     "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:73",
-    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:52"
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:74",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:75",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:76",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:77",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:78",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:79",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:80",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:81",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:82",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:83",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:84",
+    "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:53"
   ],
   "filter_chain": {
     "evidence": [
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:64",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:65",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:66",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:67",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:68",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:69",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:70",
       "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:71",
       "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:72",
       "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:73",
-      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:52"
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:74",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:75",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:76",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:77",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:78",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:79",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:80",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:81",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:82",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:83",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:84",
+      "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:53"
     ],
     "fallback": {
       "decision": "denyAll",
-      "line": 52,
+      "line": 53,
       "matcher": null
     },
-    "line": 48,
+    "line": 49,
     "path": "services/shopping/src/main/java/shop/shopping/AppConfiguration.java",
     "rules": [
       {
         "authorities": [],
         "decision": "permitAll",
-        "line": 64,
+        "line": 71,
         "matcher": "/actuator/health/**",
         "method": null
       },
       {
         "authorities": [],
         "decision": "permitAll",
-        "line": 65,
+        "line": 72,
         "matcher": "/actuator/info",
         "method": null
       },
       {
         "authorities": [],
         "decision": "permitAll",
-        "line": 66,
+        "line": 73,
         "matcher": "/error",
         "method": null
       },
       {
         "authorities": [],
         "decision": "authenticated",
-        "line": 67,
+        "line": 74,
         "matcher": "/actuator/**",
         "method": null
       },
@@ -87,7 +95,7 @@
           "Scopes.CUSTOMER"
         ],
         "decision": "hasAuthority(Scopes.CUSTOMER)",
-        "line": 68,
+        "line": 75,
         "matcher": "/baskets",
         "method": "GET"
       },
@@ -96,7 +104,7 @@
           "Scopes.CUSTOMER"
         ],
         "decision": "hasAuthority(Scopes.CUSTOMER)",
-        "line": 69,
+        "line": 76,
         "matcher": "/baskets/{basketId}",
         "method": "GET"
       },
@@ -105,7 +113,7 @@
           "Scopes.CUSTOMER"
         ],
         "decision": "hasAuthority(Scopes.CUSTOMER)",
-        "line": 70,
+        "line": 77,
         "matcher": "/baskets/{basketId}/items",
         "method": "PATCH"
       },
@@ -114,7 +122,7 @@
           "Scopes.CUSTOMER"
         ],
         "decision": "hasAuthority(Scopes.CUSTOMER)",
-        "line": 71,
+        "line": 78,
         "matcher": "/baskets/{basketId}/items/{offerId}",
         "method": "PATCH"
       },
@@ -123,7 +131,7 @@
           "Scopes.CUSTOMER"
         ],
         "decision": "hasAuthority(Scopes.CUSTOMER)",
-        "line": 72,
+        "line": 79,
         "matcher": "/baskets/{basketId}/selection",
         "method": "PATCH"
       },
@@ -132,9 +140,45 @@
           "Scopes.CUSTOMER"
         ],
         "decision": "hasAuthority(Scopes.CUSTOMER)",
-        "line": 73,
+        "line": 80,
         "matcher": "/baskets/{basketId}/checkout",
         "method": "PATCH"
+      },
+      {
+        "authorities": [
+          "Scopes.CUSTOMER"
+        ],
+        "decision": "hasAuthority(Scopes.CUSTOMER)",
+        "line": 81,
+        "matcher": "/checkouts/{basketId}",
+        "method": "GET"
+      },
+      {
+        "authorities": [
+          "Scopes.CUSTOMER"
+        ],
+        "decision": "hasAuthority(Scopes.CUSTOMER)",
+        "line": 82,
+        "matcher": "/checkouts/{basketId}/delivery",
+        "method": "PATCH"
+      },
+      {
+        "authorities": [
+          "Scopes.CUSTOMER"
+        ],
+        "decision": "hasAuthority(Scopes.CUSTOMER)",
+        "line": 83,
+        "matcher": "/checkouts/{basketId}/recipient",
+        "method": "PATCH"
+      },
+      {
+        "authorities": [
+          "Scopes.CUSTOMER"
+        ],
+        "decision": "hasAuthority(Scopes.CUSTOMER)",
+        "line": 84,
+        "matcher": "/checkouts/{basketId}/confirmation",
+        "method": "POST"
       }
     ]
   },

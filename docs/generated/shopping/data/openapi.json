@@ -17,7 +17,7 @@
     ],
     "exercised_operations": 0,
     "lines": 17,
-    "operations": 6,
+    "operations": 10,
     "path": "services/shopping/e2e/healthcheck.hurl",
     "requests": 3,
     "variables": [
@@ -74,6 +74,34 @@
       ],
       "method": "GET",
       "path": "/baskets"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:59"
+      ],
+      "method": "GET",
+      "path": "/checkouts/{basketId}"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:64"
+      ],
+      "method": "PATCH",
+      "path": "/checkouts/{basketId}/delivery"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:71"
+      ],
+      "method": "PATCH",
+      "path": "/checkouts/{basketId}/recipient"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:78"
+      ],
+      "method": "POST",
+      "path": "/checkouts/{basketId}/confirmation"
     }
   ],
   "openapi": null,
@@ -389,6 +417,212 @@
           "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:17"
         ],
         "summary_source": "javadoc"
+      }
+    },
+    "/checkouts/{basketId}": {
+      "get": {
+        "captures": [],
+        "declared": {
+          "consumes": [],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "",
+        "description_evidence": [],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:59"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "view",
+          "return_type": "CheckoutView",
+          "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:60"
+        },
+        "method": "GET",
+        "not_exercised": true,
+        "operationId": "get-checkouts-basketid",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:59"
+            ],
+            "in": "path",
+            "name": "basketId",
+            "observed": [],
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "path": "/checkouts/{basketId}",
+        "request_count": 0,
+        "request_type": null,
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:59",
+        "summary": "View",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:60"
+        ],
+        "summary_source": "handler"
+      }
+    },
+    "/checkouts/{basketId}/confirmation": {
+      "post": {
+        "captures": [],
+        "declared": {
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "",
+        "description_evidence": [],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:78"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "confirm",
+          "return_type": "ResponseEntity<Object>",
+          "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:80"
+        },
+        "method": "POST",
+        "not_exercised": true,
+        "operationId": "post-checkouts-basketid-confirmation",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:78"
+            ],
+            "in": "path",
+            "name": "basketId",
+            "observed": [],
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "path": "/checkouts/{basketId}/confirmation",
+        "request_count": 0,
+        "request_type": "ConfirmCheckout",
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:78",
+        "summary": "Confirm",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:80"
+        ],
+        "summary_source": "handler"
+      }
+    },
+    "/checkouts/{basketId}/delivery": {
+      "patch": {
+        "captures": [],
+        "declared": {
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "",
+        "description_evidence": [],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:64"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "chooseDelivery",
+          "return_type": "CheckoutView",
+          "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:66"
+        },
+        "method": "PATCH",
+        "not_exercised": true,
+        "operationId": "patch-checkouts-basketid-delivery",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:64"
+            ],
+            "in": "path",
+            "name": "basketId",
+            "observed": [],
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "path": "/checkouts/{basketId}/delivery",
+        "request_count": 0,
+        "request_type": "ChooseDelivery",
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:64",
+        "summary": "Choose delivery",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:66"
+        ],
+        "summary_source": "handler"
+      }
+    },
+    "/checkouts/{basketId}/recipient": {
+      "patch": {
+        "captures": [],
+        "declared": {
+          "consumes": [
+            "application/json"
+          ],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "",
+        "description_evidence": [],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:71"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "saveRecipient",
+          "return_type": "CheckoutView",
+          "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:73"
+        },
+        "method": "PATCH",
+        "not_exercised": true,
+        "operationId": "patch-checkouts-basketid-recipient",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:71"
+            ],
+            "in": "path",
+            "name": "basketId",
+            "observed": [],
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "path": "/checkouts/{basketId}/recipient",
+        "request_count": 0,
+        "request_type": "SaveRecipient",
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:71",
+        "summary": "Save recipient",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:73"
+        ],
+        "summary_source": "handler"
       }
     }
   },

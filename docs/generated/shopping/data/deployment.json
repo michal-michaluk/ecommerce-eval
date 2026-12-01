@@ -10,7 +10,10 @@
         "services/shopping/k8s/base/configmap.yaml:42",
         "services/shopping/k8s/base/configmap.yaml:44",
         "services/shopping/k8s/base/configmap.yaml:43",
-        "services/shopping/k8s/base/configmap.yaml:45",
+        "services/shopping/k8s/base/configmap.yaml:54",
+        "services/shopping/k8s/base/configmap.yaml:53",
+        "services/shopping/k8s/base/configmap.yaml:55",
+        "services/shopping/k8s/base/configmap.yaml:56",
         "services/shopping/k8s/base/configmap.yaml:36"
       ],
       "keys": [
@@ -22,6 +25,9 @@
         "basket-estimate-default-days-to",
         "basket-estimate-fallback",
         "basket-estimate-zone",
+        "fulfilment-auth-endpoint",
+        "fulfilment-base-url",
+        "fulfilment-client-id",
         "offer-fixture.yaml",
         "spring-profile-active"
       ],
@@ -145,6 +151,50 @@
             "evidence": [
               "services/shopping/k8s/base/deployment.yaml:106"
             ],
+            "name": "SHOPPING_CHECKOUT_FULFILMENT_BASE_URL",
+            "source": {
+              "key": "fulfilment-base-url",
+              "kind": "configmap",
+              "name": "shopping"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/k8s/base/deployment.yaml:111"
+            ],
+            "name": "SHOPPING_CHECKOUT_FULFILMENT_TOKEN_URI",
+            "source": {
+              "key": "fulfilment-auth-endpoint",
+              "kind": "configmap",
+              "name": "shopping"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/k8s/base/deployment.yaml:116"
+            ],
+            "name": "SHOPPING_CHECKOUT_FULFILMENT_CLIENT_ID",
+            "source": {
+              "key": "fulfilment-client-id",
+              "kind": "configmap",
+              "name": "shopping"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/k8s/base/deployment.yaml:121"
+            ],
+            "name": "SHOPPING_CHECKOUT_FULFILMENT_CLIENT_SECRET",
+            "source": {
+              "key": "client-secret",
+              "kind": "secret",
+              "name": "shopping-fulfilment"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/k8s/base/deployment.yaml:126"
+            ],
             "name": "SPRING_DATASOURCE_URL",
             "source": {
               "key": "jdbc-url",
@@ -154,7 +204,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:111"
+              "services/shopping/k8s/base/deployment.yaml:131"
             ],
             "name": "SPRING_DATASOURCE_USERNAME",
             "source": {
@@ -165,7 +215,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:116"
+              "services/shopping/k8s/base/deployment.yaml:136"
             ],
             "name": "SPRING_DATASOURCE_PASSWORD",
             "source": {
@@ -177,7 +227,7 @@
         ],
         "evidence": [
           "services/shopping/k8s/base/deployment.yaml:24",
-          "services/shopping/k8s/base/deployment.yaml:145"
+          "services/shopping/k8s/base/deployment.yaml:165"
         ],
         "image": "shopping:latest",
         "image_pull_policy": "IfNotPresent",
@@ -185,7 +235,7 @@
         "probes": [
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:131"
+              "services/shopping/k8s/base/deployment.yaml:151"
             ],
             "failure_threshold": 6,
             "initial_delay_seconds": null,
@@ -197,7 +247,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:138"
+              "services/shopping/k8s/base/deployment.yaml:158"
             ],
             "failure_threshold": 3,
             "initial_delay_seconds": null,
@@ -209,7 +259,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:124"
+              "services/shopping/k8s/base/deployment.yaml:144"
             ],
             "failure_threshold": 60,
             "initial_delay_seconds": null,
@@ -340,17 +390,12 @@
   "overlays": [
     {
       "configmap_literals": [
-        "spring-profile-active",
-        "JWT_ISSUER_URI"
+        "spring-profile-active"
       ],
       "configmap_values": [
         {
           "name": "spring-profile-active",
           "value": "dev"
-        },
-        {
-          "name": "JWT_ISSUER_URI",
-          "value": "http://localhost:8080/realms/shopping"
         }
       ],
       "container": {
@@ -404,7 +449,10 @@
     {
       "configmap_literals": [
         "spring-profile-active",
-        "JWT_ISSUER_URI"
+        "JWT_ISSUER_URI",
+        "fulfilment-base-url",
+        "fulfilment-auth-endpoint",
+        "fulfilment-client-id"
       ],
       "configmap_values": [
         {
@@ -414,6 +462,18 @@
         {
           "name": "JWT_ISSUER_URI",
           "value": "http://catalog-keycloak.catalog.svc.cluster.local:8080/realms/shopping"
+        },
+        {
+          "name": "fulfilment-base-url",
+          "value": "http://fulfillment.fulfillment.svc.cluster.local:80"
+        },
+        {
+          "name": "fulfilment-auth-endpoint",
+          "value": "http://catalog-keycloak.catalog.svc.cluster.local:8080/realms/iot/protocol/openid-connect/token"
+        },
+        {
+          "name": "fulfilment-client-id",
+          "value": "shopping-service-client"
         }
       ],
       "container": {
@@ -529,7 +589,7 @@
         }
       },
       "evidence": [
-        "services/shopping/k8s/overlays/k3d/kustomization.yaml:15"
+        "services/shopping/k8s/overlays/k3d/kustomization.yaml:19"
       ],
       "files": [
         "deployment-patch.yaml",
@@ -547,6 +607,7 @@
         "../../base"
       ],
       "secret_keys": [
+        "client-secret",
         "jdbc-url",
         "password",
         "username"

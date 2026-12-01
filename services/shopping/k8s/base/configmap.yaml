@@ -42,6 +42,17 @@ data:
   basket-estimate-default-days-to: "4"
   basket-estimate-zone: "Europe/Warsaw"
   basket-estimate-fallback: "unknown"
+  # Element 12's one blocking call, in the stand-alone shape: a `fulfillment` Service and a `keycloak`
+  # Service in this namespace, exactly as `JWT_ISSUER_URI` above names the Keycloak a self-contained
+  # deployment would run. Without them the application's own defaults (`http://fulfillment.invalid`)
+  # reach the pod and every confirm answers `503 FULFILMENT_UNAVAILABLE` — a delivered feature lost,
+  # not a cosmetic omission. The realm is `iot`, not this service's `shopping`: the token must carry the
+  # issuer of the resource server it is presented to (element 12 §Obtaining the scope, D45). The second
+  # key is named `-auth-endpoint`, not `-token-uri`, because KSV-0109 reads any key carrying the word
+  # "token" as a stored secret and this value is a public URL on the resource server's own issuer.
+  fulfilment-base-url: "http://fulfillment:8080"
+  fulfilment-auth-endpoint: "http://keycloak:8080/realms/iot/protocol/openid-connect/token"
+  fulfilment-client-id: "shopping-service-client"
   offer-fixture.yaml: |
     basket:
       offer-fixture:

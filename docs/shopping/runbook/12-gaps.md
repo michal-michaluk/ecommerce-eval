@@ -25,10 +25,21 @@ that is.
 <!-- evidence: services/shopping/AGENTS.md:1-11 -->
 
 **GAP-5 — No service-level objective.** No availability, latency or error-budget target is stated, so there
-is no agreed answer to "is this incident an incident". The business guide records the same absence against
-criticality, which is the number that would give this one a target.
+is no agreed answer to "is this incident an incident". The checkout adds the sharpest case: its confirm
+blocks on fulfilment, so the service's own latency has someone else's inside it, and no target exists for
+either half. The two timeouts are configuration, not a commitment. The business guide records the same
+absence against criticality, which is the number that would give this one a target.
 
-<!-- evidence: docs/specs/basket/index.md:173 -->
+<!-- evidence: docs/specs/basket/index.md:173, docs/specs/checkout/index.md:8, services/shopping/src/main/resources/application.yml:90-99 -->
+
+**GAP-8 — An order that exists in fulfilment and not here has no operator procedure.** The checkout stores
+the order before it calls fulfilment, so the recoverable direction is covered: a retry re-sends the same
+`orderHash` and fulfilment replays it. The other direction — an order accepted by fulfillment whose answer
+never reached this pod, and whose checkout was then released or lost — has no reconciliation tool, no report
+and no documented procedure in this repository. Closing it needs a read of fulfillment's orders by hash,
+which is outside this service's API.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:174-202, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:21-27 -->
 
 **GAP-6 — The management surface is wider than an operator needs.** `/actuator/env` and `/actuator/prometheus`
 are readable by any caller who holds a valid token of the realm, including a customer token, because the

@@ -43,17 +43,21 @@
       "PATCH /baskets/{basketId}/items/{offerId}": "patch-item-quantity",
       "PATCH /baskets/{basketId}/items": "patch-items-removal",
       "PATCH /baskets/{basketId}/selection": "patch-selection",
-      "PATCH /baskets/{basketId}/checkout": "patch-checkout"
+      "PATCH /baskets/{basketId}/checkout": "patch-checkout",
+      "GET /checkouts/{basketId}": "get-checkout",
+      "PATCH /checkouts/{basketId}/delivery": "patch-delivery",
+      "PATCH /checkouts/{basketId}/recipient": "patch-recipient",
+      "POST /checkouts/{basketId}/confirmation": "post-confirmation"
     }
   },
   "expected_counts": {
-    "tables": 3,
-    "changesets": 4,
-    "jsonb_columns": 3,
+    "tables": 5,
+    "changesets": 6,
+    "jsonb_columns": 8,
     "payload_examples": 0,
     "request_response_blocks": 3,
     "domain_events": 4,
-    "business_operations": 6
+    "business_operations": 10
   },
   "documents": [
     {

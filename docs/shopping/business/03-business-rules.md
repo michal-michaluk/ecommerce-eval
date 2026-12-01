@@ -1,7 +1,7 @@
 ## 3 Business rules
 
-Twelve rules, each with the four parts an auditor needs: what goes in, what comes out, what configures it and
-what the service reads to decide. Where the code states a rule but the business meaning behind it is absent
+Twenty rules, each with the four parts an auditor needs: what goes in, what comes out, what configures it and
+what the service reads to decide. Twelve belong to the basket and eight to the checkout. Where the code states a rule but the business meaning behind it is absent
 from the repository, the entry says so instead of inventing one.
 
 ### 3.1 A customer always has exactly one active basket
@@ -169,3 +169,106 @@ specification does not say what a customer should be told. The outcome is implem
 wording is the client's, and no material states it.
 
 <!-- evidence: docs/specs/basket/06-offer-availability-decision.md:1-19 -->
+
+### 3.13 A checkout carries one delivery, and the method's charge replaces the basket's rate
+
+**Inputs** — the handover's rows and totals; the configured method the customer chose, with its destination.
+**Output** — one delivery choice for the whole checkout, and four re-priced totals in which the chosen method's
+charge **replaces** the handover's delivery; the difference between the two is reported, never silent.
+**Configuration** — the method's charge and its optional struck list price, both configured per entry. Nothing
+computes a discount: the strike is a stated amount, and `oszczędzasz` is its difference from the charge.
+**Internal data fetched** — the checkout's own row and one batched offer read; the price charged is the one
+copied at the choice, so a configuration change afterwards cannot move a total nobody re-chose.
+
+<!-- evidence: docs/specs/checkout/log.md:28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:30-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:230-249 -->
+
+### 3.14 Only a configured method is offered, and only a feasible one may be chosen
+
+**Inputs** — the configured catalogue; the checkout's content; the destination the customer named.
+**Output** — every enabled method, in configured order, each `feasible` or excluded with one reason; a choice
+of a code the catalogue does not carry is refused, and so is a choice whose destination is missing or of the
+other kind.
+**Configuration** — the entries themselves, and one optional exclusion per method code. A switched-off entry is
+absent from the list and answered as unknown, never as a second kind of refusal.
+**Internal data fetched** — nothing beyond the request: the policy is a total function over the catalogue, the
+content and the destination, and it reads no price.
+
+<!-- evidence: docs/specs/checkout/log.md:7, docs/specs/checkout/log.md:75, services/shopping/src/main/java/shop/shopping/checkout/DeliveryMethodsPolicy.java:15-23, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:21-26 -->
+
+The content half of that rule has no data behind it in this increment: no material states what makes content
+ineligible, both configured entries declare an empty content list, and the exclusion is reachable only through
+configuration. The rule is therefore decided in code and unproven in production — recorded as a gap in the
+system documentation, not hidden here.
+
+<!-- evidence: docs/specs/checkout/log.md:29, services/shopping/src/main/resources/application.yml:65-74 -->
+
+### 3.15 The recipient is the checkout's own, and is reused on the next visit
+
+**Inputs** — the name, the phone, the four address components and the invoice block, as the page sent them.
+**Output** — the recipient the checkout now holds, replacing any earlier one whole; the customer's next
+checkout answers the same recipient as a prefill.
+**Configuration** — none. There is no NIP checksum, no VAT rule and no invoice document in this increment.
+**Internal data fetched** — the checkout's row; on `ordered`, one row per customer in the last-recipient store;
+the CRM is a best-effort contact write and a fallback source of the prefill, and never a veto.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:132-138, services/shopping/src/main/java/shop/shopping/checkout/LastRecipientStore.java:5-16, docs/specs/checkout/log.md:18 -->
+
+### 3.16 Nothing crosses to fulfilment until every condition holds
+
+**Inputs** — the checkout's state: the delivery choice, the policy's verdicts, the recipient, the invoicing
+block and the re-priced lines.
+**Output** — one verdict: allowed, or a refusal naming every unmet condition in a fixed order plus the blank
+components as payload paths. Nothing is repaired on the way — no default method, no filled phone, no retried
+read.
+**Configuration** — none; the five conditions are code.
+**Internal data fetched** — nothing: the decision is a total function of the state, it writes nothing and it
+reads no clock, which is why the same state answers the same refusal every time.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:11-33, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:163-172 -->
+
+### 3.17 Nobody confirms a number they never saw
+
+**Inputs** — the revision the page was rendered from, and the total the re-pricing answers at confirm time.
+**Output** — the confirmation either proceeds, or is refused because the checkout holds a newer revision, or is
+refused with the three movements between the total the page showed and the total now.
+**Configuration** — none.
+**Internal data fetched** — the checkout's row and the offer read; the total the page showed is reconstructed
+from the handover's product value and the frozen choice's price, because no column stores the rendered number.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:409-435, docs/specs/checkout/log.md:32 -->
+
+### 3.18 The amount confirmed must equal the total, exactly
+
+**Inputs** — the amount the payment service confirmed; the checkout's re-priced total.
+**Output** — the confirmation is accepted when the two amounts are equal in the currency's fine unit, and
+refused otherwise with both amounts named. No tolerance, no rounding, no conversion.
+**Configuration** — none; the comparison is code and the currency is the handover's.
+**Internal data fetched** — nothing. Only the method reaches the order, because fulfilment's payment carries a
+method and no money.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:451-469, docs/specs/checkout/log.md:48 -->
+
+### 3.19 One order per checkout, and it is never created twice
+
+**Inputs** — the confirmation of a checkouts whose guard allowed it, with the payment confirmed.
+**Output** — one immutable order, with an identity minted once from its content and the instant; `201` the
+first time, and `200` with `duplicate: true` on a repeat, naming the same order. A repeat never creates a
+second order and never calls fulfilment again once the order is accepted.
+**Configuration** — none.
+**Internal data fetched** — the frozen order the checkout stores, re-sent byte-identically on a retry; on a
+definite refusal from fulfilment the freeze is released and nothing is re-sent.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderComposition.java:12-30, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:174-202, docs/specs/checkout/11-checkout-http-api.md:221-223 -->
+
+### 3.20 An accepted order closes the basket and remembers the recipient
+
+**Inputs** — fulfilment's acceptance of the order.
+**Output** — the basket the order was composed from becomes `archived` and is no longer editable; the
+customer's recipient is remembered for the next visit; the order is reported to the CRM. All three are part of
+the same transition, and a repeat writes nothing.
+**Configuration** — none.
+**Internal data fetched** — the basket row and its summary, rewritten in the archive's transaction; the
+checkout's own row.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:194-202, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:35-48, docs/specs/checkout/log.md:41 -->
+

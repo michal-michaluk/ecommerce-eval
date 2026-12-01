@@ -7,7 +7,7 @@ Session: `2026-11-30T19:16:24Z` · branch `feat/checkout-spec` (spec `e2dc14d`) 
 - Spec ticket: [#102 checkout — specification session](https://github.com/michal-michaluk/ecommerce-eval/issues/102) (closed)
 - Plan ticket: [#123 checkout — implementation plan](https://github.com/michal-michaluk/ecommerce-eval/issues/123)
 - Element issues: #103–#117 (children of #102)
-- Impl: created by the `implement` skill — one sub-task per node
+- Impl: sub-tasks #124–#147, report [#148](https://github.com/michal-michaluk/ecommerce-eval/issues/148), PR [#149](https://github.com/michal-michaluk/ecommerce-eval/pull/149)
 
 ## Baseline
 
@@ -60,7 +60,7 @@ Session: `2026-11-30T19:16:24Z` · branch `feat/checkout-spec` (spec `e2dc14d`) 
 ### 1. Contract surface
 
 #### kernel-contracts
-- **Goal:** put the slice-crossing vocabulary in `kernel/`: `CHECKOUT_FROZEN` and every checkout refusal on `ShoppingException.Error` (`CHECKOUT_NOT_FOUND`, `CHECKOUT_NOT_OPEN`, `CHECKOUT_NOT_READY`, `DELIVERY_METHOD_UNKNOWN`, `DELIVERY_LOCATION_MISSING`, `DELIVERY_METHOD_NOT_FEASIBLE`, `PRICE_CHANGED`, `PAYMENT_UNAVAILABLE`, `PAYMENT_DECLINED`, `PAYMENT_AMOUNT_MISMATCH`, `FULFILMENT_REFUSED`, `FULFILMENT_UNAVAILABLE`, `CRM_UNAVAILABLE`), plus the `BasketArchive` port and its `ArchivedBasket(basketId, checkoutId, orderedAt)` value.
+- **Goal:** put the slice-crossing vocabulary in `kernel/`: `CHECKOUT_FROZEN` and every checkout refusal on `ShoppingException.Error` (`CHECKOUT_NOT_FOUND`, `CHECKOUT_NOT_OPEN`, `INVOICING_DATA_INCOMPLETE`, `DELIVERY_METHOD_UNKNOWN`, `DELIVERY_LOCATION_MISSING`, `DELIVERY_METHOD_NOT_FEASIBLE`, `PRICE_CHANGED`, `PAYMENT_UNAVAILABLE`, `PAYMENT_DECLINED`, `PAYMENT_AMOUNT_MISMATCH`, `FULFILMENT_REFUSED`, `FULFILMENT_UNAVAILABLE`, `CRM_UNAVAILABLE`), plus the `BasketArchive` port and its `ArchivedBasket(basketId, checkoutId, orderedAt)` value. `CHECKOUT_NOT_READY` is **not** a constant: the guard raises no error and the controller renders that body; the reason markers (`INVOICING_NIP_MISSING`, `DELIVERY_NOT_CHOSEN`, …) are wire strings, not enum constants.
 - **Executor:** general
 - **Docs:** `03-checkout-process.md` RULE-3/11/13; `15-handover-intake.md` §Change list; `09-delivery-methods-policy.md` §Reason codes; `10-checkout-guard.md` §Reason codes; `11-checkout-http-api.md` §Error advice; `docs/arch/microservice-java-spring/{error-handling,code-structure,context-boundaries}.md`; D29, D30
 - **IN / OUT:** IN: the element files above; OUT: `services/shopping/src/main/java/shop/shopping/kernel/ShoppingException.java`, `kernel/BasketArchive.java`, `kernel/ArchivedBasket.java`, `src/test/java/shop/shopping/kernel/ShoppingExceptionTest.java`. NOT `basket/**`, NOT `checkout/**`, NOT `BasketErrorAdvice.java` (next node), NOT `AppConfiguration.java`
@@ -71,7 +71,7 @@ Session: `2026-11-30T19:16:24Z` · branch `feat/checkout-spec` (spec `e2dc14d`) 
 - **review_prompt:** Review the work in `/Users/michal/workspace/bottega-ai-mind/eval/ecommerce`; do not inspect any other repository; if a premise below is false, say so and stop. Check that every error constant named by elements 03, 09, 10, 11, 12, 13 exists on `ShoppingException.Error` with a message template, that no HTTP type or status appears in `kernel/`, and that `BasketArchive`/`ArchivedBasket` are value-object-only. Report only.
 
 #### basket-archive
-- **Goal:** implement `BasketArchive` in the basket slice — `archive(ArchivedBasket)` transitions the customer's active basket to `archived`, persists it, refreshes the projection row, and answers nothing else; the aggregate op refuses an already archived basket without inventing a second state.
+- **Goal:** implement `BasketArchive` in the basket slice — `archive(ArchivedBasket)` transitions the customer's active basket to `archived`, persists it, refreshes the projection row, and answers `true` when it archived it / `false` when it already was (RULE-11, Q-03-5); the aggregate op accepts the already-archived case as that `false`, without inventing a second state.
 - **Executor:** general
 - **Docs:** `03-checkout-process.md` RULE-11; `15-handover-intake.md` T7/T8; D23; basket `02-basket.md` (aggregate), `07-basket-http-api.md` (projection); `docs/arch/microservice-java-spring/{domain-model-aggregate,persistence-adapters,ports}.md`
 - **IN / OUT:** IN: `kernel/BasketArchive`, `kernel/ArchivedBasket`; OUT: `basket/Basket.java`, `basket/BasketEditor.java`, `basket/BasketRepository.java`, `basket/DocumentBasketRepository.java`, `basket/BasketsProjection.java`, `basket/BasketConfiguration.java`, `src/test/java/shop/shopping/basket/{BasketEditorTest,BasketArchiveTest,BasketsProjectionTest}.java`. NOT `kernel/**` (previous node), NOT `checkout/**`, NOT `BasketErrorAdvice.java`
@@ -125,10 +125,10 @@ Session: `2026-11-30T19:16:24Z` · branch `feat/checkout-spec` (spec `e2dc14d`) 
 - **review_prompt:** Review the work in `/Users/michal/workspace/bottega-ai-mind/eval/ecommerce`; do not inspect any other repository; if a premise below is false, say so and stop. Check that the port takes exactly the three request members, that determinism holds (same input → same output), that the three failure modes are configuration-driven and distinct, and that no rounding or tolerance enters the amount comparison. Report only.
 
 #### offer-price-read
-- **Goal:** the slice's own `OfferSnapshotRead` port and fixture — one batched read, `OfferSnapshot(offerId, productNumber?, name?, currentPrice, discount, availability, readAt)`, omitted ids and read failures distinguished, `catalog: price-changed` / `catalog: unavailable` faults by configuration (D46).
+- **Goal:** the slice's own `OfferSnapshotRead` port and fixture — one batched read, `OfferSnapshot(offerId, productNumber?, name?, currentPrice?, discount?, availability, readAt?)` — the pair and the instant absent together on a failed read (D52), omitted ids and read failures distinguished, `catalog: price-changed` / `catalog: unavailable` faults by configuration (D46), the fixture's seeds a constructor parameter (D53).
 - **Executor:** general
 - **Docs:** `14-offer-price-read.md` (§Port, failure table, Q20/Q21/D39); `08-checkout-repricing.md` RULE-3/4/B-1…B-4; `10-checkout-guard.md` C5; D39, D46; `docs/arch/microservice-java-spring/{ports,domain-model-policy}.md`
-- **IN / OUT:** IN: `kernel/{Money,Availability,Handover}`; OUT: `checkout/{OfferSnapshotRead,OfferSnapshot,FixtureOfferSnapshotRead}.java`, `src/test/java/shop/shopping/checkout/OfferSnapshotReadTest.java`. NOT `application.yml`, NOT the repricing calculation
+- **IN / OUT:** IN: `kernel/{Money,Availability,Handover}`; OUT: `checkout/{OfferSnapshotRead,OfferSnapshot,FixtureOfferSnapshotRead,OfferSnapshotReadConfiguration}.java`, `src/test/java/shop/shopping/checkout/OfferSnapshotReadTest.java`. NOT `application.yml`, NOT the repricing calculation
 - **checks:**
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && ./gradlew test --tests '*OfferSnapshot*'`
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && sqt check .`

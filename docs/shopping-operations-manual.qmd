@@ -1,6 +1,6 @@
 ---
 title: "shopping — Operations Manual"
-subtitle: "How the basket service runs, what configures it, and what each failure looks like"
+subtitle: "How the service runs, what configures it, and what each failure looks like"
 version: "1.0"
 date: "2026-11-27"
 status: "Draft for review"

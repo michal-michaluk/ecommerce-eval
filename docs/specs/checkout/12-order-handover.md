@@ -161,17 +161,28 @@ without a spec change, and neither is a claimed SLO.
 
 ## Obtaining `SCOPE_shopping-service` — the one blocker (Q13)
 
-The realm carries the scope and one client for it (`services/shopping/src/test/resources/shopping-realm.json:39-46,70-84`), but
-that client has `directAccessGrantsEnabled: true` and `serviceAccountsEnabled: false`: the only way to a
-`SCOPE_shopping-service` token today is a password grant by the `service` user, which `run-apps` does out of band
-(`.agents/skills/run-apps/SKILL.md:44`) and which a service cannot do for itself.
+The realm carries the scope and one client for it, and **every copy of that realm states both grants on the client** —
+`directAccessGrantsEnabled: true` beside `serviceAccountsEnabled: true` (D45):
 
-**Recommended, and what this spec assumes:** client-credentials against the existing `shopping-service-client`, with
-`serviceAccountsEnabled: true` on it. The adapter mints the token on the first call and caches it until shortly before expiry;
-the secret arrives from the deployment, never from the repository. One flag on a client that already exists, one identity for both
-hops, no new client and no new user. The realm file is test fixture, so flipping the flag is fixture work, not a production-code
-change — but the adapter cannot be proven against a real cluster until it is flipped (element 11 §Open questions Q13,
-`log.md` Q13).
+| Which copy | File | What reads it |
+|---|---|---|
+| the realm document this environment imports | `services/fulfillment/src/test/resources/iot-realm.json:287-299` | `run-apps` builds the shop-wide `catalog-keycloak`'s `keycloak-realm` ConfigMap from the services' own realm documents (`.agents/skills/run-apps/SKILL.md:126,166-176`), so realm `iot` answers the mint from this file |
+| the stand-alone `iot` realm of a fulfilment-only deployment | `services/fulfillment/k8s/infra/keycloak.yaml:295-306` | that deployment's own Keycloak; parity with the document above is why the flag is set there too |
+| the test double both services' tests mint against | `services/shopping/src/test/resources/shopping-realm.json:70-84` | `FulfilmentOrderIntakeTest`, `OrderIntakeTest` |
+
+**Recommended, and what this spec assumes:** client-credentials against the existing `shopping-service-client`. The adapter mints
+the token on the first call and caches it until shortly before expiry; the secret arrives from the deployment, never from the
+repository. One flag on a client that already exists, one identity for both hops, no new client and no new user — no
+production-code change at all (element 11 §Open questions Q13, `log.md` Q13).
+
+**What proves it, and what it costs.** The mint is exercised live, not only against a mock: every `prove-local.sh` run confirms an
+order (steps 16–17), and fulfilment answers only after `ServiceTokenClient` obtained a `SCOPE_shopping-service` token by
+client-credentials from realm `iot` — the grant a realm refuses with `unauthorized_client` while
+`serviceAccountsEnabled` is `false`. The password grant by the
+`service` user that `run-apps` performs out of band (`.agents/skills/run-apps/SKILL.md:44`) keeps working, because the two grants
+are independent flags. One caveat stays: Keycloak creates a client's service-account user **when it imports the realm**, so a flip
+reaches a running Keycloak only through a re-import (a restart of the pod that mounts the realm directory) — a ConfigMap edit alone
+changes nothing until then.
 
 ## Open questions
 
