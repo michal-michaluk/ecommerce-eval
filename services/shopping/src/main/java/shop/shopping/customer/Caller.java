@@ -1,4 +1,4 @@
-package shop.shopping.basket;
+package shop.shopping.customer;
 
 import java.util.Objects;
 
@@ -11,17 +11,20 @@ import java.util.Objects;
  * an absent, misspelled or unrecognised claim is the default arrival, never an exception (element 04 §Variants). The claim's
  * name is stated here and nowhere else, so no route spells it and no route maps it twice.
  *
+ * <p>It lives in {@code customer/} because it is the identity the request envelope states and nothing else, beside the two
+ * values it is made of (element 07 §Ownership).
+ *
  * @param customerId the token's subject, which is the {@code customerId} a basket has to carry (D68)
  * @param channel    how the customer arrives, which decides whether delivery is charged (element 04 S6)
  */
-record Caller(CustomerId customerId, Channel channel) {
+public record Caller(CustomerId customerId, Channel channel) {
 
     /** The claim the deployment's identity states for the channel; nothing else in the service reads it (D13's boundary). */
-    static final String CHANNEL_CLAIM = "channel";
+    public static final String CHANNEL_CLAIM = "channel";
 
     private static final String SMART = "smart";
 
-    Caller {
+    public Caller {
         Objects.requireNonNull(customerId, "customerId");
         Objects.requireNonNull(channel, "channel");
     }
@@ -33,7 +36,7 @@ record Caller(CustomerId customerId, Channel channel) {
      * @param channelClaim what the token said about the channel, {@code null} when it said nothing
      * @return the caller every basket route acts for
      */
-    static Caller of(String subject, String channelClaim) {
+    public static Caller of(String subject, String channelClaim) {
         return new Caller(new CustomerId(subject), SMART.equalsIgnoreCase(channelClaim) ? Channel.smart : Channel.standard);
     }
 }

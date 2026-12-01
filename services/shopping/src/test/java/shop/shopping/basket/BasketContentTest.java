@@ -3,6 +3,8 @@ package shop.shopping.basket;
 import org.junit.jupiter.api.Test;
 
 import shop.shopping.JsonAssert;
+import shop.shopping.customer.Channel;
+import shop.shopping.delivery.DeliveryRates;
 
 import static shop.shopping.basket.BasketFixture.aBasketWith;
 import static shop.shopping.basket.BasketFixture.aFirstItem;

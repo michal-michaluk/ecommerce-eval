@@ -24,6 +24,8 @@ import shop.shopping.JsonAssert;
 import shop.shopping.RecordedEvents;
 import shop.shopping.handover.Handover;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.handover.HandoverDraft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -63,19 +63,19 @@ record BasketContent(
      * The payload of one basket.
      *
      * @param basket           the aggregate's own snapshot
-     * @param price            element 04's four amounts for the same snapshot
+     * @param totals           element 04's four amounts for the same snapshot
      * @param estimate         element 05's answer for the same rows
      * @param shipmentDelivery what one seller shipment costs on the channel the customer arrived by
      * @return the payload every basket route answers
      */
-    static BasketContent of(Basket basket, BasketPrice price, Estimate estimate, Money shipmentDelivery) {
+    static BasketContent of(Basket basket, Totals totals, Estimate estimate, Money shipmentDelivery) {
         Objects.requireNonNull(basket, "basket");
-        Objects.requireNonNull(price, "price");
+        Objects.requireNonNull(totals, "totals");
         Objects.requireNonNull(estimate, "estimate");
         Objects.requireNonNull(shipmentDelivery, "shipmentDelivery");
         return new BasketContent(basket.basketId().value(), basket.state(), basket.currency(),
                 basket.items().stream().map(BasketContent::itemOf).toList(),
-                shipmentsOf(basket.items(), shipmentDelivery), totalsOf(price), Range.ofNullable(estimate));
+                shipmentsOf(basket.items(), shipmentDelivery), totals, Range.ofNullable(estimate));
     }
 
     private static Item itemOf(BasketItem item) {
@@ -108,11 +108,6 @@ record BasketContent(
                         .map(row -> row.lastKnown().currentPrice().times(row.quantity()))
                         .reduce(Money.zero(delivery.currency()), Money::plus),
                 delivery);
-    }
-
-    private static Totals totalsOf(BasketPrice price) {
-        return new Totals(price.productValue(), price.discountValue(), price.deliveryValue(),
-                price.totalWithDelivery());
     }
 
     /**
@@ -176,7 +171,7 @@ record BasketContent(
      * @param from the first day, inclusive
      * @param to   the last day, inclusive
      */
-    record Range(LocalDate from, LocalDate to) {
+    private record Range(LocalDate from, LocalDate to) {
 
         static Range ofNullable(Estimate estimate) {
             return estimate.isARange() ? new Range(estimate.from(), estimate.to()) : null;

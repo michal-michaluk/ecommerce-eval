@@ -9,9 +9,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+import shop.shopping.customer.CustomerId;
 import shop.shopping.offer.Availability;
 import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverDraft;
 import shop.shopping.handover.HandoverRefusal;
+import shop.shopping.handover.LastHandover;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Totals;

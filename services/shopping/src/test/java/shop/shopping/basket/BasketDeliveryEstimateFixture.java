@@ -11,6 +11,7 @@ import shop.shopping.basket.BasketConfiguration.Settings;
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings;
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings.DefaultDays;
 import shop.shopping.delivery.Estimate;
+import shop.shopping.customer.Channel;
 
 /**
  * Element 05's interface scenarios I1–I7 and the edges the day range makes possible to get wrong, as test data: the request of

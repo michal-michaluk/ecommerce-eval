@@ -15,9 +15,9 @@ import shop.shopping.order.OrderedOrder;
  * moving, which is the whole point of the port (D11).
  *
  * <p>The name is the plan's: {@code index.md} capability 13 is {@code CustomerDataRead}, and element 13 §Port fixes this port as
- * {@code CustomerData}. The customer id is a {@code String} and not element 13's {@code CustomerId}, because no shared model
- * package carries such a type and this slice already keys the customer on a string ({@code CheckoutProcess.customerId()},
- * {@code DocumentLastRecipientStore}) — a second spelling of one identifier would be a value nothing changes.
+ * {@code CustomerData}. The customer id is a {@code String} and not {@link shop.shopping.customer.CustomerId}, because this
+ * slice already keys the customer on a string ({@code CheckoutProcess.customerId()}, {@code DocumentLastRecipientStore}) — a
+ * second spelling of one identifier would be a value nothing changes.
  *
  * <p><strong>The port never holds a veto over a checkout</strong> (D14, element 13 §Why the CRM cannot be on the checkout's
  * critical path). The recipient address and phone are this slice's own, stored with the order-in-progress and reused on the next

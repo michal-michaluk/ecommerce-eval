@@ -3,6 +3,8 @@ package shop.shopping.basket;
 import java.time.Instant;
 import java.util.stream.Stream;
 
+import shop.shopping.offer.OfferObservation;
+
 /**
  * Element 06's interface scenarios I1–I7 as test data: the two answers of the catalog, the three answers of the warehouse, the
  * failed read of a known offer and the same read of an offer nobody ever read.

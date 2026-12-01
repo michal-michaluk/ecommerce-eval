@@ -1,4 +1,4 @@
-package shop.shopping.basket;
+package shop.shopping.offer;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -11,10 +11,13 @@ import shop.shopping.money.Money;
  * <p>It is a separate type from {@link OfferObservation}, which is the decision's input, and the split is deliberate (D53).
  * The decision may read identity, {@code offerState}, {@code stock} and {@code readAt} and nothing else — a price is nothing
  * availability may be decided from — while a row renders a title, one picture and the price it is actually sold at. Widening
- * {@link OfferObservation} would hand the price to the decision and leave {@link OfferAvailabilityDecision} nothing to prove
+ * {@link OfferObservation} would hand the price to the decision and leave {@code OfferAvailabilityDecision} nothing to prove
  * about it; keeping the two apart makes the mapping explicit instead: this record is the only type carrying the list
- * {@code price} beside {@code currentPrice}, {@link OfferObservationCommand} is the only thing a row is refreshed from, and it
+ * {@code price} beside {@code currentPrice}, {@code OfferObservationCommand} is the only thing a row is refreshed from, and it
  * carries no list price at all (D53, element 08 §Fields consumed).
+ *
+ * <p>It lives in {@code offer/} because it is the provider's own answer about an offer — read by the basket's port and its
+ * application path, never owned by them (element 08 §Port).
  *
  * <p>{@code description} is absent when nobody answered about the offer's content: a failed read ({@code notRead}) carries
  * the identity, the instant and nothing else, so a row keeps the snapshot it already has and only its availability moves (A4,
@@ -31,7 +34,7 @@ import shop.shopping.money.Money;
  * @param stock       what the warehouse answered, or that it did not answer
  * @param readAt      when the answer was obtained; two observations of one offer are ordered by it (EVT-3)
  */
-record OfferRecord(
+public record OfferRecord(
         String offerId,
         OfferDescription description,
         OfferObservation.OfferState offerState,
@@ -39,7 +42,7 @@ record OfferRecord(
         Instant readAt) {
 
     /** The label element 08 states for a row whose provider named no seller — never merged with another (02 RULE-7). */
-    static final String UNKNOWN_SELLER = "unknown seller";
+    public static final String UNKNOWN_SELLER = "unknown seller";
 
     /**
      * What the provider said about the offer's own content, field by field and never as a whole: element 08's table answers
@@ -58,10 +61,10 @@ record OfferRecord(
      * @param currentPrice the price the offer is sold at, flattened by the provider (D22, D40)
      * @param discount     the discount amount the provider flattened, never a rule (D22, Q18/Q19)
      */
-    record OfferDescription(String seller, String title, String pictureUrl, Money price, Money currentPrice,
+    public record OfferDescription(String seller, String title, String pictureUrl, Money price, Money currentPrice,
             Money discount) {
 
-        OfferDescription {
+        public OfferDescription {
             ensureOneCurrency(price, currentPrice, discount);
         }
 
@@ -70,7 +73,7 @@ record OfferRecord(
          *
          * <p>A record with two currencies in it is a programming error, so it is refused with a JDK type exactly as an absent
          * component is, not with {@link shop.shopping.error.ShoppingException} — a client never builds this record (the
-         * {@link Money} split, element 03). {@link BasketItem.LastKnown} keeps its own guard for the document it persists;
+         * {@link Money} split, element 03). {@link LastKnown} keeps its own guard for the document it persists;
          * the two are not redundant, the first protects the boundary and the second protects what is stored.
          */
         private static void ensureOneCurrency(Money price, Money currentPrice, Money discount) {
@@ -86,7 +89,7 @@ record OfferRecord(
         }
     }
 
-    OfferRecord {
+    public OfferRecord {
         Objects.requireNonNull(offerId, "offerId");
         Objects.requireNonNull(offerState, "offerState");
         Objects.requireNonNull(stock, "stock");
@@ -99,7 +102,7 @@ record OfferRecord(
      *
      * @return the decision's input
      */
-    OfferObservation observation() {
+    public OfferObservation observation() {
         return new OfferObservation(offerId, offerState, stock, readAt);
     }
 
@@ -109,7 +112,7 @@ record OfferRecord(
      *
      * @return the seller, never absent
      */
-    String sellerOrPlaceholder() {
+    public String sellerOrPlaceholder() {
         String seller = description == null ? null : description.seller();
         return seller == null ? UNKNOWN_SELLER + " " + offerId : seller;
     }

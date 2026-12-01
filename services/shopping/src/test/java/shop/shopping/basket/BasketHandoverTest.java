@@ -10,6 +10,8 @@ import shop.shopping.offer.Availability;
 import shop.shopping.handover.Handover;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.handover.HandoverAnswer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -279,7 +281,7 @@ class BasketHandoverTest {
     @Test
     void pricesABasketInItsOwnCurrencyEndToEnd() {
         FakeBasketRepository euroBaskets = new FakeBasketRepository();
-        BasketService euro = aServiceOf(new BasketCurrency(EUR), euroBaskets, checkout);
+        BasketService euro = aServiceOf(EUR, euroBaskets, checkout);
         BasketId basketId = euro.basketOf(CUSTOMER_ID).basketId();
         euro.addToBasket(basketId, anItemPricedIn(FIRST_OFFER, EUR));
 

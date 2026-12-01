@@ -8,6 +8,7 @@ import jakarta.persistence.PersistenceContext;
 
 import shop.shopping.IntegrationTest;
 import shop.shopping.JsonAssert;
+import shop.shopping.customer.CustomerId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketFixture.aFreshCustomer;

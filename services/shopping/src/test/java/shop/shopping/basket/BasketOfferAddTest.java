@@ -7,6 +7,7 @@ import java.util.List;
 import shop.shopping.JsonAssert;
 import shop.shopping.offer.Availability;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.offer.OfferRecord;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

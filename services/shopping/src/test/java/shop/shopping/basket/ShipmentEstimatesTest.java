@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import shop.shopping.delivery.Estimate;
+import shop.shopping.customer.Channel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketDeliveryEstimateFixture.FROM;

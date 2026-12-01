@@ -3,6 +3,8 @@ package shop.shopping.basket;
 import org.junit.jupiter.api.Test;
 
 import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Totals;
+import shop.shopping.customer.Channel;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -43,14 +45,14 @@ class BasketPriceCalculationTest {
 
     @Test
     void s1SumsBothSelectedItemsAndChargesOneShipment() {
-        BasketPrice price = aCalculation().calculate(aBasketOf(theFirstItem(), theSecondItem()), Channel.standard);
+        Totals price = aCalculation().calculate(aBasketOf(theFirstItem(), theSecondItem()), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(164880, 0, DELIVERY_RATE, 174870));
     }
 
     @Test
     void s2PricesOnlyTheSelectedItem() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(theFirstItem(), deselected(theSecondItem())), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(99890, 0, DELIVERY_RATE, 109880));
@@ -58,14 +60,14 @@ class BasketPriceCalculationTest {
 
     @Test
     void s3MultipliesTheUnitPriceByTheQuantity() {
-        BasketPrice price = aCalculation().calculate(aBasketOf(twice(theFirstItem()), theSecondItem()), Channel.standard);
+        Totals price = aCalculation().calculate(aBasketOf(twice(theFirstItem()), theSecondItem()), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(264770, 0, DELIVERY_RATE, 274760));
     }
 
     @Test
     void s4CountsAnOutOfStockRowWhileItIsSelected() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(theFirstItem(), theSecondItemOutOfStock()), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(164880, 0, DELIVERY_RATE, 174870));
@@ -73,7 +75,7 @@ class BasketPriceCalculationTest {
 
     @Test
     void s5ExcludesAnUnavailableRow() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(theFirstItem(), anUnavailableItemOfAnotherSeller()), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(99890, 0, DELIVERY_RATE, 109880));
@@ -81,25 +83,25 @@ class BasketPriceCalculationTest {
 
     @Test
     void s6ChargesNothingForDeliveryOnSmart() {
-        BasketPrice price = aCalculation().calculate(aBasketOf(theFirstItem(), theSecondItem()), Channel.smart);
+        Totals price = aCalculation().calculate(aBasketOf(theFirstItem(), theSecondItem()), Channel.smart);
 
         assertThat(price).isEqualTo(aPrice(164880, 0, 0, 164880));
     }
 
     @Test
     void s7ReportsTheCatalogDiscountWithoutAddingItToTheTotal() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(theFirstItemWithCatalogDiscount(), theSecondItem()), Channel.standard);
 
         assertThat(price.productValue()).isEqualTo(anAmount(154880));
         assertThat(price.discountValue()).isEqualTo(aDiscount(DISCOUNT));
-        assertThat(price.deliveryValue()).isEqualTo(anAmount(DELIVERY_RATE));
+        assertThat(price.delivery()).isEqualTo(anAmount(DELIVERY_RATE));
         assertThat(price.totalWithDelivery()).isEqualTo(anAmount(164870));
     }
 
     @Test
     void s8ChargesOneRatePerSellerShipment() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(theFirstItem(), theThirdItemOfAnotherSeller()), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(164880, 0, 19980, 184860));
@@ -133,7 +135,7 @@ class BasketPriceCalculationTest {
 
     @Test
     void s12CountsNothingForADeselectedOutOfStockRow() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(theFirstItem(), deselected(theSecondItemOutOfStock())), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(99890, 0, DELIVERY_RATE, 109880));
@@ -141,7 +143,7 @@ class BasketPriceCalculationTest {
 
     @Test
     void multipliesTheDiscountByTheQuantity() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOf(twice(theFirstItemWithCatalogDiscount()), theSecondItem()), Channel.standard);
 
         assertThat(price).isEqualTo(aPrice(244770, 20000, DELIVERY_RATE, 254760));
@@ -149,7 +151,7 @@ class BasketPriceCalculationTest {
 
     @Test
     void chargesSmartDeliveryWhenTheConfigurationDoesNotFreeIt() {
-        BasketPrice price = aCalculationThatChargesSmart()
+        Totals price = aCalculationThatChargesSmart()
                 .calculate(aBasketOf(theFirstItem(), theSecondItem()), Channel.smart);
 
         assertThat(price).isEqualTo(aPrice(164880, 0, DELIVERY_RATE, 174870));
@@ -157,7 +159,7 @@ class BasketPriceCalculationTest {
 
     @Test
     void pricesInTheCurrencyTheBasketHolds() {
-        BasketPrice price = aCalculation()
+        Totals price = aCalculation()
                 .calculate(aBasketOfIn(EUR, anItemPricedIn(BasketFixture.FIRST_OFFER, EUR)), Channel.standard);
 
         assertThat(price).isEqualTo(aPriceIn(EUR, 99890, 0, DELIVERY_RATE, 109880));

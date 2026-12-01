@@ -7,6 +7,7 @@ import shop.shopping.basket.BasketConfiguration.OfferFixture;
 import shop.shopping.basket.BasketConfiguration.OfferFixture.SeededOffer;
 import shop.shopping.basket.BasketConfiguration.OfferFixture.StockAnswer;
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferObservation;
 
 /**
  * D67's seed as tests build it: one offer of the deployment's configuration document, the catalog those offers make, and the

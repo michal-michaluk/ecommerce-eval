@@ -9,6 +9,8 @@ import java.util.stream.IntStream;
 
 import shop.shopping.offer.Availability;
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferRecord;
+import shop.shopping.offer.OfferObservation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

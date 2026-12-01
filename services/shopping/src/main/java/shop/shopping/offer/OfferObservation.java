@@ -1,4 +1,4 @@
-package shop.shopping.basket;
+package shop.shopping.offer;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -8,9 +8,10 @@ import java.util.Objects;
  * many units the warehouse has ({@link Stock}), and when the answer was obtained.
  *
  * <p>It is the slice of element 08's {@code OfferCatalog} read that the decision consumes — one per offered id of a batched
- * read — and it stays in the basket slice with the decision and the port, because the shared model packages hold only what
- * crosses into the checkout slice (element 09 rec 1) and nothing here crosses. The port's own read record carries more
- * ({@code seller}, {@code title}, prices, D22); none of it decides availability, so it is not here.
+ * read — and it lives in {@code offer/} beside the answer it is taken from: it is an observation of an offer, not the
+ * basket's opinion about one, so the decision of the basket slice reads it and nothing about it belongs to the slice. The
+ * port's own read record carries more ({@code seller}, {@code title}, prices, D22); none of it decides availability, so it is
+ * not here.
  *
  * <p>Neither a failed read nor an unanswered warehouse is an absence: a timeout, a {@code 5xx} and a {@code 401}/{@code 403}
  * arrive as {@link OfferState#notRead}, so a read that failed is an observation the decision can answer (A4, D26), and
@@ -26,17 +27,17 @@ import java.util.Objects;
  * @param stock      what the warehouse said it has, or that it did not answer
  * @param readAt     when the read answered, which orders two observations of the same offer
  */
-record OfferObservation(String offerId, OfferState offerState, Stock stock, Instant readAt) {
+public record OfferObservation(String offerId, OfferState offerState, Stock stock, Instant readAt) {
 
     /** The catalog's whole answer about the offer itself — the third state is a read that failed (A4). */
-    enum OfferState {
+    public enum OfferState {
         onSale,
         removed,
         notRead
     }
 
     /** The warehouse's answer: a count of units, or the explicit fact that it was never read (A5). */
-    sealed interface Stock permits Stock.Quantity, Stock.NotRead {
+    public sealed interface Stock permits Stock.Quantity, Stock.NotRead {
 
         /**
          * A count of units — zero is a count, and it means none is left (A2). A negative one is not a count at all and reads
@@ -45,7 +46,7 @@ record OfferObservation(String offerId, OfferState offerState, Stock stock, Inst
         record Quantity(int units) implements Stock {
 
             /** Whether any unit is left, which is the whole of A1 against A2. */
-            boolean someLeft() {
+            public boolean someLeft() {
                 return units > 0;
             }
         }
@@ -56,7 +57,7 @@ record OfferObservation(String offerId, OfferState offerState, Stock stock, Inst
         }
     }
 
-    OfferObservation {
+    public OfferObservation {
         Objects.requireNonNull(offerId, "offerId");
         Objects.requireNonNull(offerState, "offerState");
         Objects.requireNonNull(stock, "stock");

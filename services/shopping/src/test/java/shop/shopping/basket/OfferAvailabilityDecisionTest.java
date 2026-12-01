@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import shop.shopping.offer.Availability;
+import shop.shopping.offer.OfferObservation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketFixture.aFirstItem;

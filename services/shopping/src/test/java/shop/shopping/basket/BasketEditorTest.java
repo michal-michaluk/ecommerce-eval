@@ -7,6 +7,7 @@ import java.util.List;
 import shop.shopping.offer.Availability;
 import shop.shopping.handover.Handover;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.handover.HandoverDraft;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

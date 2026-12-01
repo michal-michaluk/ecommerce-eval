@@ -3,6 +3,7 @@ package shop.shopping.basket;
 import java.util.Objects;
 
 import shop.shopping.offer.Availability;
+import shop.shopping.offer.OfferObservation;
 
 /**
  * Element 06: one total, pure function from the observation of an offer to what the basket is allowed to say about it.

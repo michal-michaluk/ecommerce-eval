@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import shop.shopping.IntegrationTest;
 import shop.shopping.order.BasketArchive;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.customer.CustomerId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

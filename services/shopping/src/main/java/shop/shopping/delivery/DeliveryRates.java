@@ -1,7 +1,8 @@
-package shop.shopping.basket;
+package shop.shopping.delivery;
 
 import java.util.Objects;
 
+import shop.shopping.customer.Channel;
 import shop.shopping.money.Money;
 
 /**
@@ -21,13 +22,16 @@ import shop.shopping.money.Money;
  * {@code application.yml} and {@code prove} pins the deployed answer, so a copy left behind fails a gate instead of quietly
  * charging the capture's rate for the deployment's.
  *
+ * <p>It lives in {@code delivery/} because it is the catalogue's own price of delivery, read by the basket's calculation and
+ * by nothing else in this increment (element 04 §Parameters).
+ *
  * @param ratePerShipment what one seller shipment costs, in fine units of the basket's currency
  * @param freeWhenSmart   whether the SMART channel frees delivery ({@code 0,00 zł ze SMART}, element 04 §Variants)
  */
-record DeliveryRates(long ratePerShipment, boolean freeWhenSmart) {
+public record DeliveryRates(long ratePerShipment, boolean freeWhenSmart) {
 
     /** The rate and the SMART rule of the capture — the only configuration any material states (element 04 §Parameters). */
-    static DeliveryRates defaultRates() {
+    public static DeliveryRates defaultRates() {
         return new DeliveryRates(9990, true);
     }
 
@@ -41,7 +45,7 @@ record DeliveryRates(long ratePerShipment, boolean freeWhenSmart) {
      * @param currency the currency the basket holds
      * @return the rate of one shipment
      */
-    Money rateFor(Channel channel, String currency) {
+    public Money rateFor(Channel channel, String currency) {
         Objects.requireNonNull(channel, "channel");
         return freeWhenSmart && channel == Channel.smart
                 ? Money.zero(currency)

@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import shop.shopping.customer.CustomerId;
+
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 /**

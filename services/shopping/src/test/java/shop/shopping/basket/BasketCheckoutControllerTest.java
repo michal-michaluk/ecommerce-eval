@@ -22,6 +22,8 @@ import shop.shopping.IntegrationTest;
 import shop.shopping.JsonAssert;
 import shop.shopping.handover.CheckoutHandovers;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.customer.Caller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;

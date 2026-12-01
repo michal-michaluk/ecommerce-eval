@@ -13,6 +13,11 @@ import shop.shopping.handover.CheckoutHandovers;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.customer.Caller;
+import shop.shopping.customer.Channel;
+import shop.shopping.offer.LastKnown;
+import shop.shopping.delivery.DeliveryRates;
 
 /**
  * The basket of element 02 as its tests build it: the two offers of the capture, a third one from another seller, the three
@@ -98,7 +103,7 @@ public class BasketFixture {
     /** The same capture offer priced in another currency — the one a row of a non-PLN basket holds (D21). */
     public static BasketItem anItemPricedIn(String offerId, String currency) {
         return new BasketItem(offerId, UGREEN, 1, true, Availability.available(),
-                new BasketItem.LastKnown("UGREEN Nexode 65W", "img-1001", new Money(99890, currency),
+                new LastKnown("UGREEN Nexode 65W", "img-1001", new Money(99890, currency),
                         Money.zero(currency, Money.Kind.discount)), NOW);
     }
 
@@ -116,7 +121,7 @@ public class BasketFixture {
 
     public static BasketItem anItemInAnotherCurrency() {
         return new BasketItem(FIRST_OFFER, UGREEN, 1, true, Availability.available(),
-                new BasketItem.LastKnown("UGREEN Nexode", "img-1001",
+                new LastKnown("UGREEN Nexode", "img-1001",
                         MoneyFixture.anAmountIn(99890, "EUR"), Money.zero("EUR", Money.Kind.discount)), NOW);
     }
 
@@ -130,13 +135,13 @@ public class BasketFixture {
      *
      * @return the snapshot as the row would have parsed it
      */
-    public static BasketItem.LastKnown aLastKnownPricedInTwoCurrencies() {
-        return new BasketItem.LastKnown("UGREEN Nexode", "img-1001",
+    public static LastKnown aLastKnownPricedInTwoCurrencies() {
+        return new LastKnown("UGREEN Nexode", "img-1001",
                 MoneyFixture.aCurrentPrice(), Money.zero(EUR, Money.Kind.discount));
     }
 
-    public static BasketItem.LastKnown aLastKnown() {
-        return new BasketItem.LastKnown(
+    public static LastKnown aLastKnown() {
+        return new LastKnown(
                 "UGREEN Nexode Szybka Ładowarka Sieciowa USB 2x USB Typ C Zasilacz QC PD 65W",
                 "img-1001", MoneyFixture.aCurrentPrice(), Money.zero(PLN, Money.Kind.discount));
     }
@@ -157,8 +162,8 @@ public class BasketFixture {
         return basket.toSnapshot();
     }
 
-    public static BasketCurrency aBasketCurrency() {
-        return new BasketCurrency(PLN);
+    public static String aBasketCurrency() {
+        return PLN;
     }
 
     /** The primary port as a test drives it: the fake storage, the two policies of elements 04 and 05, and a recording port. */
@@ -171,18 +176,18 @@ public class BasketFixture {
         return aServiceOf(aBasketCurrency(), now, baskets, checkouts);
     }
 
-    public static BasketService aServiceOf(BasketCurrency currency, FakeBasketRepository baskets,
+    public static BasketService aServiceOf(String currency, FakeBasketRepository baskets,
             CheckoutHandovers checkouts) {
         return aServiceOf(currency, NOW, baskets, checkouts);
     }
 
-    public static BasketService aServiceOf(BasketCurrency currency, Instant now, FakeBasketRepository baskets,
+    public static BasketService aServiceOf(String currency, Instant now, FakeBasketRepository baskets,
             CheckoutHandovers checkouts) {
         return aServiceOf(currency, now, baskets, anInertCatalog(), checkouts);
     }
 
     /** The same port reading the offers through the catalog a test seeded — the pull and the add path read it. */
-    public static BasketService aServiceOf(BasketCurrency currency, Instant now, FakeBasketRepository baskets,
+    public static BasketService aServiceOf(String currency, Instant now, FakeBasketRepository baskets,
             OfferCatalog offers, CheckoutHandovers checkouts) {
         return new BasketService(baskets, currency, new BasketPriceCalculation(DeliveryRates.defaultRates()),
                 BasketDeliveryEstimate.defaultEstimate(), offers, checkouts, Clock.fixed(now, ZoneOffset.UTC));

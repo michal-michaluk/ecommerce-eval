@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import shop.shopping.customer.CustomerId;
+
 /**
  * {@code GET /baskets} as a read model: one row per basket, holding the summary the route serves, keyed by the customer the
  * basket belongs to.

@@ -1,10 +1,9 @@
-package shop.shopping.basket;
+package shop.shopping.handover;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.handover.Handover;
 import shop.shopping.money.Totals;
 
 /**
@@ -17,6 +16,9 @@ import shop.shopping.money.Totals;
  * {@code checkoutId} stays inside the service: the answer to a customer is what the basket hands over, not what checkout called
  * it (D41).
  *
+ * <p>It lives in {@code handover/} because it is {@link Handover} projected onto what a client reads, and both are the same
+ * crossing stated twice: once for checkout and once for the caller (element 09 §Shape of record).
+ *
  * @param handoverId the handover's identity, which is the basket's (D32)
  * @param basketId   the basket it was composed from
  * @param createdAt  when it was composed — the same instant for a repeated handover (HAND-4)
@@ -27,7 +29,7 @@ import shop.shopping.money.Totals;
  * @param revision   the revision of the content that crossed, echoed on a repeat (D35, DoD30)
  * @param totals     what the customer pays for that selection (element 04)
  */
-record HandoverAnswer(
+public record HandoverAnswer(
         String handoverId,
         String basketId,
         Instant createdAt,
@@ -37,7 +39,7 @@ record HandoverAnswer(
         long revision,
         Totals totals) {
 
-    HandoverAnswer {
+    public HandoverAnswer {
         Objects.requireNonNull(handoverId, "handoverId");
         Objects.requireNonNull(basketId, "basketId");
         Objects.requireNonNull(createdAt, "createdAt");
@@ -53,7 +55,7 @@ record HandoverAnswer(
      * @param handover what crossed to checkout
      * @return the answer the client reads
      */
-    static HandoverAnswer of(Handover handover) {
+    public static HandoverAnswer of(Handover handover) {
         return new HandoverAnswer(handover.handoverId(), handover.basketId(), handover.createdAt(),
                 handover.customerId(), handover.currency(),
                 handover.selection().stream().map(Handover.Line::offerId).sorted().toList(),

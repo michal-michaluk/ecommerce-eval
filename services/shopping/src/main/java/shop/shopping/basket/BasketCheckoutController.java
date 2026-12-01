@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import shop.shopping.customer.Caller;
+import shop.shopping.handover.HandoverAnswer;
+
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 /**

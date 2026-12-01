@@ -10,18 +10,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * The currency an empty basket is opened in: a deployment value normalised once, so a lower-case configuration and the
  * amounts it will be compared against are the same currency (element 03 RULE-2).
+ *
+ * <p>It is a unit test and not a case of {@code BasketConfigurationTest} because it reads one static function and no bean: the
+ * normalisation is pure, so proving it needs no context and no database.
  */
-class BasketCurrencyTest {
+class BasketCurrencyCodeTest {
 
     @Test
     void readsALowerCaseCodeAsItsCanonicalForm() {
-        assertThat(new BasketCurrency("pln").code()).isEqualTo("PLN");
-        assertThat(new BasketCurrency(" Pln ").code()).isEqualTo("PLN");
+        assertThat(BasketConfiguration.currencyCode("pln")).isEqualTo("PLN");
+        assertThat(BasketConfiguration.currencyCode(" Pln ")).isEqualTo("PLN");
     }
 
     @Test
     void refusesACodeIso4217DoesNotGiveADecimalScale() {
-        assertThatThrownBy(() -> new BasketCurrency("ZZZ"))
+        assertThatThrownBy(() -> BasketConfiguration.currencyCode("ZZZ"))
                 .isInstanceOfSatisfying(ShoppingException.class, refused -> assertThat(refused.error())
                         .isEqualTo(ShoppingException.Error.CURRENCY_UNSUPPORTED));
     }

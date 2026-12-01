@@ -9,6 +9,7 @@ import java.util.Objects;
 
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings;
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings.DefaultDays;
+import shop.shopping.customer.Channel;
 import shop.shopping.delivery.Estimate;
 
 /**

@@ -17,6 +17,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import shop.shopping.offer.OfferObservation;
+
 /**
  * The seed this deployment actually carries: {@code k8s/base/configmap.yaml} is parsed and bound with the machinery the pod
  * uses, so the document that answers element 08's adapter is asserted here rather than discovered on a cluster.
