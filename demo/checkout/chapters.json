@@ -1,0 +1,30 @@
+{
+  "title": "Checkout — four routes, one order",
+  "durationSec": 101.803,
+  "chapters": [
+    {
+      "title": "1. Read the open checkout",
+      "t": 9.462
+    },
+    {
+      "title": "2. Choose the one-box delivery",
+      "t": 36.923
+    },
+    {
+      "title": "3. Save the recipient — the guard turns ready",
+      "t": 54.231
+    },
+    {
+      "title": "4. Confirm the order",
+      "t": 66.692
+    },
+    {
+      "title": "5. Confirm again — never a second order",
+      "t": 74.769
+    },
+    {
+      "title": "6. The receipt, and the basket it archived",
+      "t": 85.154
+    }
+  ]
+}
