@@ -17,15 +17,17 @@ commitment nobody made.
 |---|---|
 | the service's code and manifests | no owner; the branch and the specification are the only record of who built it |
 | the offer seed | the contract's offers are the browsing slice's data; this increment states them as configuration |
-| the checkout slice | its own specification, which does not exist yet |
+| the checkout slice | its own specification (`docs/specs/checkout/`), with a register that records every decision; no owner is named there either |
 | the shared cluster | a workspace property, not this service's: the cluster and its context are created by the workspace's own tooling |
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:11-16, services/shopping/k8s/overlays/k3d/kustomization.yaml:1-13, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-13 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:11-16, services/shopping/k8s/overlays/k3d/kustomization.yaml:1-13, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:4-9, docs/specs/checkout/log.md:3 -->
 
 ### 10.2 Escalation, as far as it can be stated
 
-A failure of this service is either a failure of the database, of the identity provider or of the offer
-read. The first two are the platform's, and this repository names no escalation for them; the third is a
-counterpart that does not exist yet. What remains is the service itself, and its failure modes are chapter 6.
+A failure of this service is a failure of the database, of the identity provider, of the offer read or of
+one of the two outbound counterparts. The first two are the platform's, and this repository names no
+escalation for them; the offer read is a counterpart that does not exist yet, and the order hop's far side —
+fulfilment — is another team's deployed service whose own manual is its owners'. What remains is this service
+itself, and its failure modes are chapter 6.
 
 <!-- evidence: services/shopping/k8s/overlays/k3d/kustomization.yaml:8-12, services/shopping/src/main/resources/application.yml:14-19 -->

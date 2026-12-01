@@ -1,6 +1,6 @@
 ## 4 Routine procedures
 
-Four things an operator actually does with this service. Each one names the command and the signal that
+Five things an operator actually does with this service. Each one names the command and the signal that
 proves it worked; none of them needs a rebuild except the first.
 
 ### 4.1 Change the offer seed
@@ -47,23 +47,56 @@ developer's machine does not hit that trap; the base and the `k3d` overlay do no
 
 Liquibase runs at start from `db/db.changelog.yaml`, and Hibernate never creates a table on its own. A new
 change set therefore arrives with the pod that contains it: no separate migration job exists, and a failed
-migration is a pod that does not start.
+migration is a pod that does not start. The four included change sets create the basket, its summary, the
+checkout and the last-recipient store, in that order.
 
 Two properties follow. A rollback is a change set you write — nothing in the repository reverses one. And a
 schema change and the code that needs it ship together, so a rolling deployment would briefly run old code
 against a new schema; with one replica there is no rolling window, only a restart.
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:7-13, services/shopping/src/main/resources/db/db.changelog.yaml:1-36, services/shopping/k8s/base/deployment.yaml:7-8 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:14-20, services/shopping/src/main/resources/db/db.changelog.yaml:29-44, services/shopping/k8s/base/deployment.yaml:7-8 -->
 
-### 4.4 Restart it
+### 4.4 Turn one fault on, run the rows that need it, turn it off
 
-A restart is `kubectl rollout restart` on the Deployment, or deleting the pod. Two facts make it uneventful
-and one makes it visible:
+Every refusal a deployed service cannot reach by itself — a failed offer read, a moved price, a declined
+payment, a CRM outage, an excluded delivery method — is a **configuration value of a fixture adapter**, never
+code, an image or a second manifest. One strategic-merge patch per profile lives in
+`k8s/overlays/k3d/faults/`, and each changes one `env` entry.
+
+```sh
+kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml -n shopping patch deploy/shopping \
+    --type=strategic --patch-file services/shopping/k8s/overlays/k3d/faults/payment-declined.yaml
+kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml -n shopping rollout status deploy/shopping
+```
+
+**The revert is a removal by name, not a re-apply.** The applied overlay was merged client-side, so an `env`
+entry added out of band is in neither the last-applied configuration nor the overlay and survives a redeploy:
+
+```sh
+kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml -n shopping set env deploy/shopping \
+    SHOPPING_CHECKOUT_PAYMENT_FAULT-
+```
+
+The four names that can be left behind are `SHOPPING_CHECKOUT_PAYMENT_FAULT`,
+`SHOPPING_CHECKOUT_CATALOGUE_FAULT`, `SHOPPING_CHECKOUT_CRM_FAULT` and `SPRING_APPLICATION_JSON` — the last
+because the delivery-policy exclusion is a map key and cannot travel through an environment-variable name.
+Two faults live at once and every confirm is refused for a reason nobody is looking for.
+
+<!-- evidence: services/shopping/k8s/overlays/k3d/faults/README.md:3-29, services/shopping/k8s/overlays/k3d/faults/README.md:63-68 -->
+
+### 4.5 Restart it
+
+A restart is `kubectl rollout restart` on the Deployment, or deleting the pod. Three facts make it
+uneventful and two make it visible:
 
 - the startup probe gives a cold JVM ten minutes before the liveness probe takes over, so a slow start does
   not restart-loop;
-- the aggregate's content is one document per basket, so nothing is lost;
-- the fixture's read counters start over, so a *derived* availability may be re-decided. A run of the
-  contract that spans a restart is not a contract run.
+- each aggregate's content is one document per row, so no basket and no checkout is lost;
+- the fixture's read counters start over, so a *derived* availability may be re-decided. A run of the basket
+  contract that spans a restart is not a contract run;
+- the fulfilment token cache is empty again, so the first confirm after a restart mints a token — a token
+  endpoint that is down looks like a fulfilment outage until it is not;
+- the recipient prefill survives, because it is a row rather than a page: the next checkout of a customer who
+  ordered before answers that recipient again.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:121-144, docs/specs/basket/prove-of-done.md:66-66, services/shopping/docs/offer-fixture.md:100-110 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:144-164, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:194-202 -->

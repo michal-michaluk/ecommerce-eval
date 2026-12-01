@@ -2,7 +2,7 @@
 
 The basket records four facts, all in the past tense, and the set is closed. There is no event for a
 selection change and none for opening a basket: selection is state rather than history, and the
-specification names no creation fact.
+specification names no creation fact. The checkout records none at all — its history is the row.
 
 <!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:8-21, services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:24-48 -->
 
@@ -38,11 +38,25 @@ the application's own event bus, where a listener is a bean in the same process.
 
 <!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:40-46, services/shopping/k8s/base/configmap.yaml:9-10 -->
 
-### 10.2 The other direction: observations applied in process
+### 10.2 The checkout has no event, on purpose
+
+The checkout slice publishes nothing: `CheckoutProcessEditor` holds no buffer, `DocumentCheckoutProcessRepository`
+has no publisher, and no type in the slice names `DomainEvent`. What an operator would otherwise
+look for in a fact stream is in the row's own columns — the state, the revision, the order's identity, the
+instant the guarded action passed and fulfilment's reference — and in the one notification the CRM receives
+on `ordered`, which is a best-effort call rather than an event of this service.
+
+That is a consequence of the shape, not an omission: every step of the confirm happens inside the
+customer's own request, so there is nothing to publish after the fact, and the two crossings that exist
+are commands whose answer the caller needs — the handover in and the archive out.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:33-37, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:27-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:486-496 -->
+
+### 10.3 The other direction: observations applied in process
 
 The event path the specification does care about runs the other way. An offer observation — what a read
-saw of one offer, or what a future event would carry — is applied to the row that already stands for it
-through one command with three shapes: an answered read, an unanswered read, and a content refresh from
+saw of one offer, or what a future event would carry — is applied to the basket row that already stands for
+it through one command with three shapes: an answered read, an unanswered read, and a content refresh from
 an event that carries no availability. The command is idempotent and ordered: applying the same
 observation twice leaves the document as it was, and an observation older than the row's own read is
 discarded.

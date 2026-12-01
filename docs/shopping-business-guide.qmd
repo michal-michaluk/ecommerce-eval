@@ -1,6 +1,6 @@
 ---
 title: "shopping — Business Guide"
-subtitle: "The business capability the basket serves, and the rules by which it decides"
+subtitle: "The business capability the shopping service serves, and the rules by which it decides"
 version: "1.0"
 date: "2026-11-27"
 status: "Draft for review"

@@ -1,18 +1,24 @@
 %% The packages of the one process, and the two edges the architecture test allows between the slices.
-%% Drawn from: services/shopping/src/main/java/shop/shopping/basket/package-info.java:1        basket slice
-%% services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-14                checkout slice, deferred to its own specification (D4)
-%% services/shopping/src/main/java/shop/shopping/kernel/ShoppingException.java:12-18           the shared kernel, the one package both slices may read
-%% services/shopping/src/main/java/shop/shopping/tools/JsonConfiguration.java:1-28                the document mapper
-%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:15-46                   the rules: no basket type in checkout, no reservation operation anywhere
+%% Drawn from: services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-19                checkout slice
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:12-35                  the editor and the lifecycle
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:7-34                          the guard
+%% services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:20-31           the one outbound adapter
+%% services/shopping/src/main/java/shop/shopping/kernel/ShoppingException.java:12-18                      the shared kernel
+%% services/shopping/src/main/java/shop/shopping/kernel/BasketArchive.java:4-14                           the archive port
+%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:93-128                             the rules: no slice type escapes, no reservation operation
 flowchart TB
   subgraph service["one Spring Boot process, shop.shopping"]
-    basket["basket slice<br/>BasketEditor, BasketService,<br/>BasketPriceCalculation, ShipmentEstimates,<br/>OfferAvailabilityDecision, FixtureOfferCatalog<br/>six HTTP routes + one projection"]
-    checkout["checkout slice<br/>CheckoutService<br/>receives a handover, creates no order"]
-    kernel["kernel, shared<br/>Money, Estimate, Availability,<br/>Handover, ShoppingException"]
+    basket["basket slice<br/>BasketEditor, BasketService,<br/>BasketPriceCalculation, ShipmentEstimates,<br/>OfferAvailabilityDecision, FixtureOfferCatalog,<br/>BasketArchiveService<br/>six HTTP routes + one projection"]
+    checkout["checkout slice<br/>CheckoutProcessEditor, CheckoutProcessService,<br/>CheckoutRepricing, DeliveryMethodsPolicy,<br/>CheckoutGuard, OrderComposition, CheckoutService<br/>four HTTP routes, four ports"]
+    kernel["kernel, shared<br/>Money, Estimate, Availability, Handover,<br/>CheckoutHandovers, BasketArchive, ShoppingException"]
     tools["tools<br/>JSON mapping for the stored documents,<br/>feature configuration"]
   end
 
-  basket -- "CheckoutHandovers: an in-process command" --> checkout
+  external["fulfilment<br/>POST /orders"]
+
+  basket -- "CheckoutHandovers: the handover, in process" --> checkout
+  checkout -- "BasketArchive: ordered closes the basket" --> basket
+  checkout -- "HTTP, blocking, one scope" --> external
   basket --> kernel
   checkout --> kernel
   basket --> tools

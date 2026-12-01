@@ -1,10 +1,10 @@
 ## 2 Authentication and identity
 
-Every basket route needs a bearer token, and the token must carry the customer scope. Nothing else is
-consulted: the customer is the token's subject, and no route accepts an identity from a body, a query
+Every basket and checkout route needs a bearer token, and the token must carry the customer scope. Nothing
+else is consulted: the customer is the token's subject, and no route accepts an identity from a body, a query
 parameter or a header.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:52-58, services/shopping/src/main/java/shop/shopping/Scopes.java:10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:53-58, services/shopping/src/main/java/shop/shopping/Scopes.java:10 -->
 
 ### 2.1 The token
 
@@ -16,7 +16,7 @@ parameter or a header.
 | Session | none: the service is stateless and issues no cookie |
 | CSRF | disabled, because no cookie is issued |
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:14-19, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:44-51 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:21-26, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:44-51 -->
 
 ### 2.2 The two ways a request is refused before any route runs
 
@@ -28,7 +28,7 @@ parameter or a header.
 Both bodies are empty on purpose: a caller who may not ask is told nothing about what it may not ask
 about, and the contract asserts the emptiness with a measured byte count rather than with a status alone.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:76-87, docs/specs/basket/prove-of-done.md:66-67 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:87-98, docs/specs/basket/prove-of-done.md:66-67 -->
 
 The service identity of the same realm is the case that makes this contract observable: a token minted for
 `shopping-service-client` is valid, carries no customer scope, and is therefore refused with `403` rather
@@ -41,6 +41,17 @@ than `401` — the token is good and the authority is missing.
 Delivery is priced by how the customer arrived. The token carries the answer in a claim named `channel`,
 and only the value `smart` (compared without case) changes anything: SMART delivery is free, and every
 other value — including none — is the standard arrival. A misspelled claim is not an error, so a client
-cannot fail a read by adding a claim the issuer does not know.
+cannot fail a read by adding a claim the issuer does not know. The checkout reads no claim at all: the
+delivery it prices is the method the customer chose, not the channel they arrived by.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:19-22, services/shopping/src/main/java/shop/shopping/basket/Caller.java:36-38, services/shopping/src/main/java/shop/shopping/basket/DeliveryRates.java:39-44 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:19-22, services/shopping/src/main/java/shop/shopping/basket/DeliveryRates.java:39-44, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:236-249 -->
+
+### 2.4 The credential the service presents — you never carry it
+
+The order hop is the one call this service makes on its own behalf, and its token is not yours: the adapter
+mints a `SCOPE_shopping-service` token by client credentials against the realm's `shopping-service-client`,
+caches it until shortly before it expires, and presents it to fulfilment. A client of this API therefore
+never sees, sends or refreshes that token — and a failure to obtain it is answered as
+`503 FULFILMENT_UNAVAILABLE`, never as a refusal of the customer's data.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-33, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:152-165, docs/specs/checkout/log.md:73 -->

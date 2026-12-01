@@ -1,15 +1,15 @@
 {
-  "commits_read": 35,
+  "commits_read": 54,
   "quality": {
-    "conventional": 35,
+    "conventional": 54,
     "conventional_share": 1.0,
     "counts": {
       "chore": 5,
       "docs": 2,
-      "feat": 23,
-      "fix": 3,
+      "feat": 39,
+      "fix": 5,
       "refactor": 1,
-      "test": 1
+      "test": 2
     },
     "dropped": {},
     "non_conventional": 0,
@@ -17,10 +17,238 @@
     "other": 0,
     "other_share": 0.0,
     "path_classified": 0,
-    "rows": 35
+    "rows": 54
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "fix",
+      "change": "prefill the recipient on the read and stabilise the fakes",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:391516a68a9e241fadb8283e5d7194dae67f339a"
+      ],
+      "ref": {
+        "sha": "391516a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "close the build-side gates without loosening them",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:a4009a4cdb23812518dd414c26885cbc9b3dc81e"
+      ],
+      "ref": {
+        "sha": "a4009a4"
+      },
+      "scope": "."
+    },
+    {
+      "category": "fix",
+      "change": "make the 24-step contract pass on the cluster",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:f6431c4a892939e836aa380dedfe6b99da544a64"
+      ],
+      "ref": {
+        "sha": "f6431c4"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the checkout contract runner and the fault profiles",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:2db137cb456a1cddc2c57a7518ee7a9ea4026d40"
+      ],
+      "ref": {
+        "sha": "2db137c"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the four HTTP routes and the guarded confirm",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:3bc724ecc892685abaa1656762ed99c01c119628"
+      ],
+      "ref": {
+        "sha": "3bc724e"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the outbound order handover to fulfilment",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:44b98eba9d4d0708e127c1ef7985bc813b3a439c"
+      ],
+      "ref": {
+        "sha": "44b98eb"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the terminal guard with ordered reasons and component paths",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:507bd6143cdb8fd91dcf4939c1ba2433a8dd4968"
+      ],
+      "ref": {
+        "sha": "507bd61"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "compose the immutable order and its content identity",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:be35bf715e67d80713992262067674979772ccab"
+      ],
+      "ref": {
+        "sha": "be35bf7"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the delivery methods policy and its fixture",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:2489ba71b7896161bde94097b7d2afbc15db6e04"
+      ],
+      "ref": {
+        "sha": "2489ba7"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "re-price the handover and report the difference",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:ea2d0514c66d636ad311b40073c6f43a64953baa"
+      ],
+      "ref": {
+        "sha": "ea2d051"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the durable handover intake",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:0b9f1808575b2e9158d3e0852b94037997966aed"
+      ],
+      "ref": {
+        "sha": "0b9f180"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the CRM port and its best-effort fixture",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:14ce471547bc10848987a1bcc6924792cd9a2610"
+      ],
+      "ref": {
+        "sha": "14ce471"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the offer snapshot read port and its seeded fake",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:bababbf963e6c067b12c4959aa4b62ebe667a92e"
+      ],
+      "ref": {
+        "sha": "bababbf"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the payment confirmation port and its deterministic fake",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:a20d31a0d01791ff183c8a7f7c142350bd8ade51"
+      ],
+      "ref": {
+        "sha": "a20d31a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the configured delivery catalogue",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:8093ce217ab54dab95ac5493d90afb6874e095af"
+      ],
+      "ref": {
+        "sha": "8093ce2"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the checkout process, its two tables and the slice configuration",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:0e0769594a0c8f22c20e8008b679157dc7736a9e"
+      ],
+      "ref": {
+        "sha": "0e07695"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "answer the checkout vocabulary from the one advice",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:fc21030081da751ed2fdada3c80f4a9acfe171a2"
+      ],
+      "ref": {
+        "sha": "fc21030"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "archive the basket through the kernel port",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:6274b158cb31693e7c4191c5d8a1c270303f296f"
+      ],
+      "ref": {
+        "sha": "6274b15"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the checkout vocabulary and the basket-archive port",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:ce35f8674cef4c898536a86374b79b8984033095"
+      ],
+      "ref": {
+        "sha": "ce35f86"
+      },
+      "scope": "."
+    },
     {
       "category": "feat",
       "change": "the 400 contract, and the risks the branch review ranked",

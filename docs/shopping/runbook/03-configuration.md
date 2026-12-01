@@ -1,10 +1,10 @@
 ## 3 Configuration and secrets
 
-Everything the service reads comes from three places: the ConfigMap, a Secret, and the packaged
-`application.yml`. The packaged file states a default for every key that has one, so the ConfigMap is where
-a deployment *states* a value rather than where it invents one.
+Everything the service reads comes from three places: the ConfigMap, two Secrets, and the packaged
+`application.yml`. The packaged file states a default for every key that has one, so the ConfigMap is where a
+deployment *states* a value rather than where it invents one.
 
-<!-- evidence: services/shopping/k8s/base/configmap.yaml:1-28, services/shopping/src/main/resources/application.yml:1-47 -->
+<!-- evidence: services/shopping/k8s/base/configmap.yaml:1-28, services/shopping/src/main/resources/application.yml:28-99 -->
 
 ### 3.1 The keys, and what each one changes when it is wrong
 
@@ -20,28 +20,39 @@ this one carries.
 | `basket.estimate.default-days.from`, `.to` | every delivery range is wrong, at one end or both |
 | `basket.estimate.zone` | the range is counted in the wrong calendar, so a midnight boundary moves it |
 | `basket.estimate.fallback` | an absent estimate stops being the named non-answer |
+| `checkout.delivery.methods[]` | a method disappears from `deliveryOptions[]`, is charged the wrong amount, or loses its struck list price; an entry missing a name or a kind stops the pod |
+| `checkout.payment.method-code` | blank or absent stops the pod; the wrong code sends a method name no payment system knows |
+| `checkout.fulfilment.base-url` | every confirm answers `503 FULFILMENT_UNAVAILABLE` |
+| `checkout.fulfilment.token-uri` | the token hop fails, so every confirm answers `503` and the log names the token endpoint |
+| `checkout.fulfilment.client-id`, `.client-secret` | the realm rejects the client and every confirm answers `503` |
+| the three `checkout.*.fault` switches, and the delivery-policy exclusion | a fault profile left behind by an earlier run refuses requests nobody expects to be refused |
 | the issuer URI | no token validates: every request is `401` |
 | the offer seed | the catalogue the basket reads is empty, or the pod refuses to start |
 | the profile | the wrong profile's defaults load |
 
 : A wrong value, and how a person notices.
 
+<!-- evidence: services/shopping/src/main/resources/application.yml:28-99, services/shopping/k8s/overlays/k3d/faults/README.md:31-39 -->
+
 The safe direction of each failure is deliberate. An absent `basket.estimate.*` block answers `unknown`
 rather than defaulting to `2…4`, so a lost key hides the delivery line instead of inventing one; a
 half-stated `basket.delivery` block falls back per key, so a stated rate cannot silently free a delivery it
-never meant to free; and a malformed currency or seed stops the process while the bean is created, not on the
-first request.
+never meant to free; a malformed currency or seed stops the process while the bean is created, not on the
+first request. The checkout follows the same rule for the delivery catalogue and for the payment fixture: an
+entry without a name, a kind or an amount, a blank method code, or a fault value nobody declared is refused
+while the bean is created.
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:21-40, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:59-108, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:158-176 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:59-108, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:12-21, services/shopping/src/main/java/shop/shopping/checkout/FixturePaymentConfirmations.java:26-30 -->
 
 ### 3.2 What arrives from a Secret
 
-Three values, all from `shopping-db`: the JDBC URL, the user and the password. Nothing else in the service
-reads a secret, and no value of the Secret appears in the repository — the overlays generate it, the base
-Deployment references three keys of it, and the service reads them through the framework's own datasource
-properties.
+Four values from two Secrets. `shopping-db` carries the JDBC URL, the user and the password; `shopping-fulfilment`
+carries the `client-secret` the token hop presents. Nothing else in the service reads a secret, and no value
+of either Secret appears in the repository — the overlays generate them and the Deployment references them by
+key. The packaged default for the fulfilment secret is the literal `placeholder`, so a deployment that states
+nothing fails at the first confirm rather than at start.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:106-120, services/shopping/k8s/overlays/k3d/kustomization.yaml:34-40 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:121-140, services/shopping/k8s/overlays/k3d/kustomization.yaml:45-56, services/shopping/src/main/resources/application.yml:93-99 -->
 
 ### 3.3 The offer seed is configuration, and it is load-bearing
 
@@ -55,13 +66,18 @@ must not be surprised by:
   last entry repeats, so a scaled-out deployment would split the sequence across pods, and a rolling restart
   starts it over. `replicas: 1` is therefore load-bearing, not a default.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:47-57, services/shopping/k8s/base/deployment.yaml:104-105, services/shopping/docs/offer-fixture.md:19-30, services/shopping/docs/offer-fixture.md:100-110 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:47-57, services/shopping/k8s/base/deployment.yaml:104-105, services/shopping/docs/offer-fixture.md:19-30 -->
+
+The checkout's catalogue fixture is the exception that proves the rule: it is **not** configuration. It ships
+two offers in code, the basket contract's own, and a test states its own seed when it needs another.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:14-19, docs/specs/checkout/log.md:75 -->
 
 ### 3.4 What the service never reads
 
-No broker address, no offer-read endpoint and no feature flag: the service consumes no event channel, the
-offer read is an in-process adapter in this increment, and the `features_configuration` table is read only by
-the tools layer that every scaffolded service of this shop carries. A key for any of them would be a key
-nothing reads.
+No broker address, no offer-read endpoint, no CRM endpoint and no feature flag: the service consumes no event
+channel, the offer read is an in-process adapter on both sides, the CRM is a fixture, and the
+`features_configuration` table is read only by the tools layer that every scaffolded service of this shop
+carries. A key for any of them would be a key nothing reads.
 
-<!-- evidence: services/shopping/k8s/base/configmap.yaml:9-10, services/shopping/src/main/java/shop/shopping/tools/FeatureConfiguration.java:19-30 -->
+<!-- evidence: services/shopping/k8s/base/configmap.yaml:9-10, services/shopping/src/main/java/shop/shopping/checkout/FixtureCustomerData.java:10-16, services/shopping/src/main/java/shop/shopping/tools/FeatureConfiguration.java:19-30 -->

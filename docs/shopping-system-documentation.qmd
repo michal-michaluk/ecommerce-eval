@@ -1,6 +1,6 @@
 ---
 title: "shopping — System Documentation"
-subtitle: "What the basket service is made of, how a request becomes a priced basket, and what it does not claim"
+subtitle: "What the shopping service is made of, how a basket becomes an order, and what it does not claim"
 version: "1.0"
 date: "2026-11-27"
 status: "Draft for review"

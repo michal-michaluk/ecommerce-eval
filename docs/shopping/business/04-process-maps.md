@@ -1,20 +1,21 @@
 ## 4 Process maps
 
-One process crosses this service: a customer assembling a basket and handing it over. The map below names
-real route ids, and the two figures show where the service sits and what a handover does.
+One process crosses this service: a customer assembling a basket, handing it over, and confirming it into an
+order. The map below names real route ids, and the two figures show where the service sits and what the
+process does.
 
 These maps are diagrams, not BPMN. They carry no pools, no gateways and no message hops, and they are not
 conformant to any modelling standard — the shapes are chosen for a reader, not for a tool.
 
-<!-- evidence: docs/specs/basket/index.md:60-74 -->
+<!-- evidence: docs/specs/basket/index.md:60-74, docs/specs/checkout/index.md:51-59 -->
 
 ### 4.1 Where the service sits
 
-![The shopping service between the customer, the catalogue stand-in and the checkout slice.](generated/shopping/diagrams/context.svg){#fig-business-context}
+![The shopping service between the customer, the catalogue stand-in, the payment port, the CRM and fulfilment.](generated/shopping/diagrams/context.svg){#fig-business-context}
 
-### 4.2 Assembling a basket
+### 4.2 The process, end to end
 
-![The steps a customer goes through, with the route that carries each one.](generated/shopping/diagrams/process-basket-to-checkout.svg){#fig-business-process}
+![The steps a customer goes through, with the route that carries each one, from opening the basket to an archived basket.](generated/shopping/diagrams/process-basket-to-checkout.svg){#fig-business-process}
 
 ### 4.3 The steps, with what each one is worth
 
@@ -25,18 +26,24 @@ conformant to any modelling standard — the shapes are chosen for a reader, not
 | change a quantity | `PATCH …/items/{offerId}` | the basket after the change | `422` quantity below one, `422` unavailable row |
 | remove | `PATCH …/items` | the basket after the removal | `404` offer not in the basket |
 | tick or untick | `PATCH …/selection` | the basket the new selection prices | `404` offer not in the basket |
-| go to checkout | `PATCH …/checkout` | the handover's identity, revision and totals | `422` nothing selected, `422` blocked by items, `422` inactive basket |
+| go to checkout | `PATCH …/checkout` | the handover's identity, revision and totals | `422` nothing selected, `422` blocked by items, `422` inactive basket, `422` frozen checkout |
+| open the checkout | `GET /checkouts/{basketId}` | the whole page: re-priced lines, the difference, the delivery options, the recipient, the guard | `404` no handover for that basket |
+| choose the delivery | `PATCH …/delivery` | the page again, priced with the chosen method | `422` unknown, missing destination or infeasible method, `422` checkout not open |
+| give the recipient | `PATCH …/recipient` | the page again, with the recipient stored | `422` incomplete invoicing, `400` a blank component, `422` checkout not open |
+| confirm | `POST …/confirmation` | the order: its identity, fulfilment's reference and the amount paid | `409` stale or concurrent, `422` not ready, price changed, payment, `502`/`503` fulfilment |
+| read the page again | `GET /checkouts/{basketId}` | the same order, the same reference — never a second one | nothing: the read always answers |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:88-157, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:211-237 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:88-157, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:100-160, docs/specs/checkout/11-checkout-http-api.md:12-16 -->
 
 ### 4.4 What leaves the service, and what does not
 
-Two things cross the boundary of the slice. An **offer observation** comes in — today from a read, later from
-an event — and changes what a row says about its offer without changing what the customer asked for. A
-**handover** goes out — the selection, its totals and its identity — to the checkout slice, which in this
-increment records it and creates nothing.
+Three things cross the boundary of the slices. An **offer observation** comes in — today from a read, later
+from an event — and changes what a row says about its offer without changing what the customer asked for. A
+**handover** goes from the basket to the checkout in process. An **order** goes out to fulfilment, over HTTP,
+blocking the customer's request, and the only thing that comes back is a reference and a state.
 
-Neither crossing is asynchronous. There is no broker, no topic and no publisher outside the process, which is
-why the customer's own request is what refreshes availability.
+Neither in-process crossing is asynchronous, and the outbound one is not either: there is no broker, no topic
+and no outbox, which is why the customer's own request is what refreshes availability and what carries the
+order.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/CheckoutHandovers.java:8-20, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:262-271, services/shopping/k8s/base/configmap.yaml:9-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/CheckoutHandovers.java:4-18, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:262-271, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:12-19, services/shopping/k8s/base/configmap.yaml:9-10 -->
