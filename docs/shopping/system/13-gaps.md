@@ -43,7 +43,7 @@ amended in D56 to say so; no golden covers the prefilled body, and the contract 
 database because the runner deletes the ordering customer's row first. Closing it needs a contract step that
 reads a checkout whose store holds a recipient, which is a change to the scenario and not to this document.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:280-304, docs/specs/checkout/log.md:91, docs/specs/checkout/prove-of-done.md:99-104 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:297-321, docs/specs/checkout/log.md:91, docs/specs/checkout/prove-of-done.md:99-104 -->
 
 **GAP-6 — Two route summaries in the source render their path wrongly.** The Javadoc of two basket routes
 embeds an inline code tag around a path that itself contains braces, so the tag closes inside the path and
@@ -51,14 +51,14 @@ the text that reaches a reader drops a brace. The defect is in the source commen
 this docset therefore does not quote operation summaries at all: an operation chapter is titled by its method
 and path. Closing it means escaping the braces in those two comments.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketCheckoutController.java:15-16, services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:17 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketCheckoutController.java:18-19, services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:19 -->
 
 **GAP-7 — The offer catalogue is a fixture on both sides, so no real provider contract is documented.** The
 shape a real provider answers with — its field names, its failure modes, its pagination, its stock semantics
 — is nowhere in this repository. The basket's element 08 and the checkout's element 14 were written against
 golden assumptions the browsing slice has not confirmed, and each fixture is the simulator.
 
-<!-- evidence: docs/specs/basket/log.md:102, services/shopping/src/main/java/shop/shopping/checkout/OfferSnapshotRead.java:5-8, docs/specs/checkout/log.md:81 -->
+<!-- evidence: docs/specs/basket/log.md:102, services/shopping/src/main/java/shop/shopping/checkout/OfferSnapshotRead.java:7-10, docs/specs/checkout/log.md:81 -->
 
 **GAP-8 — No material states what makes content ineligible for a delivery method.** The policy's third input
 is a `content` list per method, and both configured entries carry an empty one, so with the shipped
@@ -67,7 +67,7 @@ washing machine" has no data behind it. The increment leaves the decision table 
 consequence — an exclusion is reachable only through the fixture's configured `excluded:CONTENT_NOT_ELIGIBLE`
 switch. Closing it needs real size, weight or category facts from the catalogue.
 
-<!-- evidence: docs/specs/checkout/log.md:29, services/shopping/src/main/resources/application.yml:49-55, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:21-26 -->
+<!-- evidence: docs/specs/checkout/log.md:29, services/shopping/src/main/resources/application.yml:49-55, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:27-32 -->
 
 **GAP-9 — The price-change notice is proven in one direction only.** The wire reports both a rise and a drop,
 and the acceptance run observed only the rise: the prototype carries a rise story, and the catalogue fixture
@@ -75,7 +75,7 @@ moves a price up rather than down, so no runtime profile produces a product drop
 rendered. Closing it needs a second story or a fixture lever below the handover price — both outside this
 document.
 
-<!-- evidence: docs/specs/checkout/prove-of-done.md:81, services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:26-30, docs/specs/checkout/log.md:53 -->
+<!-- evidence: docs/specs/checkout/prove-of-done.md:81, services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:27-31, docs/specs/checkout/log.md:53 -->
 
 **GAP-10 — The total the customer saw is reconstructed, not stored.** The confirm compares the re-priced
 total against the handover's product value plus the frozen choice's price, because no column holds the number
@@ -83,7 +83,7 @@ the page rendered. A price that moved before the customer read the page is there
 moved after, and the recovery is the basket's next handover. Storing the read's totals would close it and
 needs a column the schema does not carry.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:409-435 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:426-452 -->
 
 **GAP-11 — The `SCOPE_shopping-service` question is closed, and the closing is configuration.** Q13 asked how
 the service obtains the scope the order hop demands; D45 answers it with client credentials against the

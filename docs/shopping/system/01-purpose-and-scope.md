@@ -6,14 +6,14 @@ delivery method they choose, who receives it, and the one guarded confirmation t
 fulfilment accepts. It is one Spring Boot process with two slices — `basket` and `checkout` — and both are
 built: the basket owns what the customer intends to buy, the checkout owns the process that makes it binding.
 
-<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:45-66, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-19 -->
+<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:63-84, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-20 -->
 
 The build it describes is the one that exists: ten HTTP routes, four domain tables beside the scaffolded
 feature-configuration one, and two cross-slice ports — a handover in, an archive out. Every fact in these
 pages is read from that code, from its manifests or from the registers in `docs/specs/basket/` and
 `docs/specs/checkout/`, which record why each decision was taken.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:61, services/shopping/src/main/resources/db/db.changelog.yaml:29-44, services/shopping/src/main/java/shop/shopping/kernel/BasketArchive.java:4-14, services/shopping/src/main/java/shop/shopping/kernel/CheckoutHandovers.java:4-13 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:61, services/shopping/src/main/resources/db/db.changelog.yaml:29-44, services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:4-14, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-13 -->
 
 ### 1.1 What the service is for
 
@@ -32,7 +32,7 @@ rather than in prose:
   all pass.** The order is composed from what the customer confirmed, frozen once, and re-sent byte-identically
   on a retry, so fulfilment sees one order per checkout (checkout D27, D38, RULE-12).
 
-<!-- evidence: docs/specs/basket/log.md:110, services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:51-61, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:12-41, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:140-160 -->
+<!-- evidence: docs/specs/basket/log.md:110, services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:54-64, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:15-44, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:157-177 -->
 
 ### 1.2 What is deliberately not here
 
@@ -46,7 +46,7 @@ rather than in prose:
 | A real CRM client | One port with a seeded fixture adapter, so the CRM holds no veto over a checkout (checkout D11, D14) |
 | A contract written with another tool | No Pact contract, no simulator service, no CLI: the executable scenarios are the contract of record (basket D45, checkout DoD2–DoD3) |
 
-<!-- evidence: docs/specs/basket/log.md:109, docs/specs/basket/log.md:112, docs/specs/basket/log.md:115, docs/specs/checkout/log.md:6-7, docs/specs/checkout/log.md:26-28, docs/specs/checkout/log.md:74, services/shopping/src/main/java/shop/shopping/checkout/FixturePaymentConfirmations.java:8-10 -->
+<!-- evidence: docs/specs/basket/log.md:109, docs/specs/basket/log.md:112, docs/specs/basket/log.md:115, docs/specs/checkout/log.md:6-7, docs/specs/checkout/log.md:26-28, docs/specs/checkout/log.md:74, services/shopping/src/main/java/shop/shopping/checkout/FixturePaymentConfirmations.java:10-12 -->
 
 Two stand-ins are what a reader will otherwise misread. The **offer catalogue** is a port whose only
 implementation in this increment is a fixture: the basket's is seeded from a ConfigMap key, the checkout's is
@@ -54,14 +54,14 @@ seeded by whoever constructs it and ships the basket contract's own two offers. 
 search, no browsing, no reservation — and the basket fixture's read counters belong to one process, which is
 why the Deployment runs one replica (basket D67, D72; checkout D53).
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:3-7, services/shopping/k8s/base/configmap.yaml:12-17, services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:14-19, services/shopping/k8s/base/deployment.yaml:8 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:3-7, services/shopping/k8s/base/configmap.yaml:12-17, services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:15-20, services/shopping/k8s/base/deployment.yaml:8 -->
 
 The two outbound counterparts are not the same kind of stand-in. **Fulfilment is real**: the order hop is an
 HTTP adapter against the deployed service, so the crossing is exercised end to end. **The CRM is a fixture**
 behind a port, and every caller keeps going when it does not answer — a reader who sees `CRM_UNAVAILABLE` in
 the vocabulary should know that it never reaches a customer (checkout D11, element 13).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:4-10, services/shopping/src/main/java/shop/shopping/checkout/CustomerData.java:10-24 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:7-13, services/shopping/src/main/java/shop/shopping/checkout/CustomerData.java:14-28 -->
 
 ### 1.3 How to read this document
 

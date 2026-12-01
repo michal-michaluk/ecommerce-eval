@@ -1,14 +1,14 @@
 {
-  "commits_read": 56,
+  "commits_read": 59,
   "quality": {
-    "conventional": 56,
+    "conventional": 59,
     "conventional_share": 1.0,
     "counts": {
       "chore": 5,
       "docs": 3,
       "feat": 39,
       "fix": 6,
-      "refactor": 1,
+      "refactor": 4,
       "test": 2
     },
     "dropped": {},
@@ -17,10 +17,46 @@
     "other": 0,
     "other_share": 0.0,
     "path_classified": 0,
-    "rows": 56
+    "rows": 59
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "refactor",
+      "change": "move the basket slice's value objects to concept packages",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:63383fb773c330c4afeef0373aaeb05edc285713"
+      ],
+      "ref": {
+        "sha": "63383fb"
+      },
+      "scope": "."
+    },
+    {
+      "category": "refactor",
+      "change": "move the checkout slice's value objects to concept packages",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:06348b12399caa2a600f6204fe62bd11cbc0b3a3"
+      ],
+      "ref": {
+        "sha": "06348b1"
+      },
+      "scope": "."
+    },
+    {
+      "category": "refactor",
+      "change": "delete kernel, group value objects into concept packages",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:39f2b97ecfce672cbaaf13f41f84e1f7b4935399"
+      ],
+      "ref": {
+        "sha": "39f2b97"
+      },
+      "scope": "."
+    },
     {
       "category": "fix",
       "change": "close the closing review's must-fix findings",

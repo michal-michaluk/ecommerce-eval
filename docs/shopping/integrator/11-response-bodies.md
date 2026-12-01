@@ -4,7 +4,7 @@ This repository declares no schema for a response body, so the tables below are 
 handlers answer with. They are the field-by-field contract a client needs; where the wire form differs from
 the record, the record's own documentation says why, and the table repeats it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:15-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:22-45 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:16-41, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:28-51 -->
 
 ### 15.1 The basket
 
@@ -23,7 +23,7 @@ The list route answers the smaller object in §15.6 instead.
 
 : The basket content object.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:41-48, services/shopping/src/main/java/shop/shopping/basket/BasketState.java:8-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:42-49, services/shopping/src/main/java/shop/shopping/basket/BasketState.java:8-10 -->
 
 ### 15.2 A row
 
@@ -46,7 +46,7 @@ The list route answers the smaller object in §15.6 instead.
 `availability` carries the status and the freshness and nothing else: the reason behind a status is the
 basket's business, and a client renders a status rather than branching on why.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:117-144, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:157-169 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:113-140, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:153-165 -->
 
 ### 15.3 A shipment, the totals and the estimate
 
@@ -69,7 +69,7 @@ its price is real, and blocking the handover is the decision of the handover, no
 `unavailable` row counts for nothing, because a failed read may not silently keep an earlier price in the
 total.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:44-71, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:87-115 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:47-74, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:88-111 -->
 
 ### 15.4 How an amount is written
 
@@ -85,7 +85,7 @@ Nothing in a body is rounded: the fine unit is the wire unit, and a client that 
 one half-up step itself. The one place the `kind` is dropped is a checkout `difference`, where a
 `direction` (`same`, `cheaper`, `dearer`) already carries the sign and the amount stays a plain pair.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/Money.java:30-44, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:62-72 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:32-46, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:68-78 -->
 
 ### 15.5 The handover answer
 
@@ -108,7 +108,7 @@ Two fields a client might expect are deliberately absent: the delivery estimate,
 anyway, and checkout's own identifier, because the answer to a customer is what the basket hands over and
 not what the receiving slice called it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/HandoverAnswer.java:9-28, services/shopping/src/main/java/shop/shopping/basket/HandoverAnswer.java:49-60 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:9-31, services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:52-63 -->
 
 ### 15.6 The list
 
@@ -125,7 +125,7 @@ disagree with the basket.
 
 : The caller's active baskets.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:34-40, services/shopping/src/main/java/shop/shopping/basket/BasketSummary.java:5-16 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:36-42, services/shopping/src/main/java/shop/shopping/basket/BasketSummary.java:5-16 -->
 
 ### 15.7 The checkout — one answer for the whole page
 
@@ -151,14 +151,14 @@ The confirmation answers the smaller object in §15.9.
 
 : The whole checkout page in one answer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:45-58, docs/specs/checkout/11-checkout-http-api.md:46-56 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:51-64, docs/specs/checkout/11-checkout-http-api.md:46-56 -->
 
 Two facts about this body a client will otherwise get wrong. `order` and `delivery` are **explicitly
 `null`**, never absent, so an absent key never means "not chosen". And the guard can name a component the
 `recipient` block shows: `missing[]` describes what the checkout **holds**, not what the form displays, so a
 prefilled recipient sits beside `missing: ["recipient"]` until the customer saves it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:280-304, docs/specs/checkout/log.md:92 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:297-321, docs/specs/checkout/log.md:92 -->
 
 ### 15.8 A repriced line and a delivery option
 
@@ -183,7 +183,7 @@ A `stale` line keeps the handover's price and adds nothing to the total, and it 
 still answers `200` and a difference is still reported. The confirm is what refuses it, as
 `OFFER_DETAILS_MISSING`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/RepricedLine.java:38-45, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:138-149, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:22-28 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/RepricedLine.java:38-45, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:144-155, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:25-31 -->
 
 ### 15.9 The confirmation
 
@@ -202,4 +202,4 @@ still answers `200` and a difference is still reported. The confirm is what refu
 that fulfilment replays, or by this checkout being `ordered` already. Both answers carry the same
 `orderHash` and the same `processingId`, which is what "never a second order" means on the wire.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:113-135, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:471-474 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:119-141, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:471-474 -->

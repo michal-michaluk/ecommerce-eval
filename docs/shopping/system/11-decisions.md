@@ -16,14 +16,14 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D42 | one active basket per customer, enforced by a unique index | a partial index in the schema, not a check in the service |
 | D45 | no Pact contract and no simulator service; the executable scenarios are the contract | a `prove` scenario run by one shell entry point |
 
-<!-- evidence: docs/specs/basket/log.md:108, docs/specs/basket/log.md:109, docs/specs/basket/log.md:112, docs/specs/basket/log.md:115, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:39-57, services/shopping/src/main/resources/db/changelog/0001-basket.yaml:41-47 -->
+<!-- evidence: docs/specs/basket/log.md:108, docs/specs/basket/log.md:109, docs/specs/basket/log.md:112, docs/specs/basket/log.md:115, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:65-83, services/shopping/src/main/resources/db/changelog/0001-basket.yaml:41-47 -->
 
 ### 11.2 Basket contract decisions
 
 | Id | Decision | Consequence in the code |
 |---|---|---|
 | D44 | a refused command is `422`, and a read may create a basket | two recorded deviations, both in the error advice |
-| D48 | one unchecked exception in the shared kernel, mapped once | every refusal is one type with an error constant |
+| D48 | one unchecked exception, in the `error` package, mapped once | every refusal is one type with an error constant |
 | D50 | three removal scopes; the basket's currency is configuration | one removal route with a scope, a normalised currency value |
 | D68 | a foreign basket answers `404`, never `403` | ownership is checked where a missing row is checked |
 | D69 | `OFFER_UNAVAILABLE` names the one refusal element 07 left unnamed | the sixth `422` code |
@@ -40,7 +40,7 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D51, D64 | the handover digest covers rows and totals, not the clock-derived estimate | a repeated handover of unchanged content keeps its identity across midnight |
 | D72 | the deployed fixture's seed is configuration, and its counters are one process's | `replicas: 1` is load-bearing, not a default |
 
-<!-- evidence: docs/specs/basket/log.md:110, docs/specs/basket/log.md:123, docs/specs/basket/log.md:125, docs/specs/basket/log.md:121, docs/specs/basket/log.md:134, docs/specs/basket/log.md:141, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:34-52, services/shopping/src/main/java/shop/shopping/kernel/Handover.java:162-171 -->
+<!-- evidence: docs/specs/basket/log.md:110, docs/specs/basket/log.md:123, docs/specs/basket/log.md:125, docs/specs/basket/log.md:121, docs/specs/basket/log.md:134, docs/specs/basket/log.md:141, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:34-52, services/shopping/src/main/java/shop/shopping/handover/Handover.java:142-151 -->
 
 ### 11.4 Checkout decisions
 
@@ -48,7 +48,7 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 |---|---|---|
 | D15 | payment is a confirmation behind a port, answered by a fake | one operation, a configured method code, three configured faults; no charge |
 | D16 | the chosen method's price **replaces** the handover's delivery | `repricedTotals.delivery` is the choice's price and the delta is the reported difference |
-| D23 | `ordered` archives the basket through a kernel port | one class in `kernel/`, implemented by the basket slice; the checkout never names a basket type |
+| D23 | `ordered` archives the basket through a port | one interface in `order/`, implemented by the basket slice; the checkout never names a basket type |
 | D25 | no `superseded` state: `open → confirmed → ordered` | three states in an enum, one editor method per transition |
 | D27 | the guard's verdict is never stored | recomputed on every read while `open`; no column holds it |
 | D29, D30 | a handover arriving on a frozen checkout is `CHECKOUT_FROZEN` | one error constant, refused before either key is read; the basket answers it on its own route |
@@ -58,14 +58,14 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D45, D46 | the service scope comes from client credentials; faults are configuration | one token client with a cache, and one Spring property per fault instead of an endpoint |
 | D47 | the running catalogue carries exactly two entries | `ALLEGRO_ONE_BOX` and `COURIER`; the two prototype rows never reach `deliveryOptions[]` |
 
-<!-- evidence: docs/specs/checkout/log.md:26-28, docs/specs/checkout/log.md:41-43, docs/specs/checkout/log.md:47-50, docs/specs/checkout/log.md:57-58, docs/specs/checkout/log.md:70-74, docs/specs/checkout/log.md:75, docs/specs/checkout/log.md:91-92, services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:12-21 -->
+<!-- evidence: docs/specs/checkout/log.md:26-28, docs/specs/checkout/log.md:41-43, docs/specs/checkout/log.md:47-50, docs/specs/checkout/log.md:57-58, docs/specs/checkout/log.md:70-74, docs/specs/checkout/log.md:75, docs/specs/checkout/log.md:91-92, services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-23 -->
 
 The checkout register is longer than the code it governs, and one row is worth naming because it is a
 carve-out rather than a rule: D38's split has a fourth case in the code — a fulfilment `401`/`403` is our
 credential, not the customer's data, so it keeps the checkout `confirmed` like a `5xx` and the retry is the
 only repair.
 
-<!-- evidence: docs/specs/checkout/log.md:58, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:41-44 -->
+<!-- evidence: docs/specs/checkout/log.md:58, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:49-52 -->
 
 ### 11.5 Decisions taken while building, after the registers were written
 

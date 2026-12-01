@@ -29,7 +29,7 @@ and an owner who states which method carries which.
 customer may still check out with such a row. The service allows it — only `outOfStock` and `unavailable`
 block — and the client's text is nowhere in this repository.
 
-<!-- evidence: docs/specs/basket/log.md:126, services/shopping/src/main/java/shop/shopping/kernel/Availability.java:70-78 -->
+<!-- evidence: docs/specs/basket/log.md:126, services/shopping/src/main/java/shop/shopping/offer/Availability.java:70-78 -->
 
 **GAP-B5 — No owner of the vocabulary itself.** Each specification normalised the board's wording once —
 `added to basket`, not *added from basket*; `discounts`, not *dyscounts* — and recorded that nothing may
@@ -52,4 +52,4 @@ order accepted by fulfilment whose answer never arrived, followed by a checkout 
 — has no reconciliation report and no business procedure. Closing it needs someone to state who looks, how
 often, and against which list.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:174-212, docs/specs/checkout/log.md:58 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:191-229, docs/specs/checkout/log.md:58 -->

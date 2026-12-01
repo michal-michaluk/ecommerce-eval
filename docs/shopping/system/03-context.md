@@ -23,14 +23,14 @@ ports, one issuer and one datasource.
 | CRM | the customer's address, the contact write and the placed order | **a fixture behind the port**, and no answer of it can refuse a checkout |
 | OpenTelemetry collector | traces and logs over OTLP | implemented in the `k3d` overlay only |
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/test/resources/shopping-realm.json:2-3, services/shopping/k8s/overlays/k3d/kustomization.yaml:37-43, services/shopping/k8s/base/deployment.yaml:104-125, services/shopping/src/main/java/shop/shopping/kernel/CheckoutHandovers.java:4-13, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:4-10 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/test/resources/shopping-realm.json:2-3, services/shopping/k8s/overlays/k3d/kustomization.yaml:37-43, services/shopping/k8s/base/deployment.yaml:104-125, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-13, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:7-13 -->
 
 The one outbound call is worth naming precisely, because it is the only place this service waits on another:
 the checkout **blocks the customer's request** on fulfilment's answer, bounded by a connect and a read
 timeout, and it retries nothing inside the request. A retry is the customer's next confirm, which re-sends a
 byte-identical order (D38, element 12 §Timeout).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:28-31, services/shopping/src/main/resources/application.yml:90-99 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:36-39, services/shopping/src/main/resources/application.yml:90-99 -->
 
 ### 3.2 The identities the service is given, and the ones it refuses
 
@@ -52,7 +52,7 @@ existing password grant, so the adapter mints and caches its own token and no se
 was added. A token hop that fails is `FULFILMENT_UNAVAILABLE`, not a refusal of the customer's data, and it
 is the reason an operator can tell a wrong credential from a fulfilment outage.
 
-<!-- evidence: docs/specs/checkout/log.md:73, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-33, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:152-165 -->
+<!-- evidence: docs/specs/checkout/log.md:73, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-33, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:160-173 -->
 
 The issuer address is configuration, and its default is deliberately unresolvable so that a deployment
 which forgets to state it fails to start rather than validating tokens against a stranger: the packaged

@@ -45,7 +45,7 @@ Five decisions shape everything a client does with it:
 - **There is one error body per shape.** Every refusal carries an `error` code and the values it refuses,
   never a message; the statuses and the body shapes are listed in chapter 3.
 
-<!-- evidence: docs/specs/basket/log.md:96, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:281-298, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:104-138, docs/specs/checkout/11-checkout-http-api.md:18-18 -->
+<!-- evidence: docs/specs/basket/log.md:96, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:291-308, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:121-155, docs/specs/checkout/11-checkout-http-api.md:18-18 -->
 
 ### 1.2 What this service is not
 
@@ -55,4 +55,4 @@ stock, and an add is a statement of intent. It is not a shop either: the checkou
 archives the basket behind it, and the order's later life — pick list, parcels, carrier states — belongs to
 fulfilment, which this API never reads back.
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:3-7, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:117-126, services/shopping/src/main/java/shop/shopping/kernel/BasketArchive.java:4-14 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:3-7, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:121-130, services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:4-14 -->

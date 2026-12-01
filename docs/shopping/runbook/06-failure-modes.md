@@ -39,7 +39,7 @@ handover, so nothing is ordered and nothing is lost.
 **What to do** — tell the client to retry after re-reading; that is the contract. If `409` is frequent for one
 customer, look for a client retry loop with two tabs open.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:232-236, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:262-298, docs/specs/basket/log.md:132 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:232-236, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:272-308, docs/specs/basket/log.md:132 -->
 
 ### 6.4 Requests answer `503 OFFER_READ_UNAVAILABLE`
 
@@ -50,7 +50,7 @@ row and reports `unavailable` with `stale: true`.
 **What to do** — nothing in this service. The provider (today: the fixture) is the failing dependency; the
 row is blocked from handover until a read succeeds, which is the recorded decision.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:310-325, docs/specs/basket/log.md:113 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:320-335, docs/specs/basket/log.md:113 -->
 
 ### 6.5 Every request answers `401`
 
@@ -97,7 +97,7 @@ and only an identical retry is allowed.
 byte-identical order and fulfilment answers `200 duplicate` if the first call had landed. Do **not** delete the
 checkout's row to "unstick" it: that row is the only copy of an order that may already exist.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:28-49, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:183-212, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:261-264 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:36-57, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:200-229, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:261-264 -->
 
 ### 6.9 A confirmation answers `502 FULFILMENT_REFUSED`
 
@@ -111,7 +111,7 @@ is what a failed offer read produces; `ORDER_HASH_CONFLICT` means a different or
 fulfilment already holds, which needs both sides' records rather than a retry. Nothing here is retryable
 unchanged.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:202-219, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:204-212, docs/specs/checkout/prove-of-done.md:74 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:210-227, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:221-229, docs/specs/checkout/prove-of-done.md:74 -->
 
 ### 6.10 Every confirmation answers `422 CHECKOUT_NOT_READY`
 
@@ -125,7 +125,7 @@ a recipient is not a contradiction: the form shows the last used recipient, and 
 checkout **holds** — the customer has to save it. If the reason is `OFFER_DETAILS_MISSING` for every checkout,
 the catalogue fixture or the offer read is the failing dependency, not the customer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:11-21, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:30-33, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:306-311 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:14-24, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:33-36, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:323-328 -->
 
 ### 6.11 A `PATCH` answers `422 CHECKOUT_NOT_OPEN`
 
@@ -136,7 +136,7 @@ rendered read-only.
 **What to do** — nothing. If the customer wants to change something after a `502`, the checkout is already back
 to `open` and the edit will succeed.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:514-525, docs/specs/checkout/11-checkout-http-api.md:106-109 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:530-541, docs/specs/checkout/11-checkout-http-api.md:106-109 -->
 
 ### 6.12 What has no signal at all
 

@@ -30,13 +30,13 @@ convention the four records follow rather than a rule the code checks.
 The persistence adapter drains the aggregate's buffer before the write and publishes each event once
 afterwards, so the events describe a state that is already stored.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:15-21, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:60-70 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:15-21, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:61-71 -->
 
 No handler consumes these events in this increment, and no publisher reaches another process: there is no
 broker, and the events exist for the listeners a later increment adds. The repository publishes them on
 the application's own event bus, where a listener is a bean in the same process.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:40-46, services/shopping/k8s/base/configmap.yaml:9-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:41-47, services/shopping/k8s/base/configmap.yaml:9-10 -->
 
 ### 10.2 The checkout has no event, on purpose
 
@@ -50,7 +50,7 @@ That is a consequence of the shape, not an omission: every step of the confirm h
 customer's own request, so there is nothing to publish after the fact, and the two crossings that exist
 are commands whose answer the caller needs — the handover in and the archive out.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:33-37, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:27-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:486-496 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:35-39, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:29-42, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:502-512 -->
 
 ### 10.3 The other direction: observations applied in process
 
@@ -61,10 +61,10 @@ an event that carries no availability. The command is idempotent and ordered: ap
 observation twice leaves the document as it was, and an observation older than the row's own read is
 discarded.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/OfferObservationCommand.java:14-32, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:170-188 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/OfferObservationCommand.java:17-35, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:174-192 -->
 
 A content refresh deliberately does not re-decide availability. A price or description change carries no
 offer state and no stock, so it must not be a reason to grey a row or to revive one; the availability
 decision runs again only on an observation that carries the state it decides from.
 
-<!-- evidence: docs/specs/basket/log.md:131, services/shopping/src/main/java/shop/shopping/basket/OfferObservationCommand.java:128-140 -->
+<!-- evidence: docs/specs/basket/log.md:131, services/shopping/src/main/java/shop/shopping/basket/OfferObservationCommand.java:131-143 -->

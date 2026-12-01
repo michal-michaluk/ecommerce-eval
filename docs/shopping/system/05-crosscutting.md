@@ -11,14 +11,14 @@ the basket side, the subject alone on the checkout side — and loads the aggreg
 answers somebody else's aggregate exactly as one that does not exist. A stranger's id is a `404`, never a
 `403`: a `403` would confirm that the id exists.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:17-38, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:367-377, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:495-499 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/customer/Caller.java:20-41, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:372-382, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:511-515 -->
 
 The channel claim is the one place where an unrecognised value is not an error: only the literal `smart`
 (in any case) makes the caller a SMART customer, and an absent, misspelled or unknown claim is the
 default arrival. That is deliberate — a claim the identity provider does not know must not fail a
 customer's read.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:19-22, services/shopping/src/main/java/shop/shopping/basket/Caller.java:36-38 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/customer/Caller.java:22-25, services/shopping/src/main/java/shop/shopping/customer/Caller.java:39-41 -->
 
 ### 5.2 One write behind a read, and one read that writes nothing
 
@@ -29,7 +29,7 @@ loser re-reads the winner's basket. The checkout answers the opposite way on pur
 read-only transaction that stores nothing, because a checkout exists only once a handover has arrived
 (D29, D42, D44; checkout RULE-2).
 
-<!-- evidence: docs/specs/basket/log.md:112, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:353-365, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:92-102 -->
+<!-- evidence: docs/specs/basket/log.md:112, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:358-370, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:109-119 -->
 
 The second is the pull: every basket route that answers content re-reads the offers first. Without it a row's
 availability could not move between two commands, because the event transport is deferred; with it, a
@@ -38,13 +38,13 @@ lose the optimistic lock and report `409` — to a `GET` as much as to a `PATCH`
 read re-prices on every answer too, but it re-prices from the read's own snapshot and stores nothing, so a
 `409` cannot reach `GET /checkouts/{basketId}`.
 
-<!-- evidence: docs/specs/basket/log.md:132, docs/specs/basket/log.md:135, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:281-298, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:223-228 -->
+<!-- evidence: docs/specs/basket/log.md:132, docs/specs/basket/log.md:135, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:291-308, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:240-245 -->
 
 Neither deviation is silent. The basket's create path is the one place in the service without an ambient
 transaction, precisely so that the refused attempt does not poison the transaction that re-reads the
 winner; the pull path is one method every answering route calls, so no route can forget it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:36-39, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:281-298 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:46-49, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:291-308 -->
 
 ### 5.3 Concurrency is optimistic, at the row
 
@@ -53,7 +53,7 @@ newer one. The failure is translated into one code (`CONCURRENT_MODIFICATION`) a
 is the only failure the service asks the client to retry. On the checkout the same mechanism is what makes
 two parallel confirmations produce one order: the loser answers `409` and fulfilment holds one order.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:130-140, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:37-39, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:103 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:131-141, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:39-41, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:103 -->
 
 ### 5.4 Money is an integer, and rounding happens once
 
@@ -63,14 +63,14 @@ half-up step does it. A negative amount, a discount added to a charge and an amo
 cannot hold are all refusals, not clampings. The same rule holds on the wire in both slices, including the
 checkout's `difference`, whose sign is carried by a `direction` because an amount is never negative.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/Money.java:7-14, services/shopping/src/main/java/shop/shopping/kernel/ShoppingException.java:38-43, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:74-103 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:9-16, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:38-43, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:80-109 -->
 
 A basket holds exactly one currency, decided by the deployment when the basket is opened, and an offer
 priced in another currency is refused rather than converted: no rate exists anywhere in the service. The
 checkout inherits that currency from the handover and converts nothing either — a price quoted in another
 currency leaves the line `stale` with the handover's price kept.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketCurrency.java:8-26, services/shopping/src/main/resources/application.yml:28-32, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:22-28 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:52-63, services/shopping/src/main/resources/application.yml:28-32, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:25-31 -->
 
 ### 5.5 Time is a dependency, and the estimate's zone is configuration
 
@@ -80,7 +80,7 @@ the token cache counts its lifetime from it too — which is what makes a handov
 order reproducible in a test. The delivery estimate is the one place a date is derived: it counts calendar
 days in `Europe/Warsaw`, and the zone is configuration rather than a constant.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:32-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:174-181, services/shopping/src/main/resources/application.yml:39-47 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:32-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:191-198, services/shopping/src/main/resources/application.yml:39-47 -->
 
 ### 5.6 The guarded action runs in one transaction, in one order, and freezes at one point
 
@@ -91,7 +91,7 @@ confirmation**: a refusal before it leaves the checkout `open` with everything t
 refusal after it is split by what fulfilment's answer proves — a definite `4xx` releases the checkout to
 `open`, an unknown outcome leaves it `confirmed` with the order frozen (D27, D38, element 11 §4).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:32-45, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:128-153, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:204-212 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:49-62, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:130-155, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:221-229 -->
 
 ### 5.7 A refusal is raised or answered, never invented
 

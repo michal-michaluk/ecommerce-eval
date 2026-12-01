@@ -96,7 +96,7 @@ client has to fix.
 the executable scenario of record writes it that way, and the scenario is the contract. `409` is reserved
 for a lost optimistic lock and for a stale revision.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/ShoppingException.java:35-51, docs/specs/basket/log.md:114 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:35-51, docs/specs/basket/log.md:114 -->
 
 `CHECKOUT_NOT_READY` is the one refusal no exception carries: the guard raises nothing, and the confirm
 handler renders the verdict it already holds. It is delivered in the same envelope, with `reasons[]` in the
@@ -110,7 +110,7 @@ client greys exactly the rows the service names instead of parsing a message. `s
 the difference between "the offer is gone" and "we could not read it". The checkout's `reasons[]` is an array
 of strings, and the two shapes never appear in one answer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/HandoverRefusal.java:8-34, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:30-33 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/HandoverRefusal.java:10-36, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:33-36 -->
 
 An error the contract gives no status — the amount and currency refusals of the value types, and the CRM's
 one code, which never reaches the wire — is rethrown and the framework answers `500` without a message:
@@ -143,19 +143,19 @@ offers, and the reasons are worth knowing before you retry:
 | choose a delivery, save a recipient | absolute replacement of one block, so the same body twice leaves the same state |
 | confirm | `201` the first time and `200` with `duplicate: true` on a repeat — the same `orderHash` and the same `processingId`, **never a second order** |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:208-214, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:248-253, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:154-161, docs/specs/checkout/11-checkout-http-api.md:236-240 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:212-218, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:258-263, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:171-178, docs/specs/checkout/11-checkout-http-api.md:236-240 -->
 
 The handover's identity is a digest of the rows and the totals, so a repeat of unchanged content is
 recognised without a header. The estimate is deliberately not part of it: it is clock-derived, and an
 identity that moved at midnight would make every handover of an untouched basket a new one.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/kernel/Handover.java:143-171, docs/specs/basket/log.md:134 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/Handover.java:123-151, docs/specs/basket/log.md:134 -->
 
 The confirmation's identity is the order's: `orderHash` and `placedAt` are minted once, at the freeze, and
 stored, so a retry re-sends the byte-identical body and fulfilment answers `200 duplicate` when the first
 call landed. A checkout already `ordered` answers from its own row and calls fulfilment never.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:128-153, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:12-19 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:130-155, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:15-22 -->
 
 ### 3.5 What to do with each retryable answer
 
@@ -170,11 +170,11 @@ retrying the confirm is safe and is the documented recovery. A `502 FULFILMENT_R
 accepted, the checkout returned to `open`, and the data has to be repaired before confirming again. A `422`
 is a statement about the basket or the checkout, and retrying it unchanged produces the same answer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:21-27, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:204-212, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:310-325 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:24-30, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:221-229, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:320-335 -->
 
 Because every basket answering route pulls, a `409` can also reach a `GET` on a basket. That is the price of
 availability that moves without an event transport, it is recorded as a deviation, and a client that treats
 a `409` on a basket read as retryable is correct. The checkout's read stores nothing, so it cannot answer
 `409`.
 
-<!-- evidence: docs/specs/basket/log.md:132, docs/specs/basket/log.md:135, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:99-102 -->
+<!-- evidence: docs/specs/basket/log.md:132, docs/specs/basket/log.md:135, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:116-119 -->

@@ -44,7 +44,7 @@ other value — including none — is the standard arrival. A misspelled claim i
 cannot fail a read by adding a claim the issuer does not know. The checkout reads no claim at all: the
 delivery it prices is the method the customer chose, not the channel they arrived by.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:19-22, services/shopping/src/main/java/shop/shopping/basket/DeliveryRates.java:39-44, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:236-249 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/customer/Caller.java:22-25, services/shopping/src/main/java/shop/shopping/delivery/DeliveryRates.java:48-53, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:253-266 -->
 
 ### 2.4 The credential the service presents — you never carry it
 
@@ -54,4 +54,4 @@ caches it until shortly before it expires, and presents it to fulfilment. A clie
 never sees, sends or refreshes that token — and a failure to obtain it is answered as
 `503 FULFILMENT_UNAVAILABLE`, never as a refusal of the customer's data.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-33, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:152-165, docs/specs/checkout/log.md:73 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-33, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:160-173, docs/specs/checkout/log.md:73 -->

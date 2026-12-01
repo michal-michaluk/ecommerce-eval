@@ -8,22 +8,22 @@
   ],
   "adapters": [
     {
-      "line": 89,
+      "line": 91,
       "path": "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java",
       "table": "basket_summary"
     },
     {
-      "line": 129,
+      "line": 130,
       "path": "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java",
       "table": "basket"
     },
     {
-      "line": 86,
+      "line": 88,
       "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java",
       "table": "checkout_process"
     },
     {
-      "line": 52,
+      "line": 54,
       "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java",
       "table": "last_recipient"
     },
@@ -147,13 +147,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 142,
+          "line": 143,
           "path": "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0001-basket.yaml:36",
-        "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:142"
+        "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:143"
       ],
       "field": "snapshot",
       "field_type": "Basket",
@@ -170,13 +170,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 102,
+          "line": 104,
           "path": "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0002-basket-summary.yaml:36",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java:102"
+        "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java:104"
       ],
       "field": "summary",
       "field_type": "BasketSummary",
@@ -193,13 +193,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 100,
+          "line": 102,
           "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:44",
-        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:100"
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:102"
       ],
       "field": "handover",
       "field_type": "Handover",
@@ -216,13 +216,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 102,
+          "line": 104,
           "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:49",
-        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:102"
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:104"
       ],
       "field": "delivery",
       "field_type": "DeliveryChoice",
@@ -239,13 +239,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 104,
+          "line": 106,
           "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:52",
-        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:104"
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:106"
       ],
       "field": "recipient",
       "field_type": "Recipient",
@@ -262,13 +262,13 @@
       "column_source": "annotation",
       "entity_paths": [
         {
-          "line": 107,
+          "line": 109,
           "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:55",
-        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:107"
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:109"
       ],
       "field": "orderBody",
       "field_type": "JsonNode",
@@ -285,13 +285,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 59,
+          "line": 61,
           "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml:21",
-        "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java:59"
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java:61"
       ],
       "field": "recipient",
       "field_type": "Recipient",

@@ -42,7 +42,7 @@ first request. The checkout follows the same rule for the delivery catalogue and
 entry without a name, a kind or an amount, a blank method code, or a fault value nobody declared is refused
 while the bean is created.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:59-108, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:12-21, services/shopping/src/main/java/shop/shopping/checkout/FixturePaymentConfirmations.java:26-30 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:85-134, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-23, services/shopping/src/main/java/shop/shopping/checkout/FixturePaymentConfirmations.java:28-32 -->
 
 ### 3.2 What arrives from a Secret
 
@@ -71,7 +71,7 @@ must not be surprised by:
 The checkout's catalogue fixture is the exception that proves the rule: it is **not** configuration. It ships
 two offers in code, the basket contract's own, and a test states its own seed when it needs another.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:14-19, docs/specs/checkout/log.md:75 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:15-20, docs/specs/checkout/log.md:75 -->
 
 ### 3.4 What the service never reads
 
@@ -80,4 +80,4 @@ channel, the offer read is an in-process adapter on both sides, the CRM is a fix
 `features_configuration` table is read only by the tools layer that every scaffolded service of this shop
 carries. A key for any of them would be a key nothing reads.
 
-<!-- evidence: services/shopping/k8s/base/configmap.yaml:9-10, services/shopping/src/main/java/shop/shopping/checkout/FixtureCustomerData.java:10-16, services/shopping/src/main/java/shop/shopping/tools/FeatureConfiguration.java:19-30 -->
+<!-- evidence: services/shopping/k8s/base/configmap.yaml:9-10, services/shopping/src/main/java/shop/shopping/checkout/FixtureCustomerData.java:14-20, services/shopping/src/main/java/shop/shopping/tools/FeatureConfiguration.java:19-30 -->

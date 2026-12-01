@@ -4,8 +4,8 @@
 %% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:231-237      the handover
 %% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:113-138   choose the delivery, save the recipient
 %% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:154-202   the confirm, the freeze, the handover, the archive
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:7-33       the five conditions
-%% services/shopping/src/main/java/shop/shopping/kernel/BasketArchive.java:4-14          ordered closes the basket
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-33       the five conditions
+%% services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:3-16           ordered closes the basket
 flowchart LR
   A["Customer opens the basket<br/>GET /baskets"] --> B["Basket shown<br/>content, totals, estimate"]
   B --> C{"Add, change or remove?"}

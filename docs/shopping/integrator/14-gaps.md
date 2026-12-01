@@ -8,7 +8,7 @@ statuses in chapter 3 from the one advice that maps them. Consequences: a genera
 and a change to a record is not caught by any check on the contract. Closing it means publishing an OpenAPI
 document from the build, which would also make the operation chapters generated instead of partly authored.
 
-<!-- evidence: services/shopping/build.gradle:24-34, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:41-48, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:45-58 -->
+<!-- evidence: services/shopping/build.gradle:24-34, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:42-49, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:51-64 -->
 
 **GAP-2 — No operation has a recorded request or response transcript.** The executable scenario this service
 carries addresses the management surface; the contracts of record are two `prove` documents that the
@@ -24,7 +24,7 @@ carries a version segment, no deprecation policy exists, the one list route retu
 these has no answer here, and none was invented: both specifications exclude them from scope and the
 deployment states none.
 
-<!-- evidence: docs/specs/basket/index.md:150-157, services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:29-32 -->
+<!-- evidence: docs/specs/basket/index.md:150-157, services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:31-34 -->
 
 **GAP-4 — The offer read is a fixture on both sides, so its failure vocabulary is an assumption.** The `503`
 status and the `stale` line exist because a read can fail. What a real provider's failure looks like — a
@@ -33,7 +33,7 @@ the checkout's element 14 from golden assumptions that the browsing slice has no
 that branches on `503` is branching on this service's promise, which is correct; a client that expects the
 provider's own codes is not.
 
-<!-- evidence: docs/specs/basket/log.md:102, services/shopping/docs/offer-fixture.md:99-101, services/shopping/src/main/java/shop/shopping/checkout/OfferSnapshotRead.java:5-8 -->
+<!-- evidence: docs/specs/basket/log.md:102, services/shopping/docs/offer-fixture.md:99-101, services/shopping/src/main/java/shop/shopping/checkout/OfferSnapshotRead.java:7-10 -->
 
 **GAP-5 — One checkout answer cannot be predicted from the request alone.** `recipient` is populated from the
 customer's **last** used recipient when the checkout itself holds none, so the same `GET` on the same
@@ -42,4 +42,4 @@ still name `recipient` as missing beside it. The rule is stated in chapter 15 an
 what a client cannot do is derive it from the request, so a client that caches a prefilled form must treat
 the prefill as a default rather than a stored fact.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:275-303, docs/specs/checkout/log.md:92 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:292-320, docs/specs/checkout/log.md:92 -->

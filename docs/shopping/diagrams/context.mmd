@@ -1,8 +1,8 @@
 %% The shopping service and everything it talks to, at one abstraction level.
-%% Drawn from: docs/specs/checkout/index.md:60-74 (the checkout spec's own system context)
-%% services/shopping/src/main/java/shop/shopping/basket/Caller.java:6-14                 the token's subject is the customer, its channel claim prices delivery
+%% Drawn from: docs/specs/checkout/index.md:61-74 (the checkout spec's own system context)
+%% services/shopping/src/main/java/shop/shopping/customer/Caller.java:6-14                 the token's subject is the customer, its channel claim prices delivery
 %% services/shopping/src/main/resources/application.yml:25-26                            the bearer token is validated against the issuer
-%% services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:4-19          the one outbound crossing: the order, to fulfilment
+%% services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-19          the one outbound crossing: the order, to fulfilment
 %% services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-33  the token the order hop presents is minted by client credentials
 %% services/shopping/k8s/overlays/k3d/deployment-patch.yaml:35-53                        the collector address and exporters
 %% services/shopping/src/main/resources/db/db.changelog.yaml:29-44                       one database, four domain tables

@@ -1,16 +1,26 @@
-%% The packages of the one process, and the two edges the architecture test allows between the slices.
-%% Drawn from: services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-19                checkout slice
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:12-35                  the editor and the lifecycle
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:7-34                          the guard
-%% services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:20-31           the one outbound adapter
-%% services/shopping/src/main/java/shop/shopping/kernel/ShoppingException.java:12-18                      the shared kernel
-%% services/shopping/src/main/java/shop/shopping/kernel/BasketArchive.java:4-14                           the archive port
-%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:93-128                             the rules: no slice type escapes, no reservation operation
+%% The packages of the one process, the eight concept packages both slices read, and the two contracts they meet through.
+%% Drawn from: services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-20                checkout slice
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:14-39                the editor and the lifecycle
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-38                        the guard
+%% services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:28-60           the one outbound adapter
+%% services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:8-19                        the one exception
+%% services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:3-16                            the archive port
+%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:55-61                              the eight concept packages, as the rules name them
+%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:112-133                            the rules: no slice type escapes, no concept package depends on a slice
 flowchart TB
   subgraph service["one Spring Boot process, shop.shopping"]
     basket["basket slice<br/>BasketEditor, BasketService,<br/>BasketPriceCalculation, ShipmentEstimates,<br/>OfferAvailabilityDecision, FixtureOfferCatalog,<br/>BasketArchiveService<br/>six HTTP routes + one projection"]
     checkout["checkout slice<br/>CheckoutProcessEditor, CheckoutProcessService,<br/>CheckoutRepricing, DeliveryMethodsPolicy,<br/>CheckoutGuard, OrderComposition, CheckoutService<br/>four HTTP routes, four ports"]
-    kernel["kernel, shared<br/>Money, Estimate, Availability, Handover,<br/>CheckoutHandovers, BasketArchive, ShoppingException"]
+    subgraph shared["concept packages — public records and enums, plain Java"]
+      money["money<br/>Money, Totals"]
+      offer["offer<br/>Availability, OfferSnapshot,<br/>OfferRecord, OfferObservation"]
+      delivery["delivery<br/>Estimate, DeliveryChoice,<br/>DeliveryMethod, DeliveryRates"]
+      customer["customer<br/>Address, Recipient,<br/>Contact, Caller, CustomerId"]
+      payment["payment<br/>PaymentRequest,<br/>PaymentConfirmation"]
+      order["order<br/>Order, BasketArchive,<br/>ArchivedBasket, OrderLocation"]
+      handover["handover<br/>Handover, CheckoutHandovers,<br/>HandoverAnswer, LastHandover"]
+      error["error<br/>ShoppingException"]
+    end
     tools["tools<br/>JSON mapping for the stored documents,<br/>feature configuration"]
   end
 
@@ -19,7 +29,7 @@ flowchart TB
   basket -- "CheckoutHandovers: the handover, in process" --> checkout
   checkout -- "BasketArchive: ordered closes the basket" --> basket
   checkout -- "HTTP, blocking, one scope" --> external
-  basket --> kernel
-  checkout --> kernel
+  basket --> shared
+  checkout --> shared
   basket --> tools
   checkout --> tools
