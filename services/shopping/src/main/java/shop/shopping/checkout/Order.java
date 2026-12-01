@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -40,6 +41,10 @@ import shop.shopping.kernel.ShoppingException;
  * form and decides duplicates on its own digest, treating this value as the caller's claim (element 12 §{@code orderHash},
  * element 06 Q-06-1). A change to our form is {@code checkout-order/v2} and a new hash, never a silent edit.
  *
+ * <p><strong>One instant, one string.</strong> {@code placedAt} is truncated to the six fractional digits {@code placed_at} holds
+ * before the digest is taken, so the order in hand and the order a later read answers are the same document — never one value
+ * rounded by the database (element 11 steps 16 and 18 read the same instant by two routes).
+ *
  * @param orderHash the identity, minted with {@code placedAt} and never recomputed (RULE-1)
  * @param placedAt  the instant the guarded action passed, reused unchanged on every retry (RULE-11, {@code [SRT 85-91]})
  * @param lines     one line per product number, held ascending by product number (RULE-6)
@@ -69,6 +74,7 @@ record Order(
             missing.add("orderHash");
         }
         ensureNothingIsMissing(missing);
+        placedAt = placedAt.truncatedTo(ChronoUnit.MICROS);
         lines = ascendingAndOnePerProduct(lines);
         orderHash = orderHash == null ? digestOf(placedAt, lines, delivery, payment, invoicing) : orderHash;
     }

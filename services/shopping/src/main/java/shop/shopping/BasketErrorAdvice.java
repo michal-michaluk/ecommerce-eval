@@ -102,7 +102,7 @@ class BasketErrorAdvice {
                     OFFER_UNAVAILABLE, CHECKOUT_FROZEN, CHECKOUT_NOT_OPEN, PAYMENT_DECLINED -> unprocessable(failure);
             case CONCURRENT_MODIFICATION -> lostRace(failure, request);
             case OFFER_READ_UNAVAILABLE, PAYMENT_UNAVAILABLE, FULFILMENT_UNAVAILABLE ->
-                    code(HttpStatus.SERVICE_UNAVAILABLE, failure);
+                    outage(HttpStatus.SERVICE_UNAVAILABLE, failure);
             default -> unmapped(failure);
         };
     }
@@ -250,6 +250,17 @@ class BasketErrorAdvice {
 
     private static ResponseEntity<Object> code(HttpStatus status, ShoppingException failure) {
         return ResponseEntity.status(status).body(new Refusal(failure.error().name(), null, null, null));
+    }
+
+    /**
+     * {@code 503} — the three refusals whose cause is outside the customer's reach: an adapter that did not answer or an upstream
+     * that rejected our credential (element 12 §Answers, element 14 §Failure). The one fault an operator can read without a
+     * reproduction, which is why it is the only status this advice logs; the error's own message stays out of the line, because
+     * the wire body carries no more than the code either.
+     */
+    private static ResponseEntity<Object> outage(HttpStatus status, ShoppingException failure) {
+        log.warn("{} answers {}", failure.error().name(), status.value());
+        return code(status, failure);
     }
 
     /** The offending identity, which every {@code 404} carries as its first string detail — the path segment the caller sent. */

@@ -34,6 +34,13 @@ configMapGenerator:
     literals:
       - spring-profile-active=dev
       - JWT_ISSUER_URI=http://catalog-keycloak.catalog.svc.cluster.local:8080/realms/shopping
+      # Element 12's one blocking call, in this cluster's shape: the shop-wide fulfilment Service (port
+      # 80, targeting the pod's 8080) and the shop-wide Keycloak's realm `iot` — the realm the resource
+      # server on the other side validates (element 12 §Obtaining the scope, D45). The base ConfigMap
+      # states the stand-alone addresses; these keys replace them the way JWT_ISSUER_URI does.
+      - fulfilment-base-url=http://fulfillment.fulfillment.svc.cluster.local:80
+      - fulfilment-auth-endpoint=http://catalog-keycloak.catalog.svc.cluster.local:8080/realms/iot/protocol/openid-connect/token
+      - fulfilment-client-id=shopping-service-client
 
 secretGenerator:
   - name: shopping-db
@@ -42,3 +49,9 @@ secretGenerator:
       - jdbc-url=jdbc:postgresql://postgresql:5432/shopping
       - username=shopping
       - password=shopping
+  - name: shopping-fulfilment
+    literals:
+      # The realm's dev placeholder, the same value `services/fulfillment`'s `iot-realm.json` carries for
+      # `shopping-service-client` and the same one the dev overlay repeats. A deployment with a real
+      # Keycloak states its own here, never in the repository.
+      - client-secret=secret

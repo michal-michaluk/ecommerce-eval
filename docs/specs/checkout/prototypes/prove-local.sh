@@ -148,6 +148,18 @@ preflight() {
     esac
 }
 
+# The default estimate's two ends, derived the way the service derives them: today+2 and today+4 in Europe/Warsaw (element
+# 05 §Configuration, D43). Derived once at start, so a run that crosses midnight in that zone computes the next day inside the
+# service and mismatches steps 3 and 4 — rerun; it is not a contract bug.
+warsaw_day() {
+    python3 -c 'import sys
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+print((datetime.now(ZoneInfo("Europe/Warsaw")).date() + timedelta(days=int(sys.argv[1]))).isoformat())' "$1" ||
+        die "cannot derive today+$1 in Europe/Warsaw — python3 needs zoneinfo and host tzdata"
+}
+
 check_tiers() {
     local shadowed overridden
     shadowed=$(prove explain "$document" --config "$here/prove.yaml" --env local --format json) ||
@@ -246,8 +258,13 @@ service_token=$(token SHOPPING_SERVICE_TOKEN)
 [[ -n $customer_token && -n $service_token ]] || die "$tokens_env carries an empty shopping token"
 
 # Each --var shadows the identically named entry of the document's `**vars:**` block.
+# Each --var shadows the identically named entry of the document's `**vars:**` block. `est_from` and `est_to` are the default
+# estimate's two ends (element 05 §Configuration): steps 3 and 4 assert the basket body the run builds on, and its
+# `deliveryEstimate` is that range, so the runner derives it from today exactly as the basket's own runner does.
 vars=(
     --var "base_url:$base_url"
+    --var "est_from:$(warsaw_day 2)"
+    --var "est_to:$(warsaw_day 4)"
     --var "customer_token:$customer_token"
     --var "service_token:$service_token"
 )

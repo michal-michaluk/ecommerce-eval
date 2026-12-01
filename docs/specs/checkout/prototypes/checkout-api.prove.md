@@ -19,8 +19,9 @@ status (steps 2–4, 22–23).
 
 Steps 1–4 are the **basket's** contract, run to produce the content this slice consumes, and step 5 is the in-process handover
 of basket 09 exposed by its own route: both are asserted in `docs/specs/basket/prototypes/basket-api.prove.md` (steps 1–4, 18),
-so steps 1–4 here assert less — step 1 the one basket row, with its id captured away, and steps 2–4 their status only — while
-step 5 asserts the handover body this slice consumes: its `selection` and `totals` are the input every golden below re-prices.
+so step 1 here asserts less than the basket's own golden — the one basket row, with its id captured away — while steps 2–4 assert the
+basket body this run builds on, goldens copied verbatim from that contract, and step 5 asserts the handover body this slice
+consumes: its `selection` and `totals` are the input every golden below re-prices.
 
 ```bash
 # from docs/specs/checkout. Step 1 is the service's first JWKS fetch, so pass a generous timeout.
@@ -36,6 +37,8 @@ prove run prototypes/checkout-api.prove.md --config prototypes/prove.yaml \
 
 **vars:**
 - base_url: http://127.0.0.1:8082
+- est_from: 2026-11-28
+- est_to: 2026-11-30
 - customer_token: override-with---var-customer_token
 - service_token: override-with---var-service_token
 
@@ -79,6 +82,38 @@ Content-Type: application/json
 **response:**
 Status: 200
 
+```json response
+{
+  "basketId": "{{basketId}}",
+  "state": "active",
+  "currency": "PLN",
+  "items": [],
+  "shipments": [],
+  "totals": {
+    "productValue": {
+      "amount": 0,
+      "currency": "PLN",
+      "kind": "charge"
+    },
+    "discountValue": {
+      "amount": 0,
+      "currency": "PLN",
+      "kind": "discount"
+    },
+    "delivery": {
+      "amount": 0,
+      "currency": "PLN",
+      "kind": "charge"
+    },
+    "totalWithDelivery": {
+      "amount": 0,
+      "currency": "PLN",
+      "kind": "charge"
+    }
+  },
+  "deliveryEstimate": null
+}
+```
 ## 3. Add the first offer — one unit at 99,89 zł
 
 **HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001**
@@ -94,6 +129,87 @@ Content-Type: application/json
 **response:**
 Status: 200
 
+```json response
+{
+  "basketId": "{{basketId}}",
+  "state": "active",
+  "currency": "PLN",
+  "items": [
+    {
+      "offerId": "OF-1001",
+      "seller": "UGREEN_POLSKA",
+      "title": "Fixture offer OF-1001",
+      "picture": "https://fixture.invalid/of-1001.png",
+      "quantity": 1,
+      "selected": true,
+      "availability": {
+        "status": "available",
+        "stale": false
+      },
+      "currentPrice": {
+        "amount": 99890,
+        "currency": "PLN",
+        "kind": "charge"
+      },
+      "discount": {
+        "amount": 0,
+        "currency": "PLN",
+        "kind": "discount"
+      },
+      "lineTotal": {
+        "amount": 99890,
+        "currency": "PLN",
+        "kind": "charge"
+      }
+    }
+  ],
+  "shipments": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "items": [
+        "OF-1001"
+      ],
+      "productValue": {
+        "amount": 99890,
+        "currency": "PLN",
+        "kind": "charge"
+      },
+      "delivery": {
+        "amount": 9990,
+        "currency": "PLN",
+        "kind": "charge"
+      }
+    }
+  ],
+  "totals": {
+    "productValue": {
+      "amount": 99890,
+      "currency": "PLN",
+      "kind": "charge"
+    },
+    "discountValue": {
+      "amount": 0,
+      "currency": "PLN",
+      "kind": "discount"
+    },
+    "delivery": {
+      "amount": 9990,
+      "currency": "PLN",
+      "kind": "charge"
+    },
+    "totalWithDelivery": {
+      "amount": 109880,
+      "currency": "PLN",
+      "kind": "charge"
+    }
+  },
+  "deliveryEstimate": {
+    "from": "{{est_from}}",
+    "to": "{{est_to}}"
+  }
+}
+```
+
 ## 4. Add the second offer — one unit at 64,99 zł, same seller (one shipment)
 
 **HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1002**
@@ -108,6 +224,115 @@ Content-Type: application/json
 
 **response:**
 Status: 200
+
+```json response
+{
+  "basketId": "{{basketId}}",
+  "state": "active",
+  "currency": "PLN",
+  "items": [
+    {
+      "offerId": "OF-1001",
+      "seller": "UGREEN_POLSKA",
+      "title": "Fixture offer OF-1001",
+      "picture": "https://fixture.invalid/of-1001.png",
+      "quantity": 1,
+      "selected": true,
+      "availability": {
+        "status": "available",
+        "stale": false
+      },
+      "currentPrice": {
+        "amount": 99890,
+        "currency": "PLN",
+        "kind": "charge"
+      },
+      "discount": {
+        "amount": 0,
+        "currency": "PLN",
+        "kind": "discount"
+      },
+      "lineTotal": {
+        "amount": 99890,
+        "currency": "PLN",
+        "kind": "charge"
+      }
+    },
+    {
+      "offerId": "OF-1002",
+      "seller": "UGREEN_POLSKA",
+      "title": "Fixture offer OF-1002",
+      "picture": "https://fixture.invalid/of-1002.png",
+      "quantity": 1,
+      "selected": true,
+      "availability": {
+        "status": "available",
+        "stale": false
+      },
+      "currentPrice": {
+        "amount": 64990,
+        "currency": "PLN",
+        "kind": "charge"
+      },
+      "discount": {
+        "amount": 0,
+        "currency": "PLN",
+        "kind": "discount"
+      },
+      "lineTotal": {
+        "amount": 64990,
+        "currency": "PLN",
+        "kind": "charge"
+      }
+    }
+  ],
+  "shipments": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "items": [
+        "OF-1001",
+        "OF-1002"
+      ],
+      "productValue": {
+        "amount": 164880,
+        "currency": "PLN",
+        "kind": "charge"
+      },
+      "delivery": {
+        "amount": 9990,
+        "currency": "PLN",
+        "kind": "charge"
+      }
+    }
+  ],
+  "totals": {
+    "productValue": {
+      "amount": 164880,
+      "currency": "PLN",
+      "kind": "charge"
+    },
+    "discountValue": {
+      "amount": 0,
+      "currency": "PLN",
+      "kind": "discount"
+    },
+    "delivery": {
+      "amount": 9990,
+      "currency": "PLN",
+      "kind": "charge"
+    },
+    "totalWithDelivery": {
+      "amount": 174870,
+      "currency": "PLN",
+      "kind": "charge"
+    }
+  },
+  "deliveryEstimate": {
+    "from": "{{est_from}}",
+    "to": "{{est_to}}"
+  }
+}
+```
 
 ## 5. Hand the basket over — the checkout is opened in-process (basket 09, D32)
 

@@ -1,5 +1,6 @@
 package shop.shopping.checkout;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -41,6 +42,19 @@ class OrderHashTest {
         assertThat(twice.orderHash()).isEqualTo(once.orderHash());
         assertThat(twice).isEqualTo(once);
         assertThat(twice.hashCode()).isEqualTo(once.hashCode());
+    }
+
+    @Test
+    void keepsTheInstantTheColumnHoldsWhenTheClockIsFiner() {
+        Order micros = OrderFixture.anOrder();
+        Order finer = OrderFixture.anOrderOf(
+                OrderFixture.aFrozenCheckout(OrderFixture.aPickup(), OrderFixture.aConsumer()),
+                OrderFixture.aRepricing(OrderFixture.aLine()), OrderFixture.PAY_DEFERRED,
+                OrderFixture.PLACED_AT.plusNanos(123));
+
+        assertThat(finer.placedAt()).isEqualTo(OrderFixture.PLACED_AT);
+        assertThat(finer.placedAt()).isEqualTo(micros.placedAt());
+        assertThat(finer.orderHash()).isEqualTo(micros.orderHash());
     }
 
     @Test
