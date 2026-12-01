@@ -1256,6 +1256,237 @@
           "path": "docs/specs/checkout/prototypes/README.md"
         }
       }
+    },
+    {
+      "id": "pqgqJJAsGrxav4fIsHVd",
+      "type": "embeddable",
+      "x": 5720,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1632429024,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101197762,
+      "link": "/attach/docs/_build/shopping-system-documentation.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/shopping-system-documentation.pdf"
+        }
+      }
+    },
+    {
+      "id": "r9pajdLnxPVjsw7yJVAU",
+      "type": "embeddable",
+      "x": 6480,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1510051811,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101200555,
+      "link": "/attach/docs/_build/shopping-integrator-guide.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/shopping-integrator-guide.pdf"
+        }
+      }
+    },
+    {
+      "id": "kJ9zz8OKULw5wbYJSjGq",
+      "type": "embeddable",
+      "x": 7240,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1645406830,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101200629,
+      "link": "/attach/docs/_build/shopping-operations-manual.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/shopping-operations-manual.pdf"
+        }
+      }
+    },
+    {
+      "id": "MMlXJmU7xBJAiKDT0yQP",
+      "type": "embeddable",
+      "x": 8000,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1999581819,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101200702,
+      "link": "/attach/docs/_build/shopping-business-guide.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/shopping-business-guide.pdf"
+        }
+      }
+    },
+    {
+      "id": "165Zbaw9qJryLFyEYkEN",
+      "type": "embeddable",
+      "x": 8760,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 2103482509,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101200774,
+      "link": "/attach/docs/_build/system-documentation.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/system-documentation.pdf"
+        }
+      }
+    },
+    {
+      "id": "svzU5i7sWHv5N2zr5f5s",
+      "type": "embeddable",
+      "x": 9520,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1389089379,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101200847,
+      "link": "/attach/docs/_build/integrator-guide.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/integrator-guide.pdf"
+        }
+      }
+    },
+    {
+      "id": "e5Pi2pT9yF_EoYhrmvkM",
+      "type": "embeddable",
+      "x": 10280,
+      "y": 0,
+      "width": 700,
+      "height": 900,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 918689775,
+      "version": 1,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796101200924,
+      "link": "/attach/docs/_build/business-guide.pdf",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/_build/business-guide.pdf"
+        }
+      }
     }
   ],
   "appState": {
