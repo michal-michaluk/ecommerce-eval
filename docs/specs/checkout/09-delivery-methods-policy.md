@@ -30,7 +30,8 @@ Method      = { methodCode,                                 # element 04 `code` 
                 enabled,                                    # element 04 `enabled` — RULE-7
                 eligibility: { content: [ contentFact ] } } # element 04 `eligibility` — "facts element 09 may read" (04 RULE-5)
 
-ContentLine = { offerId, seller, quantity, availability }    # the handover line minus its three amounts (D16), unread here
+ContentLine = { offerId, seller, quantity, availability,  # the handover line minus its three amounts (D16), unread here
+                contentFacts }                               # what this line states about itself: fact → satisfied? (M3, D57)
 
 Location    = { kind: point | address, pointId | none }      # element 11 §2: an ADDRESS choice carries no address
 
@@ -51,6 +52,10 @@ MethodVerdicts = [ { methodCode, feasible, reason: <code> | null } ]
 - `offerId`, `seller`, `quantity`, `availability` travel because the content summary **is** the handover's line; no rule
   below reads them today, and a content rule may read any of them once Q10 is answered. `availability` never decides a
   verdict: a blocked row does not cross a handover at all (basket HAND-1, `Availability.blocksHandover()`).
+- **`contentFacts` carries only what the line states** (D57): a fact the line satisfies travels `true`, a fact it rules out
+  travels `false`, and an **absent** key is a fact the line says nothing about — never an unmet one. That is what makes M3's
+  comparison a comparison: a line stating no fact cannot trigger M3, so v1 stays correct while v2 is selected per line.
+  Every line a handover carries today states none, because no material carries a size, a weight or a category (Q10).
 
 ## Decision — rule table (first match wins, in this order)
 
@@ -117,8 +122,8 @@ checkout.delivery.policy.fixture:
 |---|---|---|---|
 | `Method` | methodCode, kind, enabled, `eligibility.content` | Configuration | element 04's entry: `code`, `kind`, `enabled`, `eligibility` (04 §Fields, D3) |
 | fixture exclusion | `excluded:CONTENT_NOT_ELIGIBLE` per method | Configuration | `checkout.delivery.policy.fixture` |
-| `ContentLine` | offerId, seller, quantity, availability | Business concept | the handover payload, `kernel/Handover.java:82` — the three amounts are dropped (D16) |
-| `contentFact` | absent today | Business concept, **absent** | no material carries size, weight or category (04 §Eligibility inputs, Q10) |
+| `ContentLine` | offerId, seller, quantity, availability, `contentFacts` | Business concept | the handover payload, `kernel/Handover.java:82` — the three amounts are dropped (D16); `contentFacts` is stated by the line itself and is empty on every line a handover carries (D57) |
+| `contentFact` | absent on the wire today, carried by `contentFacts` | Business concept | no material carries size, weight or category (04 §Eligibility inputs, Q10); a line that states one is the v2 selector |
 | `requested.methodCode`, `requested.location` | the choice | Business concept | element 04's choice, held by element 03 (`CheckoutProcess`, D21) |
 | `MethodVerdicts` | feasible, reason | Derived | this element |
 
@@ -173,7 +178,8 @@ pointId: "POINT-WRO-001"}`; `L-point-no-id` = `{kind: point, pointId: none}`; `L
 | I9 | sample, fixture `AUTOMAT_PACZKOWY: excluded:CONTENT_NOT_ELIGIBLE` | `C-A` | `{AUTOMAT_PACZKOWY, L-point}` | `AUTOMAT_PACZKOWY` **excluded `CONTENT_NOT_ELIGIBLE`** (M2), the other three feasible — the reserved code exercised without a product fact, and the row element 01 VIEW-7 greys. Not shipped (04 §Q10, element 11 §What the scenario proves) |
 | I10 | sample | `[]` | `none` | the four offered methods `feasible` — empty content excludes nothing; the missing content never reaches this decision (basket HAND-1 refuses it before the handover) |
 | I11 | `[]` | `C-A` | `{ALLEGRO_ONE_BOX, L-point}` | a single row: `ALLEGRO_ONE_BOX` **excluded `METHOD_UNKNOWN`** — nothing configured is offerable, which is the fail-closed direction |
-| I12 | sample, **no** fixture entry, entry `ALLEGRO_ONE_BOX` declares `eligibility.content: [fitsPoint]` | `C-A` where `OF-1002` carries `fitsPoint: false` (the washing machine) | `{ALLEGRO_ONE_BOX, L-point}` | `ALLEGRO_ONE_BOX` **excluded `CONTENT_NOT_ELIGIBLE`** via M3 — the v2 variant's row; unreachable in code until Q10 gives the fact (`Handover.java:82-105` carries none, and the offer snapshot carries no dimension) |
+| I12 | sample, **no** fixture entry, entry `ALLEGRO_ONE_BOX` declares `eligibility.content: [fitsPoint]` | `C-A` where `OF-1002` states `fitsPoint: false` (the washing machine) | `{ALLEGRO_ONE_BOX, L-point}` | `ALLEGRO_ONE_BOX` **excluded `CONTENT_NOT_ELIGIBLE`** via M3 — the v2 variant's row, reachable only from a line that states the fact (`contentFacts`, D57); no handover carries one until Q10 gives the fact (`Handover.java:82-105` carries none, and the offer snapshot carries no dimension) |
+| I13 | sample, **no** fixture entry, entry `ALLEGRO_ONE_BOX` declares `eligibility.content: [fitsPoint]` | `C-A`, both lines stating no fact | `{ALLEGRO_ONE_BOX, L-point}` | all four offered methods `feasible` — a declared fact no line mentions excludes nothing, which is the guarantee that keeps v1 correct and is why declaring a fact costs nothing until a product-side rule supplies it (D57) |
 
 ## Open questions
 

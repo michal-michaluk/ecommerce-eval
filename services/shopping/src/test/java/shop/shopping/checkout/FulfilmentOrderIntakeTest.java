@@ -63,7 +63,7 @@ class FulfilmentOrderIntakeTest {
 
     private final MockRestServiceServer fulfilment = MockRestServiceServer.bindTo(builder).build();
 
-    private final List<String> sent = new ArrayList<>();
+    private final List<byte[]> sent = new ArrayList<>();
 
     private final OrderIntake intake = FulfilmentOrderIntakeClient.over(builder.build(),
             OrderIntakeTest.settings("2s", "10s"), Clock.systemUTC());
@@ -140,6 +140,7 @@ class FulfilmentOrderIntakeTest {
         assertThat(intake.accept(once).processingId()).isEqualTo("OP-2026-0002");
         assertThat(intake.accept(again).duplicate()).isTrue();
         assertThat(sent).hasSize(2);
+        assertThat(sent.get(0)).isNotEmpty();
         assertThat(sent.get(1)).isEqualTo(sent.get(0));
         fulfilment.verify();
     }
@@ -219,8 +220,12 @@ class FulfilmentOrderIntakeTest {
                 OrderFixture.aRepricing(OrderFixture.aLine()), OrderFixture.PAY_DEFERRED, OrderFixture.PLACED_AT);
     }
 
+    /**
+     * The request body exactly as it crossed the wire — bytes, not a decoded string, so a wire-shape change that left the
+     * {@code orderHash} alone cannot pass for a byte-identical retry (element 03 RULE-12).
+     */
     private RequestMatcher captured() {
-        return request -> sent.add(((MockClientHttpRequest) request).getBodyAsString());
+        return request -> sent.add(((MockClientHttpRequest) request).getBodyAsBytes());
     }
 
     private void answers(int status) {

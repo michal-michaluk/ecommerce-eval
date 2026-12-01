@@ -1,9 +1,11 @@
 package shop.shopping.checkout;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import shop.shopping.kernel.Availability;
+import shop.shopping.kernel.Handover;
 
 /**
  * Everything element 09's decision reads — the catalogue, the content and the choice, and nothing else (element 09 §Interface,
@@ -36,6 +38,23 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
     }
 
     /**
+     * The request the intake's re-validation and element 11's routes both ask for: the catalogue, a handover's selection as the
+     * content, and the choice when one is held. One factory for every caller, so a member the request grows — a content fact per
+     * line, for one — is spelled once (D57).
+     *
+     * @param catalogue the offered entries, in configured order (RULE-7)
+     * @param handover  the handover whose selection is the content
+     * @param requested the customer's choice, empty while none is made
+     * @return the request element 09 decides
+     */
+    static MethodRequest of(List<DeliveryMethod> catalogue, Handover handover, Optional<Requested> requested) {
+        List<ContentLine> content = handover.selection().stream()
+                .map(line -> new ContentLine(line.offerId(), line.seller(), line.quantity(), line.availability()))
+                .toList();
+        return new MethodRequest(catalogue, content, requested);
+    }
+
+    /**
      * Whether the catalogue offers a code — M1's question, answered by the catalogue and by nothing else (RULE-7).
      *
      * @param methodCode the opaque code the choice names (RULE-1)
@@ -58,6 +77,20 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
                 throw new IllegalArgumentException("a delivery choice names no methodCode, so no method can be decided for it");
             }
         }
+
+        /**
+         * The choice a checkout holds as this decision's own request — its method code and its destination's kind and point id,
+         * never the address, which element 09 never reads (element 11 §2).
+         *
+         * @param choice the one delivery of a checkout (element 03 RULE-8)
+         * @return that choice as the request, and as nothing else
+         */
+        static Requested of(DeliveryChoice choice) {
+            boolean toAPoint = choice.goesToAPoint();
+            return new Requested(choice.methodCode(), new Location(
+                    toAPoint ? DeliveryMethodKind.point : DeliveryMethodKind.address,
+                    toAPoint ? choice.location().pointId() : null));
+        }
     }
 
     /**
@@ -73,11 +106,35 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
     /**
      * One line of the content — the handover's line minus its three amounts (D16, element 09 §Interface).
      *
+     * <p>{@code contentFacts} is where a content rule is handed the facts it compares (M3, Q10): a fact the line <em>states</em>
+     * travels as its key, and only a <strong>stated</strong> fact that does not hold excludes a method. A key that is absent is a
+     * fact the line says nothing about, never a satisfied one — so a line stating no fact cannot trigger M3 at all, which is what
+     * element 09 §Variants' "v2 is selected per line" fallback guarantees. Today every line a handover carries states none
+     * ({@link #ContentLine(String, String, int, Availability)}), because no material carries a size, a weight or a category.
+     *
      * @param offerId      the offer the line selected
      * @param seller       the seller the offer belongs to; irrelevant to one delivery per checkout (D21)
      * @param quantity     how many units the line carries
      * @param availability how orderable the offer was read to be; never a verdict here (element 09 §Interface)
+     * @param contentFacts the content facts this line states, {@code true} for satisfied — absent for unstated
      */
-    record ContentLine(String offerId, String seller, int quantity, Availability availability) {
+    record ContentLine(
+            String offerId,
+            String seller,
+            int quantity,
+            Availability availability,
+            Map<String, Boolean> contentFacts) {
+
+        ContentLine {
+            contentFacts = contentFacts == null ? Map.of() : Map.copyOf(contentFacts);
+        }
+
+        /**
+         * A line that states no content fact — every line a handover carries until Q10 gives one (element 09 §Parameter and
+         * value-object origins).
+         */
+        ContentLine(String offerId, String seller, int quantity, Availability availability) {
+            this(offerId, seller, quantity, availability, Map.of());
+        }
     }
 }

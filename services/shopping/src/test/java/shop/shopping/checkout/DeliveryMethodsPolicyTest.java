@@ -25,10 +25,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Element 09 as a table (I1–I12): every row states the configured catalogue, the content and the choice, and asserts the ordered
+ * Element 09 as a table (I1–I13): every row states the configured catalogue, the content and the choice, and asserts the ordered
  * {@code (methodCode, feasible, reason)} rows the decision answers — catalogue order preserved, a requested-but-unoffered code
  * appended last (I7, I8, I11), an empty content excluding nothing (I10), and the reserved {@code CONTENT_NOT_ELIGIBLE} reached
- * from configuration (I9) and from a declared content fact (I12).
+ * from configuration (I9) and from a content fact a line states as unmet (I12) — never from a declared fact the content says
+ * nothing about (I13).
  *
  * <p>The rows outside the table pin what a row cannot: determinism (same request, same verdicts), the three reason codes' wire
  * spelling, precedence where two rules would both refuse (M2 and M3 answer before M4), the one admitted configuration value, and
@@ -116,12 +117,20 @@ class DeliveryMethodsPolicyTest {
     }
 
     @Test
-    void excludesAMethodWhoseDeclaredFactNoLineCarries() {
+    void excludesAMethodAStatedFactRulesOut() {
         MethodVerdicts verdicts = DeliveryMethodsPolicyFixture.policyExcludingNothing()
-                .decide(DeliveryMethodsPolicyFixture.aDeclaredPointFactChoice());
+                .decide(DeliveryMethodsPolicyFixture.aDeclaredPointFactStatedUnmet());
 
         assertThat(reasonOf(verdicts, DeliveryMethodsPolicyFixture.ONE_BOX)).isEqualTo(MethodVerdict.CONTENT_NOT_ELIGIBLE);
         assertThat(reasonOf(verdicts, DeliveryMethodsPolicyFixture.COURIER)).isNull();
+    }
+
+    @Test
+    void excludesNothingForADeclaredFactNoLineStates() {
+        MethodVerdicts verdicts = DeliveryMethodsPolicyFixture.policyExcludingNothing()
+                .decide(DeliveryMethodsPolicyFixture.aDeclaredPointFactTheContentSaysNothingAbout());
+
+        assertThat(verdicts.rows()).allMatch(MethodVerdict::feasible);
     }
 
     @Test
@@ -251,9 +260,12 @@ class DeliveryMethodsPolicyTest {
                             request(List.of(), content, chosen(ONE_BOX, aPoint())),
                             verdicts(excluded(ONE_BOX, MethodVerdict.METHOD_UNKNOWN))),
                     new Row("I12 ALLEGRO_ONE_BOX declaring itself a point method for this content", policyExcludingNothing(),
-                            request(offered(true, List.of(FITS_A_POINT)), content, chosen(ONE_BOX, aPoint())),
+                            request(offered(true, List.of(FITS_A_POINT)), aContentStatingAPointFact(), chosen(ONE_BOX, aPoint())),
                             verdicts(excluded(ONE_BOX, MethodVerdict.CONTENT_NOT_ELIGIBLE), feasible(COURIER),
-                                    feasible(PICKUP_POINT), feasible(LOCKER))));
+                                    feasible(PICKUP_POINT), feasible(LOCKER))),
+                    new Row("I13 the same entry declared for a content stating no fact", policyExcludingNothing(),
+                            request(offered(true, List.of(FITS_A_POINT)), content, chosen(ONE_BOX, aPoint())),
+                            allFeasible(ONE_BOX, COURIER, PICKUP_POINT, LOCKER)));
         }
 
         static MethodRequest aPointChoiceOnTheSample() {
@@ -261,10 +273,14 @@ class DeliveryMethodsPolicyTest {
         }
 
         static MethodRequest aOneBoxDeclaringAPointFactChosenWithoutADestination() {
-            return request(offered(true, List.of(FITS_A_POINT)), contentOfTwoLines(), chosen(ONE_BOX, null));
+            return request(offered(true, List.of(FITS_A_POINT)), aContentStatingAPointFact(), chosen(ONE_BOX, null));
         }
 
-        static MethodRequest aDeclaredPointFactChoice() {
+        static MethodRequest aDeclaredPointFactStatedUnmet() {
+            return request(offered(true, List.of(FITS_A_POINT)), aContentStatingAPointFact(), chosen(ONE_BOX, aPoint()));
+        }
+
+        static MethodRequest aDeclaredPointFactTheContentSaysNothingAbout() {
             return request(offered(true, List.of(FITS_A_POINT)), contentOfTwoLines(), chosen(ONE_BOX, aPoint()));
         }
 
@@ -303,6 +319,14 @@ class DeliveryMethodsPolicyTest {
 
         static List<MethodRequest.ContentLine> contentOfTwoLines() {
             return List.of(aLine(X_WING), aLine(FALCON));
+        }
+
+        /**
+         * I12's content: the second line is the washing machine — it states the one fact the entry declares, as unmet, which is
+         * the per-line selection element 09 §Variants describes and no handover can carry today (Q10).
+         */
+        static List<MethodRequest.ContentLine> aContentStatingAPointFact() {
+            return List.of(aLine(X_WING), aLineStatingThatItDoesNotFitAPoint(FALCON));
         }
 
         static MethodRequest request(List<DeliveryMethod> catalogue, List<MethodRequest.ContentLine> content,
@@ -344,6 +368,12 @@ class DeliveryMethodsPolicyTest {
 
         private static MethodRequest.ContentLine aLine(String offerId) {
             return new MethodRequest.ContentLine(offerId, SELLER, 1, Availability.available());
+        }
+
+        /** A line that states the declared fact as unmet — the only shape M3 excludes a method on (I12). */
+        private static MethodRequest.ContentLine aLineStatingThatItDoesNotFitAPoint(String offerId) {
+            return new MethodRequest.ContentLine(offerId, SELLER, 1, Availability.available(),
+                    Map.of(FITS_A_POINT, false));
         }
 
         private static DeliveryMethod method(String code, DeliveryMethodKind kind, boolean enabled, List<String> contentFacts) {

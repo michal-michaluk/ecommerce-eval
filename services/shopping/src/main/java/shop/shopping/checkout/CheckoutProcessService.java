@@ -224,7 +224,8 @@ class CheckoutProcessService {
         Handover handover = checkout.handover();
         Repricing repricing = CheckoutRepricing.reprice(handover, offers.read(offerIdsOf(handover)),
                 chargedFor(checkout.delivery()));
-        return new Repriced(repricing, policies.decide(requestOf(handover, requestedOf(checkout.delivery()))));
+        return new Repriced(repricing, policies.decide(
+                MethodRequest.of(deliveryMethods.methods(), handover, requestedOf(checkout.delivery()))));
     }
 
     /**
@@ -321,27 +322,17 @@ class CheckoutProcessService {
                         recipient.invoicing().nip());
     }
 
-    private MethodRequest requestOf(Handover handover, Optional<MethodRequest.Requested> requested) {
-        List<MethodRequest.ContentLine> content = handover.selection().stream()
-                .map(line -> new MethodRequest.ContentLine(line.offerId(), line.seller(), line.quantity(),
-                        line.availability()))
-                .toList();
-        return new MethodRequest(deliveryMethods.methods(), content, requested);
-    }
-
     private static Optional<MethodRequest.Requested> requestedOf(DeliveryChoice choice) {
-        return choice == null
-                ? Optional.empty()
-                : Optional.of(new MethodRequest.Requested(choice.methodCode(), new MethodRequest.Location(
-                        choice.goesToAPoint() ? DeliveryMethodKind.point : DeliveryMethodKind.address,
-                        choice.goesToAPoint() ? choice.location().pointId() : null)));
+        return choice == null ? Optional.empty() : Optional.of(MethodRequest.Requested.of(choice));
     }
 
     private MethodVerdict verdictOf(CheckoutProcess checkout, ChooseDelivery command) {
         ChooseDelivery.Location location = command.location();
         MethodRequest.Requested requested = new MethodRequest.Requested(command.methodCode(),
                 new MethodRequest.Location(kindOf(location.kind()), location.pointId()));
-        return verdictOf(policies.decide(requestOf(checkout.handover(), Optional.of(requested))), command.methodCode());
+        return verdictOf(policies.decide(
+                MethodRequest.of(deliveryMethods.methods(), checkout.handover(), Optional.of(requested))),
+                command.methodCode());
     }
 
     private static MethodVerdict verdictOf(MethodVerdicts verdicts, String methodCode) {

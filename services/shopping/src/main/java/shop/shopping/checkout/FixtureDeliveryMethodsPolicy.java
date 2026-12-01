@@ -63,7 +63,7 @@ final class FixtureDeliveryMethodsPolicy implements DeliveryMethodsPolicy {
         if (excludedByConfiguration(method)) {
             return MethodVerdict.excluded(method.code(), MethodVerdict.CONTENT_NOT_ELIGIBLE);
         }
-        if (declaresAnUnmetContentFact(method)) {
+        if (declaresAnUnmetContentFact(method, request)) {
             return MethodVerdict.excluded(method.code(), MethodVerdict.CONTENT_NOT_ELIGIBLE);
         }
         if (refusesTheDestination(method, request)) {
@@ -78,21 +78,19 @@ final class FixtureDeliveryMethodsPolicy implements DeliveryMethodsPolicy {
     }
 
     /**
-     * M3 — the entry declares content facts it admits and not one of them is satisfied.
+     * M3 — the entry declares content facts it admits and a content line states one of them as unmet.
      *
-     * <p>A fact is satisfied only when the content states it, and a {@link MethodRequest.ContentLine} states none: it is the
-     * handover's line minus its amounts ({@code offerId}, {@code seller}, {@code quantity}, {@code availability}) and no material
-     * adds a size, a weight or a category (Q10, element 04 §Eligibility inputs). A declared fact is therefore unmet, which is the
-     * literal reading of M3 and the reason I12 answers {@code CONTENT_NOT_ELIGIBLE}; the comparison itself is the plug point Q10
-     * leaves open.
-     *
-     * <p>The consequence is stated rather than hidden: declaring {@code eligibility.content} on an entry excludes that method for
-     * every content until a line carries the fact, so a deployment adds such an entry only together with the fact — element 09
-     * §Variants' "a line without a content fact simply cannot trigger M3" is the guarantee this reading does <em>not</em> give, and
-     * reconciling the two is element 09's, not this adapter's.
+     * <p>Only a fact a line <strong>states</strong> is compared, and only a stated {@code false} excludes the method
+     * ({@link MethodRequest.ContentLine#contentFacts()}): a line that states no fact cannot trigger M3, so no entry's
+     * {@code eligibility.content} can exclude a content that carries none (element 09 §Variants' fallback, I13). Declaring a fact
+     * therefore costs nothing until a product-side rule states it per line, which is the plug point Q10 leaves open — the
+     * comparison below is the whole of it.
      */
-    private static boolean declaresAnUnmetContentFact(DeliveryMethod method) {
-        return !method.eligibilityContent().isEmpty();
+    private static boolean declaresAnUnmetContentFact(DeliveryMethod method, MethodRequest request) {
+        return request.content().stream()
+                .flatMap(line -> line.contentFacts().entrySet().stream())
+                .anyMatch(stated -> Boolean.FALSE.equals(stated.getValue())
+                        && method.eligibilityContent().contains(stated.getKey()));
     }
 
     /**

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import shop.shopping.kernel.CheckoutHandover;
@@ -29,7 +30,8 @@ import shop.shopping.kernel.ShoppingException;
  * through answers the held receipt and stores nothing (RULE-4, D41, T2). Anything else is accepted — a newer revision, or the same
  * one carrying another digest, because a payload that changed after the basket failed to store the previous one is the customer's
  * edit and must not be swallowed: the payload, the revision and the digest are replaced while {@code checkoutId} stays (RULE-1,
- * D25, T5), and the recipient survives because it never came from the handover (RULE-7, D24).
+ * D25, T5), and the recipient survives because it never came from the handover while the delivery survives only while element 09
+ * still finds it feasible for the new content (RULE-7, D24).
  *
  * <p><strong>Its own transaction, replayed once.</strong> {@code accept} runs with no ambient transaction
  * ({@code Propagation.NOT_SUPPORTED}), the way {@code BasketService} creates a basket: two transactions creating the same
@@ -56,8 +58,14 @@ class CheckoutService implements CheckoutHandovers {
 
     private final CheckoutProcessRepository checkouts;
 
-    CheckoutService(CheckoutProcessRepository checkouts) {
+    private final DeliveryMethods deliveryMethods;
+
+    private final DeliveryMethodsPolicy policies;
+
+    CheckoutService(CheckoutProcessRepository checkouts, DeliveryMethods deliveryMethods, DeliveryMethodsPolicy policies) {
         this.checkouts = checkouts;
+        this.deliveryMethods = deliveryMethods;
+        this.policies = policies;
     }
 
     @Override
@@ -79,7 +87,7 @@ class CheckoutService implements CheckoutHandovers {
         if (current.contentDigest().equals(handover.contentDigest())) {
             return receiptOf(current);
         }
-        held.reprice(handover, deliveryHolds());
+        held.reprice(handover, deliveryHolds(current.delivery(), handover));
         checkouts.save(held);
         return receiptOf(held.toSnapshot());
     }
@@ -121,13 +129,19 @@ class CheckoutService implements CheckoutHandovers {
     }
 
     /**
-     * Whether the delivery the customer chose survives the newer handover (RULE-7, D24). Nothing can answer yet: element 09's
-     * feasibility policy is a later element, so no port states that the new content cannot travel the held method. The choice is
-     * therefore kept and the guard refuses it at the confirm, because clearing it here on a guess would discard a decision nobody
-     * contradicted.
+     * Whether the delivery the customer chose survives the newer handover (RULE-7, D24): element 09 is asked the question it
+     * answers for every choice, with the newer content and the held method and destination. A feasible verdict keeps the choice;
+     * anything else — the new content making the method ineligible, or the catalogue no longer offering it at all — clears it, and
+     * {@link CheckoutProcessEditor#reprice} does the clearing. A checkout holding no choice has nothing to re-validate.
      */
-    private static boolean deliveryHolds() {
-        return true;
+    private boolean deliveryHolds(DeliveryChoice choice, Handover newer) {
+        if (choice == null) {
+            return true;
+        }
+        return policies.decide(MethodRequest.of(deliveryMethods.methods(), newer, Optional.of(MethodRequest.Requested.of(choice))))
+                .rows().stream()
+                .filter(row -> row.methodCode().equals(choice.methodCode()))
+                .anyMatch(MethodVerdict::feasible);
     }
 
     private static String mintedCheckoutId() {

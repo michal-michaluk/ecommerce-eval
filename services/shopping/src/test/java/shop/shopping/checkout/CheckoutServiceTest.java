@@ -25,8 +25,11 @@ import shop.shopping.kernel.ShoppingException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static shop.shopping.checkout.CheckoutProcessFixture.CHECKOUT_ID;
+import static shop.shopping.checkout.CheckoutProcessFixture.aFilledCheckout;
 import static shop.shopping.checkout.CheckoutProcessFixture.aFrozenCheckout;
 import static shop.shopping.checkout.CheckoutProcessFixture.anOrderedCheckout;
+import static shop.shopping.checkout.CheckoutServiceFixture.receiverOver;
+import static shop.shopping.checkout.CheckoutServiceFixture.receiverWithoutTheCourier;
 import static shop.shopping.kernel.HandoverFixture.BASKET_ID;
 import static shop.shopping.kernel.HandoverFixture.aHandover;
 import static shop.shopping.kernel.HandoverFixture.aHandoverOf;
@@ -44,6 +47,10 @@ import static shop.shopping.kernel.HandoverFixture.aHandoverOfOtherContent;
  * <p>Nothing here runs in the test's transaction: the receiver owns its boundary so that the losing insert of a race can be
  * replayed at all (T6), so its rows and the ones a test seeds are committed. The table is emptied before and after each test,
  * because a committed row survives the rollback the rest of the suite relies on.
+ *
+ * <p><strong>A newer handover re-validates the delivery and keeps the recipient</strong> (RULE-7, D24): the receiver asks element
+ * 09 about the held method for the newer content, and clears the choice on any verdict that is not feasible — a configured
+ * exclusion and a method the catalogue no longer offers included. The tests state each answer against the row.
  */
 @IntegrationTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -66,7 +73,7 @@ class CheckoutServiceTest {
     @BeforeEach
     void aReceiverOverNoStoredCheckout() {
         forgetTheCheckouts();
-        checkout = new CheckoutService(checkouts);
+        checkout = receiverOver(checkouts, new FixtureDeliveryMethodsPolicy(Map.of()));
     }
 
     @AfterEach
@@ -137,7 +144,7 @@ class CheckoutServiceTest {
     void answersTheSameCheckoutFromASecondReceiver() {
         CheckoutHandover accepted = checkout.accept(aHandover(5));
 
-        CheckoutHandover replayed = new CheckoutService(checkouts).accept(aHandover(5));
+        CheckoutHandover replayed = receiverOver(checkouts, new FixtureDeliveryMethodsPolicy(Map.of())).accept(aHandover(5));
 
         assertThat(replayed).isEqualTo(accepted);
     }
@@ -173,7 +180,8 @@ class CheckoutServiceTest {
     void answersTheWinnersReceiptWhenTwoAcceptsRaceToInsertTheSameBasket() {
         checkouts.save(CheckoutProcessEditor.open(aHandover(5), CHECKOUT_ID));
 
-        CheckoutHandover answered = new CheckoutService(new ReadBeforeTheWinnerCommitted(checkouts)).accept(aHandover(5));
+        CheckoutHandover answered = receiverOver(new ReadBeforeTheWinnerCommitted(checkouts),
+                new FixtureDeliveryMethodsPolicy(Map.of())).accept(aHandover(5));
 
         assertThat(answered.checkoutId()).isEqualTo(CHECKOUT_ID);
         assertThat(rows()).isEqualTo(1);
@@ -230,6 +238,43 @@ class CheckoutServiceTest {
     void answersAReceiptAndNothingElse() {
         assertThat(Arrays.stream(CheckoutHandover.class.getRecordComponents()).map(RecordComponent::getName))
                 .containsExactly("handoverId", "revision", "checkoutId");
+    }
+
+    @Test
+    void clearsTheDeliveryWhenTheNewerHandoversPolicyExcludesTheHeldMethod() {
+        checkouts.save(aFilledCheckout());
+        Object heldRecipient = theRowOf(BASKET_ID).get("recipient");
+        CheckoutService excludingTheCourier = receiverOver(checkouts,
+                new FixtureDeliveryMethodsPolicy(Map.of(CheckoutProcessFixture.COURIER, "excluded:CONTENT_NOT_ELIGIBLE")));
+
+        excludingTheCourier.accept(aHandoverOfOtherContent(9));
+
+        assertThat(theRowOf(BASKET_ID)).containsEntry("revision", 9L).containsEntry("recipient", heldRecipient);
+        assertThat(theRowOf(BASKET_ID).get("delivery")).isNull();
+    }
+
+    @Test
+    void keepsTheDeliveryWhenTheNewerContentStillCarriesTheHeldMethod() {
+        checkouts.save(aFilledCheckout());
+        Map<String, Object> held = theRowOf(BASKET_ID);
+
+        checkout.accept(aHandoverOfOtherContent(9));
+
+        assertThat(theRowOf(BASKET_ID)).containsEntry("revision", 9L)
+                .containsEntry("delivery", held.get("delivery"))
+                .containsEntry("recipient", held.get("recipient"));
+        assertThat(held.get("delivery")).isNotNull();
+    }
+
+    @Test
+    void clearsADeliveryTheCatalogueNoLongerOffersAndStillKeepsTheRecipient() {
+        checkouts.save(aFilledCheckout());
+        Object heldRecipient = theRowOf(BASKET_ID).get("recipient");
+
+        receiverWithoutTheCourier(checkouts).accept(aHandoverOfOtherContent(9));
+
+        assertThat(theRowOf(BASKET_ID)).containsEntry("recipient", heldRecipient);
+        assertThat(theRowOf(BASKET_ID).get("delivery")).isNull();
     }
 
     private Map<String, Object> theRowOf(String basketId) {

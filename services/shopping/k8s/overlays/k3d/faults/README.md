@@ -33,8 +33,8 @@ before the next profile — the four names are `SHOPPING_CHECKOUT_PAYMENT_FAULT`
 | `payment-unavailable.yaml` | `checkout.payment.fault=unavailable` | `503 PAYMENT_UNAVAILABLE` (element 07, DoD22a) |
 | `payment-declined.yaml` | `checkout.payment.fault=declined` | `422 PAYMENT_DECLINED` (DoD22b) |
 | `payment-amount-mismatch.yaml` | `checkout.payment.fault=amount-mismatch` | `422 PAYMENT_AMOUNT_MISMATCH` with `confirmed`/`total` (DoD22c) |
-| `catalogue-unavailable.yaml` | `checkout.catalogue.fault=unavailable` | a failed offer read: no price, no instant, `stale` row (element 14, DoD18) |
-| `catalogue-price-changed.yaml` | `checkout.catalogue.fault=price-changed` | `OF-1001` re-reads at `101,89 zł` → `422 PRICE_CHANGED` (element 08, DoD31, D51) |
+| `catalogue-unavailable.yaml` | `checkout.catalogue.fault=unavailable` | a failed offer read: no price, no instant, `stale` row (element 14, DoD31) |
+| `catalogue-price-changed.yaml` | `checkout.catalogue.fault=price-changed` | `OF-1001` re-reads at `101,89 zł` → `422 PRICE_CHANGED` (element 08, DoD42, D51) |
 | `crm-unavailable.yaml` | `checkout.crm.fault=unavailable` | `CRM_UNAVAILABLE` on all three CRM operations; the request still succeeds (element 13, DoD33) |
 | `delivery-excluded.yaml` | `checkout.delivery.policy.fixture.ALLEGRO_ONE_BOX=excluded:CONTENT_NOT_ELIGIBLE` | `422 DELIVERY_METHOD_NOT_FEASIBLE` (element 09 M2, element 11 §2 and §4 C2) |
 

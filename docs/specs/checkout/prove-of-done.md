@@ -96,16 +96,6 @@ which is deliberate: the grid is the gate, and the gate is the tally.
 
 ## Known gaps
 
-- **`element 11 §1` is contradicted by the prefill, and amending it is outside this node's scope.** §1's field table still reads
-  `recipient`: "`null` until chosen or saved", and "populated … exactly §3's body". The read now answers a prefill on a checkout
-  that stores none (`CheckoutProcessService.java:279-282`), and a CRM answer stating only some components renders a §3 body §3
-  itself would refuse (`"phone": null`, `"address": null` — `CheckoutPrefillTest.leavesTheComponentTheCustomerDataDidNotStateAbsent`).
-  The two facts coexist on one answer: `recipient` populated beside `guard {reasons: ["RECIPIENT_MISSING"], missing: ["recipient"]}`,
-  because C3 judges the **held** value — the safe reading, since the confirm composes from the row and a prefill can never make it
-  confirmable. So `missing[]` can name a component the prefill renders. **Recommended amendment (element 11's own edit):** the
-  `delivery`, `recipient` row reads "the stored recipient and, while none is stored, element 05 RULE-1's prefill — `null` only when
-  there is nothing to prefill; the guard judges the stored value, so `missing[]` may name a component the prefill shows". Until that
-  lands the wire and §1 disagree, and D55 (`log.md`) records the disagreement rather than hiding it.
 - **No golden covers the prefill, and the contract cannot see it.** Steps 6 and 12 assert `"recipient": null` in `open`, which is now
   reachable only because `prototypes/prove-local.sh` deletes the ordering customer's `last_recipient` row first (§Closed since this
   audit). Two consequences: `prove run` **without** that wrapper fails step 6 on any warm database — by design of a stateful prefill,
@@ -139,6 +129,7 @@ which is deliberate: the grid is the gate, and the gate is the tally.
   C3 still judges the held value. Because the prefill is stateful, `prototypes/prove-local.sh` clears the ordering customer's
   `last_recipient` row before prove starts, which is what keeps step 6's `"recipient": null` golden reachable on a warm database —
   the golden itself is untouched (D55).
+- **Element 11 §1's `recipient` row no longer contradicts the prefill.** The row now says the block is §3's body with **nullable components** when it is a prefill, and that §3 still requires every component on the write, so a client round-trips a prefill by filling the absent parts. D56 amended the `null` half in the same commit; D58 records this half. The gap §Known gaps carried is deleted rather than left standing.
 - **The shared-fake isolation is fixed.** `CheckoutApiFixture.Ports.forget()` resets all six fakes, `CheckoutConfirmTest` calls it
   from `@AfterEach` (the class that dirties the offer read and the policy), `CheckoutRestartTest` calls it from `@BeforeEach`, and
   `CheckoutConcurrencyTest` now clears `last_recipient` beside `checkout_process` in both of its hooks — the store it wrote in its own
