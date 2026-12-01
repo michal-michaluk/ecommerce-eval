@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The order — the immutable, money-free document the checkout hands to fulfilment: what was bought, where it goes, how it is paid

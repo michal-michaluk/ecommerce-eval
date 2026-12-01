@@ -1,8 +1,10 @@
-package shop.shopping.kernel;
+package shop.shopping.money;
 
 import org.junit.jupiter.api.Test;
 
 import java.util.Locale;
+
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

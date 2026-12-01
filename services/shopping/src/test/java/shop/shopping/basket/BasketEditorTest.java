@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.Handover;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,9 +32,9 @@ import static shop.shopping.basket.BasketFixture.anUnavailableItem;
 import static shop.shopping.basket.BasketFixture.selectionOf;
 import static shop.shopping.basket.BasketFixture.shipmentOf;
 import static shop.shopping.basket.BasketFixture.wholeBasket;
-import static shop.shopping.kernel.HandoverFixture.aRefusal;
-import static shop.shopping.kernel.HandoverFixture.theTotalsOfOneItem;
-import static shop.shopping.kernel.HandoverFixture.totalsOf;
+import static shop.shopping.handover.HandoverFixture.aRefusal;
+import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
+import static shop.shopping.handover.HandoverFixture.totalsOf;
 
 /**
  * Element 02 rule by rule, through the snapshot the aggregate exposes: what a repeated add does (RULE-4, D19), what a

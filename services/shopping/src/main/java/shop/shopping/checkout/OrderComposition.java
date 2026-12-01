@@ -3,7 +3,7 @@ package shop.shopping.checkout;
 import java.time.Instant;
 import java.util.List;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * Element 06 §Behaviour: the composition of the frozen checkout's own accepted content into the {@link Order} — a pure function of

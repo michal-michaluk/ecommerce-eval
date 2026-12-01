@@ -6,7 +6,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * Element 08's read record as tests build it: the offer the capture holds, the same offer read again an hour later, the two

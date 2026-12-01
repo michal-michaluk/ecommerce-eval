@@ -1,4 +1,4 @@
-package shop.shopping.kernel;
+package shop.shopping.handover;
 
 import java.util.Objects;
 

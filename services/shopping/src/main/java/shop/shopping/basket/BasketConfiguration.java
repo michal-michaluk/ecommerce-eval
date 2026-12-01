@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * The basket's own configuration, in one place and one style for the {@code basket} prefix.

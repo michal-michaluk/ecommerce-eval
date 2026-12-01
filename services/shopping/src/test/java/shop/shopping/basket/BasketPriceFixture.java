@@ -1,7 +1,7 @@
 package shop.shopping.basket;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
 
 /**
  * Element 04's acceptance table as test data: the two offers of the capture at the prices the table names (99,89 and 64,99),

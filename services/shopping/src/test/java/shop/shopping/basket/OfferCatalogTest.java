@@ -7,8 +7,8 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

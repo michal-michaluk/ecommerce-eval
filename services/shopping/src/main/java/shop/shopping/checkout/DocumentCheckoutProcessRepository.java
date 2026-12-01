@@ -18,9 +18,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 import shop.shopping.tools.JsonConfiguration;
 
 /**

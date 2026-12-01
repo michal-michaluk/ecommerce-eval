@@ -1,6 +1,6 @@
 package shop.shopping.checkout;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * How the order is paid for — one opaque method code and nothing beside it (element 06 §Instance A, D22, {@code Payment.java} on

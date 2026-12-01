@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.time.Instant;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.Availability;
+import shop.shopping.offer.Availability;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketFixture.BASKET_ID;

@@ -1,6 +1,6 @@
 package shop.shopping.checkout;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * Where the parcel goes: a pick-up point, or a postal address, and never both (element 06 RULE-7,

@@ -1,4 +1,4 @@
-package shop.shopping.kernel;
+package shop.shopping.error;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -9,23 +9,25 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+import shop.shopping.money.MoneyFixture;
+
 import static org.assertj.core.api.Assertions.assertThat;
-import static shop.shopping.kernel.ShoppingException.Error.CHECKOUT_FROZEN;
-import static shop.shopping.kernel.ShoppingException.Error.CHECKOUT_NOT_FOUND;
-import static shop.shopping.kernel.ShoppingException.Error.CHECKOUT_NOT_OPEN;
-import static shop.shopping.kernel.ShoppingException.Error.CRM_UNAVAILABLE;
-import static shop.shopping.kernel.ShoppingException.Error.DELIVERY_LOCATION_MISSING;
-import static shop.shopping.kernel.ShoppingException.Error.DELIVERY_METHOD_NOT_FEASIBLE;
-import static shop.shopping.kernel.ShoppingException.Error.DELIVERY_METHOD_UNKNOWN;
-import static shop.shopping.kernel.ShoppingException.Error.FULFILMENT_REFUSED;
-import static shop.shopping.kernel.ShoppingException.Error.FULFILMENT_UNAVAILABLE;
-import static shop.shopping.kernel.ShoppingException.Error.INVOICING_DATA_INCOMPLETE;
-import static shop.shopping.kernel.ShoppingException.Error.ORDER_INCOMPLETE;
-import static shop.shopping.kernel.ShoppingException.Error.ORDER_LINE_DUPLICATE;
-import static shop.shopping.kernel.ShoppingException.Error.PAYMENT_AMOUNT_MISMATCH;
-import static shop.shopping.kernel.ShoppingException.Error.PAYMENT_DECLINED;
-import static shop.shopping.kernel.ShoppingException.Error.PAYMENT_UNAVAILABLE;
-import static shop.shopping.kernel.ShoppingException.Error.PRICE_CHANGED;
+import static shop.shopping.error.ShoppingException.Error.CHECKOUT_FROZEN;
+import static shop.shopping.error.ShoppingException.Error.CHECKOUT_NOT_FOUND;
+import static shop.shopping.error.ShoppingException.Error.CHECKOUT_NOT_OPEN;
+import static shop.shopping.error.ShoppingException.Error.CRM_UNAVAILABLE;
+import static shop.shopping.error.ShoppingException.Error.DELIVERY_LOCATION_MISSING;
+import static shop.shopping.error.ShoppingException.Error.DELIVERY_METHOD_NOT_FEASIBLE;
+import static shop.shopping.error.ShoppingException.Error.DELIVERY_METHOD_UNKNOWN;
+import static shop.shopping.error.ShoppingException.Error.FULFILMENT_REFUSED;
+import static shop.shopping.error.ShoppingException.Error.FULFILMENT_UNAVAILABLE;
+import static shop.shopping.error.ShoppingException.Error.INVOICING_DATA_INCOMPLETE;
+import static shop.shopping.error.ShoppingException.Error.ORDER_INCOMPLETE;
+import static shop.shopping.error.ShoppingException.Error.ORDER_LINE_DUPLICATE;
+import static shop.shopping.error.ShoppingException.Error.PAYMENT_AMOUNT_MISMATCH;
+import static shop.shopping.error.ShoppingException.Error.PAYMENT_DECLINED;
+import static shop.shopping.error.ShoppingException.Error.PAYMENT_UNAVAILABLE;
+import static shop.shopping.error.ShoppingException.Error.PRICE_CHANGED;
 
 /**
  * Element 11 §Error advice: every refusal the checkout slice answers the wire with is one constant of the service's single error

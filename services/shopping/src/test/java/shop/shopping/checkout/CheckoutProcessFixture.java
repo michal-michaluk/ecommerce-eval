@@ -3,9 +3,9 @@ package shop.shopping.checkout;
 import java.time.Instant;
 import java.util.List;
 
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
 
 /**
  * One checkout at each point of its lifecycle (element 03), plus the two decisions the customer takes and the order the freeze

@@ -3,9 +3,9 @@ package shop.shopping.basket;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 
 /**
  * One offer in a basket: which offer, whose shipment it belongs to, how many, whether the customer selected it, what

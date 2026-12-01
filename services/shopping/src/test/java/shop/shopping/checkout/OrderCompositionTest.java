@@ -10,15 +10,15 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static shop.shopping.kernel.ShoppingException.Error.ORDER_INCOMPLETE;
-import static shop.shopping.kernel.ShoppingException.Error.ORDER_LINE_DUPLICATE;
+import static shop.shopping.error.ShoppingException.Error.ORDER_INCOMPLETE;
+import static shop.shopping.error.ShoppingException.Error.ORDER_LINE_DUPLICATE;
 
 /**
  * Element 06 §Field mapping and §Failure outcomes as two tables: one row per accepted-checkout component the order keeps, one row

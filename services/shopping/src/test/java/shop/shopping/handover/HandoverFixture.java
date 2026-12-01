@@ -1,8 +1,14 @@
-package shop.shopping.kernel;
+package shop.shopping.handover;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+
+import shop.shopping.delivery.Estimate;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
+import shop.shopping.money.Totals;
+import shop.shopping.offer.Availability;
 
 /**
  * The handover payload of element 09 as its two sides build it: one row of the capture, one handover per revision, the four
@@ -73,16 +79,16 @@ public class HandoverFixture {
                 MoneyFixture.aDiscount(), MoneyFixture.aCurrentPrice());
     }
 
-    public static Handover.Totals theTotalsOfOneItem() {
+    public static Totals theTotalsOfOneItem() {
         return totalsOf(PRODUCT_VALUE, 0, DELIVERY);
     }
 
-    public static Handover.Totals totalsOf(long productValue, long discountValue, long delivery) {
+    public static Totals totalsOf(long productValue, long discountValue, long delivery) {
         return totalsIn(MoneyFixture.PLN, productValue, discountValue, delivery);
     }
 
-    public static Handover.Totals totalsIn(String currency, long productValue, long discountValue, long delivery) {
-        return new Handover.Totals(new Money(productValue, currency),
+    public static Totals totalsIn(String currency, long productValue, long discountValue, long delivery) {
+        return new Totals(new Money(productValue, currency),
                 new Money(discountValue, currency, Money.Kind.discount),
                 new Money(delivery, currency), new Money(productValue + delivery, currency));
     }

@@ -1,7 +1,10 @@
-package shop.shopping.kernel;
+package shop.shopping.delivery;
 
 import java.time.LocalDate;
 import java.util.Objects;
+
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Money;
 
 /**
  * Element 05's answer: an inclusive day range and where it came from — or the named non-answer {@code unknown}.
@@ -23,8 +26,8 @@ import java.util.Objects;
  * it, because {@code Dostawa od 9,99 zł} comes from the delivery rate (element 05 §Recommendations 2). It is also not a promise
  * — the deferred algorithm (issue #71) may replace the range; what it must keep is this shape.
  *
- * <p>It lives in {@code kernel/} because it is part of the handover payload: the basket composes it, the checkout slice reads it,
- * and no slice type may cross (element 09 §Recommendations 1, {@code structure.kernel-public}).
+ * <p>It lives in {@code delivery/} because it is part of the handover payload: the basket composes it, the checkout slice reads
+ * it, and no slice type may cross (element 09 §Recommendations 1, {@code structure.kernel-public}).
  *
  * @param kind   whether there is a range to render
  * @param from   the first day of the inclusive range, absent when {@code kind} is {@link Kind#unknown}

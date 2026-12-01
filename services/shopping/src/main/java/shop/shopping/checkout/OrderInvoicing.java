@@ -1,6 +1,6 @@
 package shop.shopping.checkout;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * To whom the order is invoiced: a buyer name, a tax id that may be absent, and the one address (element 06 RULE-9, RULE-10,

@@ -14,8 +14,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.Map;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

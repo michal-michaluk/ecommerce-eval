@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Handover;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.Handover;
 
 /**
  * Everything element 09's decision reads — the catalogue, the content and the choice, and nothing else (element 09 §Interface,

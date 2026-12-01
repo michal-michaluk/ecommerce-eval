@@ -1,25 +1,28 @@
-package shop.shopping.kernel;
+package shop.shopping.handover;
 
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
 
+import shop.shopping.delivery.Estimate;
+import shop.shopping.money.Totals;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static shop.shopping.kernel.HandoverFixture.BASKET_ID;
-import static shop.shopping.kernel.HandoverFixture.CUSTOMER_ID;
-import static shop.shopping.kernel.HandoverFixture.FROM;
-import static shop.shopping.kernel.HandoverFixture.TO;
-import static shop.shopping.kernel.HandoverFixture.aDiscountedLine;
-import static shop.shopping.kernel.HandoverFixture.aHandover;
-import static shop.shopping.kernel.HandoverFixture.aHandoverAnsweredWith;
-import static shop.shopping.kernel.HandoverFixture.aLine;
-import static shop.shopping.kernel.HandoverFixture.aLineOf;
-import static shop.shopping.kernel.HandoverFixture.aSecondLine;
-import static shop.shopping.kernel.HandoverFixture.anEstimatedRange;
-import static shop.shopping.kernel.HandoverFixture.theTotalsOfOneItem;
-import static shop.shopping.kernel.HandoverFixture.totalsOf;
+import static shop.shopping.handover.HandoverFixture.BASKET_ID;
+import static shop.shopping.handover.HandoverFixture.CUSTOMER_ID;
+import static shop.shopping.handover.HandoverFixture.FROM;
+import static shop.shopping.handover.HandoverFixture.TO;
+import static shop.shopping.handover.HandoverFixture.aDiscountedLine;
+import static shop.shopping.handover.HandoverFixture.aHandover;
+import static shop.shopping.handover.HandoverFixture.aHandoverAnsweredWith;
+import static shop.shopping.handover.HandoverFixture.aLine;
+import static shop.shopping.handover.HandoverFixture.aLineOf;
+import static shop.shopping.handover.HandoverFixture.aSecondLine;
+import static shop.shopping.handover.HandoverFixture.anEstimatedRange;
+import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
+import static shop.shopping.handover.HandoverFixture.totalsOf;
 
 /**
  * D41/D51/D64: the content digest is the identity of what a client sees — the rows and the totals — so a moved row, discount,
@@ -83,7 +86,7 @@ class HandoverTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    private static String contentDigestOf(List<Handover.Line> selection, Handover.Totals totals) {
+    private static String contentDigestOf(List<Handover.Line> selection, Totals totals) {
         return Handover.contentDigestOf(BASKET_ID, CUSTOMER_ID, selection, totals);
     }
 }

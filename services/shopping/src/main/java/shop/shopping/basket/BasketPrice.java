@@ -2,7 +2,7 @@ package shop.shopping.basket;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * What the customer pays for what is selected — element 04's whole answer: four amounts and nothing else.

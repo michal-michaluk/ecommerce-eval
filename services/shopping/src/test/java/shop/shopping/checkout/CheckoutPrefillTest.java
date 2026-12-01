@@ -14,7 +14,7 @@ import shop.shopping.FixedClockFixture;
 import shop.shopping.HttpFixture;
 import shop.shopping.IntegrationTest;
 import shop.shopping.JsonAssert;
-import shop.shopping.kernel.HandoverFixture;
+import shop.shopping.handover.HandoverFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

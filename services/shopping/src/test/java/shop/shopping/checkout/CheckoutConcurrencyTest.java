@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit;
 
 import shop.shopping.FixedClockFixture;
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.checkout.CheckoutApiFixture.BASKET_ID;

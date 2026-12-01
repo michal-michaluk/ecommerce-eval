@@ -3,7 +3,7 @@ package shop.shopping.basket;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * Element 10's application path as one value: a single observation of a single offer, ready to be applied to its row (D39 —

@@ -8,8 +8,8 @@ import java.util.Objects;
  * many units the warehouse has ({@link Stock}), and when the answer was obtained.
  *
  * <p>It is the slice of element 08's {@code OfferCatalog} read that the decision consumes — one per offered id of a batched
- * read — and it stays in the basket slice with the decision and the port, because {@code kernel/} holds only what crosses
- * into the checkout slice (element 09 rec 1) and nothing here crosses. The port's own read record carries more
+ * read — and it stays in the basket slice with the decision and the port, because the shared model packages hold only what
+ * crosses into the checkout slice (element 09 rec 1) and nothing here crosses. The port's own read record carries more
  * ({@code seller}, {@code title}, prices, D22); none of it decides availability, so it is not here.
  *
  * <p>Neither a failed read nor an unanswered warehouse is an absence: a timeout, a {@code 5xx} and a {@code 401}/{@code 403}

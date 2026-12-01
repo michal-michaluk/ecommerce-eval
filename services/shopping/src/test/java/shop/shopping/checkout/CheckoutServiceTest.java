@@ -17,10 +17,10 @@ import java.util.Map;
 import java.util.Optional;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.CheckoutHandover;
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.CheckoutHandover;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.handover.Handover;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -30,10 +30,10 @@ import static shop.shopping.checkout.CheckoutProcessFixture.aFrozenCheckout;
 import static shop.shopping.checkout.CheckoutProcessFixture.anOrderedCheckout;
 import static shop.shopping.checkout.CheckoutServiceFixture.receiverOver;
 import static shop.shopping.checkout.CheckoutServiceFixture.receiverWithoutTheCourier;
-import static shop.shopping.kernel.HandoverFixture.BASKET_ID;
-import static shop.shopping.kernel.HandoverFixture.aHandover;
-import static shop.shopping.kernel.HandoverFixture.aHandoverOf;
-import static shop.shopping.kernel.HandoverFixture.aHandoverOfOtherContent;
+import static shop.shopping.handover.HandoverFixture.BASKET_ID;
+import static shop.shopping.handover.HandoverFixture.aHandover;
+import static shop.shopping.handover.HandoverFixture.aHandoverOf;
+import static shop.shopping.handover.HandoverFixture.aHandoverOfOtherContent;
 
 /**
  * The receiving end of the handover against the row it keeps: element 15's acceptance rows T1–T7, one test per row where the

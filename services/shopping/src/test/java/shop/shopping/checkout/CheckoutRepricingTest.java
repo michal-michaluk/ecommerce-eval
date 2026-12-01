@@ -8,11 +8,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
+import shop.shopping.money.Totals;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -309,7 +310,7 @@ class CheckoutRepricingTest {
             return new OfferSnapshot(offerId, null, null, null, null, Availability.removed(), null);
         }
 
-        private static Handover handoverOf(List<Handover.Line> selection, Handover.Totals totals) {
+        private static Handover handoverOf(List<Handover.Line> selection, Totals totals) {
             String basketId = HandoverFixture.BASKET_ID;
             return new Handover(basketId, basketId, HandoverFixture.CUSTOMER_ID, PLN, REVISION, HandoverFixture.CREATED_AT,
                     Handover.contentDigestOf(basketId, HandoverFixture.CUSTOMER_ID, selection, totals), selection, totals,

@@ -1,9 +1,9 @@
 version: 1
 
 # `structure.slice-package-private` — the slice owns its types, so nothing outside the slice may name one, and the slice's own
-# adapters sit in this package and reach them without widening anything. Only the root-level `kernel/` package is `public`;
-# a slice type that becomes `public` is the one boundary breach neither ArchUnit's access-based `modelIsolation` nor the
-# compiler would catch any more.
+# adapters sit in this package and reach them without widening anything. Only the shared model packages are `public`
+# (`money`, `offer`, `delivery`, `handover`, `order`, `error`); a slice type that becomes `public` is the one boundary breach
+# neither ArchUnit's access-based `modelIsolation` nor the compiler would catch any more.
 #
 # `structure.slice-wiring-is-infrastructure` and `structure.slice-model-is-plain-java` — the second of the two holes the
 # executable architecture leaves open, in both halves the doctrine text names. Classification is by annotation
@@ -66,7 +66,7 @@ checks:
   - id: structure.slice-package-private
     language: Java
     severity: error
-    message: a type a slice owns must be package-private — only the shared kernel package is public
+    message: a type a slice owns must be package-private — only a shared model package is public
     filter:
       all:
         - matches: is.top-level

@@ -7,10 +7,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Estimate;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
+import shop.shopping.offer.Availability;
+import shop.shopping.delivery.Estimate;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
+import shop.shopping.money.Totals;
 
 /**
  * The whole basket as the screen reads it — content, totals and the delivery estimate in one payload (element 07 §Read shape,
@@ -44,7 +45,7 @@ record BasketContent(
         String currency,
         List<Item> items,
         List<Shipment> shipments,
-        Handover.Totals totals,
+        Totals totals,
         Range deliveryEstimate) {
 
     BasketContent {
@@ -109,8 +110,8 @@ record BasketContent(
                 delivery);
     }
 
-    private static Handover.Totals totalsOf(BasketPrice price) {
-        return new Handover.Totals(price.productValue(), price.discountValue(), price.deliveryValue(),
+    private static Totals totalsOf(BasketPrice price) {
+        return new Totals(price.productValue(), price.discountValue(), price.deliveryValue(),
                 price.totalWithDelivery());
     }
 

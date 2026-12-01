@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
+import shop.shopping.money.Totals;
 
 /**
  * Element 08: the re-pricing of an accepted handover against the offer read — a pure, stateless calculation that stores nothing,
@@ -103,7 +104,7 @@ final class CheckoutRepricing {
                 productValue.plus(delivery));
     }
 
-    private static Difference differenceOf(Repricing.Totals repriced, Handover.Totals handover) {
+    private static Difference differenceOf(Repricing.Totals repriced, Totals handover) {
         return new Difference(
                 Difference.Movement.between(repriced.productValue(), handover.productValue()),
                 Difference.Movement.between(repriced.delivery(), handover.delivery()),

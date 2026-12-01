@@ -18,9 +18,9 @@ import shop.shopping.FixedClockFixture;
 import shop.shopping.HttpFixture;
 import shop.shopping.IntegrationTest;
 import shop.shopping.JsonAssert;
-import shop.shopping.kernel.CheckoutHandover;
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.HandoverFixture;
+import shop.shopping.handover.CheckoutHandover;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.handover.HandoverFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;

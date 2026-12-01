@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The recipient of the parcel — who receives it and, behind a flag, who the buyer is (element 05, D14): one name, one phone and
@@ -36,7 +36,7 @@ record Recipient(String name, String phone, RecipientAddress address, Invoicing 
      * <p>Two rules and no third. With the flag off both company fields are <em>absent</em>, and a payload that still carries
      * them is tolerated and ignored rather than refused — the customer stated no invoice, so nothing about the data is
      * incomplete (RULE-4). With the flag on both are required: an invoice request without a buyer name or a tax id asks us to
-     * print a document we cannot print, which is the one case this value refuses, with the kernel code the write route answers
+     * print a document we cannot print, which is the one case this value refuses, with the error code the write route answers
      * {@code 422} with (RULE-5, element 11 §3). Its {@code reasons[]} markers and its {@code missing[]} payload paths are the
      * two lists the refusal carries, so the same strings reach the wire the client branches on and the field it repairs.
      *

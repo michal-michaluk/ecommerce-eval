@@ -3,13 +3,13 @@ package shop.shopping.basket;
 import java.util.ArrayList;
 import java.util.List;
 
-import shop.shopping.kernel.CheckoutHandover;
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.HandoverFixture;
+import shop.shopping.handover.CheckoutHandover;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverFixture;
 
 /**
- * The kernel's handover port backed by a list: what the basket handed over and how often it asked, without the checkout slice.
+ * The {@code handover} port backed by a list: what the basket handed over and how often it asked, without the checkout slice.
  *
  * <p>A basket test asserts on the payload that crossed and on the number of crossings — the second half is what proves a repeat
  * of unchanged content is not sent again (HAND-4, DoD30).

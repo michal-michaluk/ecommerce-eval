@@ -8,10 +8,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.UUID;
 
-import shop.shopping.kernel.CheckoutHandover;
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.CheckoutHandover;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.handover.Handover;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The receiving end of the basket's terminal action (element 09, D32): it takes the handover, keeps what it accepted in the one

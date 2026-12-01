@@ -2,7 +2,7 @@ package shop.shopping.checkout;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * The three facts a payment service states about one checkout, and nothing beside them (element 07 §Definition, D22).

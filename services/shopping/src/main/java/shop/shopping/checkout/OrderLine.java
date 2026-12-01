@@ -1,6 +1,6 @@
 package shop.shopping.checkout;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * One line of the order: what was bought, how many and under which catalogue title (element 06 §Instance A,

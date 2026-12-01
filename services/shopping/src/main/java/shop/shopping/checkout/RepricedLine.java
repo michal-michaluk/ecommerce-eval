@@ -2,7 +2,7 @@ package shop.shopping.checkout;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * One handover row re-priced against the offer read (element 08 §Output, D31, basket HAND-5): the price the basket showed beside

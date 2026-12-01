@@ -10,49 +10,62 @@ import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.Test;
 
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The kernel/slice boundary of the shopping context, executable.
+ * The shared-model/slice boundary of the shopping context, executable.
  *
- * <p>The context is one root package split in two directions: {@code kernel} is the jointly owned, immutable and public model
- * every slice reads — money, availability, the handover payload and its estimate, the two handover contracts and the service's
- * one exception — and {@code basket} and {@code checkout} are the two vertical slices (D5). The six shared rule factories are
+ * <p>The context is one root package split in two directions: {@code money}, {@code offer}, {@code delivery}, {@code handover},
+ * {@code order} and {@code error} are the jointly owned, immutable and public model every slice reads — an amount, an offer's
+ * availability, a delivery range, the handover payload with its two handover contracts, the archive port and the service's one
+ * exception — and {@code basket} and {@code checkout} are the two vertical slices (D5). The six shared rule factories are
  * instantiated once per package.
  *
- * <p>A slice's {@code sharedKernelUsed} is the kernel package, the one foreign package it may depend on. Its
- * {@code sharedKernelExposed} is the kernel package as well, which subtracts nothing: every type the slice itself owns stays
- * unexposed, so {@code modelIsolation} forbids any class outside the slice from touching it. That one predicate is what
- * forbids a kernel type reaching back into the slice, which {@code kernelDependsOnNoSlice} states directly — and the two slices
- * are closed against each other the same way, in both directions (DoD25, {@code archunit.kernel-isolation-access}).
+ * <p>A slice's {@code sharedModelUsed} is the shared model packages, the only foreign packages it may depend on. Its
+ * {@code sharedModelExposed} is the same list, which subtracts nothing: every type the slice itself owns stays unexposed, so
+ * {@code modelIsolation} forbids any class outside the slice from touching it. That one predicate is what forbids a shared model
+ * type reaching back into the slice, which {@code sharedModelDependsOnNoSlice} states directly — and the two slices are closed
+ * against each other the same way, in both directions (DoD25, {@code archunit.kernel-isolation-access}).
  *
- * <p>The kernel exposes all of itself by design, so its own {@code modelIsolation} has nothing left to check; it stays
- * declared — with {@code allowEmptyShould} — because deleting it would drop the kernel from this test.
+ * <p>The shared model packages expose all of themselves by design, so a {@code modelIsolation} of their own would filter every
+ * one of their classes out and check nothing; the direction that bites is the one {@code sharedModelDependsOnNoSlice} states, and
+ * it names all six packages, so a shared type that grows a dependency on a slice turns it red instead of leaving the list.
  */
 @AnalyzeClasses(packages = "shop.shopping", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
-    public static final String KERNEL = "shop.shopping.kernel";
+    public static final String MONEY = "shop.shopping.money";
+    public static final String OFFER = "shop.shopping.offer";
+    public static final String DELIVERY = "shop.shopping.delivery";
+    public static final String HANDOVER = "shop.shopping.handover";
+    public static final String ORDER = "shop.shopping.order";
+    public static final String ERROR = "shop.shopping.error";
     public static final String BASKET = "shop.shopping.basket";
     public static final String CHECKOUT = "shop.shopping.checkout";
     public static final String CONTEXT = "shop.shopping..";
 
-    public static final DescribedPredicate<JavaClass> sharedKernelExposed = resideInAPackage(KERNEL + "..");
-    public static final DescribedPredicate<JavaClass> sharedKernelUsed = resideInAPackage(KERNEL + "..");
+    /** The shared model packages as {@code ..}-suffixed patterns — the whole list a slice may read and no shared type may leave. */
+    public static final String[] SHARED_MODEL = {
+            MONEY + "..", OFFER + "..", DELIVERY + "..", HANDOVER + "..", ORDER + "..", ERROR + ".."
+    };
+
+    public static final DescribedPredicate<JavaClass> sharedModelExposed = resideInAnyPackage(SHARED_MODEL);
+    public static final DescribedPredicate<JavaClass> sharedModelUsed = resideInAnyPackage(SHARED_MODEL);
 
     @ArchTest
     public static final ArchRule basketAdaptersDependencies =
-            ArchitectureDescription.adaptersDependencies(BASKET, sharedKernelUsed);
+            ArchitectureDescription.adaptersDependencies(BASKET, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule basketServicesDependencies =
-            ArchitectureDescription.servicesDependencies(BASKET, sharedKernelUsed);
+            ArchitectureDescription.servicesDependencies(BASKET, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule basketModelDependencies =
-            ArchitectureDescription.modelDependencies(BASKET, sharedKernelUsed);
+            ArchitectureDescription.modelDependencies(BASKET, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule basketAdaptersIsolation =
@@ -64,19 +77,19 @@ class ArchitectureTest {
 
     @ArchTest
     public static final ArchRule basketModelIsolation =
-            ArchitectureDescription.modelIsolation(BASKET, sharedKernelExposed);
+            ArchitectureDescription.modelIsolation(BASKET, sharedModelExposed);
 
     @ArchTest
     public static final ArchRule checkoutAdaptersDependencies =
-            ArchitectureDescription.adaptersDependencies(CHECKOUT, sharedKernelUsed);
+            ArchitectureDescription.adaptersDependencies(CHECKOUT, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule checkoutServicesDependencies =
-            ArchitectureDescription.servicesDependencies(CHECKOUT, sharedKernelUsed);
+            ArchitectureDescription.servicesDependencies(CHECKOUT, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule checkoutModelDependencies =
-            ArchitectureDescription.modelDependencies(CHECKOUT, sharedKernelUsed);
+            ArchitectureDescription.modelDependencies(CHECKOUT, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule checkoutAdaptersIsolation =
@@ -88,21 +101,17 @@ class ArchitectureTest {
 
     @ArchTest
     public static final ArchRule checkoutModelIsolation =
-            ArchitectureDescription.modelIsolation(CHECKOUT, sharedKernelExposed);
+            ArchitectureDescription.modelIsolation(CHECKOUT, sharedModelExposed);
 
     @ArchTest
-    public static final ArchRule kernelModelIsolation =
-            ArchitectureDescription.modelIsolation(KERNEL, sharedKernelExposed).allowEmptyShould(true);
-
-    @ArchTest
-    public static final ArchRule kernelDependsOnNoSlice =
-            noClasses().that().resideInAPackage(KERNEL + "..")
+    public static final ArchRule sharedModelDependsOnNoSlice =
+            noClasses().that().resideInAnyPackage(SHARED_MODEL)
                     .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..", CHECKOUT + "..");
 
     /**
-     * DoD25: the two slices of this context meet through the kernel and nowhere else, so neither may name the other's type.
-     * The compiler already refuses most of it — both slices are package-private — and this rule is the assertion that the
-     * contract they meet through is the kernel one, which is what a widened visibility would break first.
+     * DoD25: the two slices of this context meet through the shared model and nowhere else, so neither may name the other's
+     * type. The compiler already refuses most of it — both slices are package-private — and this rule is the assertion that the
+     * contract they meet through is the shared model one, which is what a widened visibility would break first.
      *
      * <p>It is not a vacuous rule: it was exercised once with a {@code public} checkout record named from a basket type, and it
      * failed as it should. That experiment cannot be kept as a test — the reference it needs is exactly the code the rule
@@ -138,5 +147,19 @@ class ArchitectureTest {
     interface StockHoldingPort {
 
         int reserveProductQuantity(String productId, int quantity);
+    }
+
+    /**
+     * The gate above must not be vacuous either: each of the six patterns names at least one production class, so
+     * {@code sharedModelDependsOnNoSlice} checks a filled list rather than an empty one a renamed package would leave behind.
+     */
+    @Test
+    void everySharedModelPackageHoldsAType() {
+        JavaClasses theContext = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("shop.shopping");
+
+        assertThat(theContext.stream().map(JavaClass::getPackageName).toList())
+                .contains(MONEY, OFFER, DELIVERY, HANDOVER, ORDER, ERROR);
     }
 }

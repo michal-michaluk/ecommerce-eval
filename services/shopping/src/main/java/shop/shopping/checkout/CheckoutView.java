@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * The one wire shape of element 11 §1: the whole checkout in one answer, so the page renders from a single payload instead of

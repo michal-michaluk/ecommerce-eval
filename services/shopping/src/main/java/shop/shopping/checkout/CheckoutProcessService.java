@@ -9,11 +9,12 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import shop.shopping.kernel.ArchivedBasket;
-import shop.shopping.kernel.BasketArchive;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.order.ArchivedBasket;
+import shop.shopping.order.BasketArchive;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Totals;
 
 /**
  * The four use cases behind element 11's routes: the whole view a page renders, the two whole-block replacements and the one
@@ -419,7 +420,7 @@ class CheckoutProcessService {
     }
 
     private static Repricing.Totals quotedTotalsOf(CheckoutProcess checkout) {
-        Handover.Totals handover = checkout.handover().totals();
+        Totals handover = checkout.handover().totals();
         Money delivery = checkout.delivery() == null ? handover.delivery() : checkout.delivery().price();
         return new Repricing.Totals(handover.productValue(), handover.discountValue(), delivery,
                 handover.productValue().plus(delivery));

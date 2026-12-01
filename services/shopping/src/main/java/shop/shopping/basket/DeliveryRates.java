@@ -2,7 +2,7 @@ package shop.shopping.basket;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * What delivery costs — the configuration element 04's rate reads: one amount per seller shipment and the SMART rule

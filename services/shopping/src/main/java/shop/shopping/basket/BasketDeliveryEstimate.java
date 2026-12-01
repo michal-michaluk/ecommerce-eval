@@ -9,7 +9,7 @@ import java.util.Objects;
 
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings;
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings.DefaultDays;
-import shop.shopping.kernel.Estimate;
+import shop.shopping.delivery.Estimate;
 
 /**
  * Element 05: when the customer gets what is selected, as an <strong>interface with a hardcoded default</strong> — the day
@@ -68,7 +68,7 @@ import shop.shopping.kernel.Estimate;
  * <h2>What it is not</h2>
  * The channel arrives in the request and changes nothing (I6): SMART changes the <em>price</em> of delivery, not the day range
  * (element 04 S6), and it is carried so the deferred algorithm can read it without changing this interface. The estimate never
- * answers a {@link shop.shopping.kernel.Money} and no amount is ever computed from it (element 05 §Recommendations 2).
+ * answers a {@link shop.shopping.money.Money} and no amount is ever computed from it (element 05 §Recommendations 2).
  *
  * @param settings the {@code basket.estimate.*} block this policy reads; {@code null} when the deployment states none, which
  *                 answers {@link Estimate#unknown} rather than an exception

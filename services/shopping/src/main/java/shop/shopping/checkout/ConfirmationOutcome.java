@@ -3,7 +3,7 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * What one confirm answered, in the three shapes element 11 §4 allows a caller to render: an order exists, the guard refused, or

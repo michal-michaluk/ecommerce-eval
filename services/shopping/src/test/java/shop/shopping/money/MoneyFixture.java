@@ -1,4 +1,4 @@
-package shop.shopping.kernel;
+package shop.shopping.money;
 
 /**
  * The amounts element 03 names: the two offer prices of the basket screen, the 10,00 zł catalog discount and one foreign

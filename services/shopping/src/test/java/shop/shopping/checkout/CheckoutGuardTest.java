@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

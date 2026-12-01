@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.ArchivedBasket;
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.order.ArchivedBasket;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The basket of element 02 as its tests build it: the two offers of the capture, a third one from another seller, the three

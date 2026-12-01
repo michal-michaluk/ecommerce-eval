@@ -17,9 +17,9 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

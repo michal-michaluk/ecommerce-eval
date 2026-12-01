@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.BasketArchive;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.order.BasketArchive;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

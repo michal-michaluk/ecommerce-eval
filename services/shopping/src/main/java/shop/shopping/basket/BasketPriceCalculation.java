@@ -3,8 +3,8 @@ package shop.shopping.basket;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
 
 /**
  * Element 04: what the customer pays for what is <em>selected</em>, in one pure calculation.

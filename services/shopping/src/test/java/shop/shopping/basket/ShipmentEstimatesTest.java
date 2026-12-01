@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
 
-import shop.shopping.kernel.Estimate;
+import shop.shopping.delivery.Estimate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketDeliveryEstimateFixture.FROM;

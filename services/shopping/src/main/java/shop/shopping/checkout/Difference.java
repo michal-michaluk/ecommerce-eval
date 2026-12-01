@@ -2,8 +2,8 @@ package shop.shopping.checkout;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 
 /**
  * How far the re-priced totals are from the handover's, in the three parts element 03 RULE-5 names (element 08 §Output, D31): the

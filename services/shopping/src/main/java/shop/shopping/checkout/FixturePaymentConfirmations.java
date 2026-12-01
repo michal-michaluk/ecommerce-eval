@@ -2,8 +2,8 @@ package shop.shopping.checkout;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 
 /**
  * Element 07's {@link PaymentConfirmations} as this increment has it: the fixture that stands in for a payment provider nobody

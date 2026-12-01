@@ -1,6 +1,6 @@
 package shop.shopping.checkout;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
 
 /**
  * How the order travels: the chosen method's opaque code and its one destination (element 06 §Instance A, {@code Delivery.java}

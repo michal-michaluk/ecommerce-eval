@@ -1,4 +1,4 @@
-package shop.shopping.kernel;
+package shop.shopping.handover;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -9,12 +9,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+import shop.shopping.delivery.Estimate;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Money;
+import shop.shopping.money.Totals;
+import shop.shopping.offer.Availability;
+
 /**
  * What the basket hands over to the checkout slice: its identity, the revision the payload was composed at, the selected rows
  * with the prices the basket computed, the four totals of element 04 and the delivery range of element 05 (element 09, D32,
  * D35).
  *
- * <p>It lives in {@code kernel/} because both slices read it and no slice type may cross (element 09 §Recommendations 1,
+ * <p>It lives in {@code handover/} because both slices read it and no slice type may cross (element 09 §Recommendations 1,
  * {@code structure.kernel-public}). It is a payload, not a lifecycle: a row is only here because the aggregate already
  * refused the handover otherwise (HAND-1), and an unselected row is absent rather than zero-quantity. The basket keeps exactly
  * one derived field of it — its own {@code LastHandover} — so a repeat of an unchanged basket never asks checkout again
@@ -95,32 +101,6 @@ public record Handover(
             Objects.requireNonNull(currentPrice, "currentPrice");
             Objects.requireNonNull(discount, "discount");
             Objects.requireNonNull(lineTotal, "lineTotal");
-        }
-    }
-
-    /**
-     * The four amounts of element 04 as they cross: what the selection is worth, the catalog discounts of the same rows
-     * reported beside it and never subtracted twice, one delivery rate per seller shipment, and the sum of the two.
-     *
-     * <p>{@code delivery} is named as the API names it (element 09 §Contract) although element 04 calls the calculation's own
-     * answer {@code deliveryValue}: a payload a client reads uses the vocabulary a client reads.
-     *
-     * @param productValue      the selected rows, each at its quantity
-     * @param discountValue     the catalog discounts of the same rows, of kind {@code discount}
-     * @param delivery          one rate per seller shipment with at least one selected row
-     * @param totalWithDelivery the product value plus the delivery
-     */
-    public record Totals(
-            Money productValue,
-            Money discountValue,
-            Money delivery,
-            Money totalWithDelivery) {
-
-        public Totals {
-            Objects.requireNonNull(productValue, "productValue");
-            Objects.requireNonNull(discountValue, "discountValue");
-            Objects.requireNonNull(delivery, "delivery");
-            Objects.requireNonNull(totalWithDelivery, "totalWithDelivery");
         }
     }
 

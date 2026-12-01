@@ -3,7 +3,7 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * One entry a customer may choose from — the whole of what a choice and a feasibility decision need (element 04 §Fields, D3,

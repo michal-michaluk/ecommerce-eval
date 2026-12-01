@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * Element 13 §{@code OrderedOrder}: the order {@link CustomerData#ordered} reports, so a CRM-side support question can be answered

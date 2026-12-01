@@ -3,7 +3,7 @@ package shop.shopping.basket;
 import java.util.Locale;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * The one currency a basket holds, decided by the deployment rather than by a literal in the code (element 03 RULE-2, D21).

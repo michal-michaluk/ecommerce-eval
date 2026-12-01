@@ -3,8 +3,8 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Map;
 
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
 
 /**
  * The receivers {@link CheckoutServiceTest} wires, built here because a receiver is wider than two constructor arguments: element

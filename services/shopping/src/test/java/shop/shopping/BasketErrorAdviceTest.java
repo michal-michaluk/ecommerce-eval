@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.ShoppingException;
-import shop.shopping.kernel.ShoppingException.Error;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.error.ShoppingException.Error;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -17,8 +17,8 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static shop.shopping.basket.BasketFixture.aRefusalOf;
-import static shop.shopping.kernel.MoneyFixture.PLN;
-import static shop.shopping.kernel.MoneyFixture.anAmount;
+import static shop.shopping.money.MoneyFixture.PLN;
+import static shop.shopping.money.MoneyFixture.anAmount;
 
 /**
  * Element 07 §Error contract and element 11 §Error advice as one table: every code the service can raise answers the status its

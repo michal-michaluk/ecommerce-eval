@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
 
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.MoneyFixture;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.money.MoneyFixture;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

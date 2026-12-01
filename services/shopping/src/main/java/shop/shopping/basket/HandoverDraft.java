@@ -3,7 +3,7 @@ package shop.shopping.basket;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Handover;
+import shop.shopping.handover.Handover;
 
 /**
  * What the basket aggregate answers about a handover: the rows that cross, the identity of the content they form and whether

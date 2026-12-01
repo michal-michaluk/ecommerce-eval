@@ -1,4 +1,4 @@
-package shop.shopping.kernel;
+package shop.shopping.offer;
 
 import java.util.Objects;
 
@@ -6,9 +6,9 @@ import java.util.Objects;
  * How orderable an item's offer is, as element 06 decided it: the outcome, the reason behind it, and whether the read that
  * produced it is stale.
  *
- * <p>It lives in {@code kernel/} because the handover payload crosses into the checkout slice and both slices may only share
- * this package (element 09 §Recommendations 1, {@code structure.kernel-public}). It is data — the basket never re-derives
- * it, because a second derivation is a second opinion about the same offer (element 06 §Recommendations 2).
+ * <p>It lives in {@code offer/} because the handover payload crosses into the checkout slice and both slices may only share
+ * the shared model packages (element 09 §Recommendations 1, {@code structure.kernel-public}). It is data — the basket
+ * never re-derives it, because a second derivation is a second opinion about the same offer (element 06 §Recommendations 2).
  *
  * <p>{@code stale} alone never blocks: a row is {@code available} with {@code stale: true} when the offer answered and only
  * the stock did not, and that row crosses the handover. It is also what a row says when the answer behind it could not be

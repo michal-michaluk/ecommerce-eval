@@ -4,7 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Handover;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Totals;
 
 /**
  * The answer of {@code PATCH /baskets/{basketId}/checkout} — the shape of record of element 09 §Shape of record, fixed by steps
@@ -34,7 +35,7 @@ record HandoverAnswer(
         String currency,
         List<String> selection,
         long revision,
-        Handover.Totals totals) {
+        Totals totals) {
 
     HandoverAnswer {
         Objects.requireNonNull(handoverId, "handoverId");

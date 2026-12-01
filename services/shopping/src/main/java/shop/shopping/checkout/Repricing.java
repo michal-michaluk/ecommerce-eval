@@ -3,7 +3,7 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * What the customer would pay <strong>now</strong>, and how far that is from what the basket handed over (element 08 §Output,

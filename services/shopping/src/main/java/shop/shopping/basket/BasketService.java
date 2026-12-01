@@ -9,10 +9,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.Estimate;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.delivery.Estimate;
+import shop.shopping.handover.Handover;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Totals;
 
 /**
  * The basket's primary port: one method per operation of element 02, each loading the aggregate by its identity, letting the
@@ -213,7 +214,7 @@ class BasketService {
     /**
      * Hands the selection over (HAND-1…HAND-6) and answers the projection element 09 §Shape of record fixes: the payload is
      * composed here — the rows the aggregate refuses nothing about any more, the totals of element 04, the range of element 05
-     * — and checkout receives it through the kernel port, which is the only crossing between the two slices.
+     * — and checkout receives it through the {@code handover} port, which is the only crossing between the two slices.
      *
      * <p>The refusals happen before the port: nothing selected, a blocked row and an inactive basket are the aggregate's own
      * answers, so a refused handover reaches no port and writes nothing. The totals and the range are computed beforehand only
@@ -241,7 +242,7 @@ class BasketService {
     private Handover recordedFor(BasketEditor basket, Channel channel) {
         Instant now = Instant.now(clock);
         Basket snapshot = basket.toSnapshot();
-        Handover.Totals totals = totalsOf(calculation.calculate(snapshot, channel));
+        Totals totals = totalsOf(calculation.calculate(snapshot, channel));
         HandoverDraft draft = basket.handOver(now, totals);
         Estimate estimate = estimates.latestTo(snapshot.items(), channel, now);
         return sentUnlessRepeated(draft, handoverOf(snapshot, draft, totals, estimate));
@@ -254,7 +255,7 @@ class BasketService {
         return handover;
     }
 
-    private static Handover handoverOf(Basket snapshot, HandoverDraft draft, Handover.Totals totals, Estimate estimate) {
+    private static Handover handoverOf(Basket snapshot, HandoverDraft draft, Totals totals, Estimate estimate) {
         LastHandover identity = draft.identity();
         return new Handover(identity.handoverId(), snapshot.basketId().value(), snapshot.customerId().value(),
                 snapshot.currency(), identity.revision(), identity.createdAt(), identity.contentDigest(),
@@ -347,8 +348,8 @@ class BasketService {
                 snapshot.discount());
     }
 
-    private static Handover.Totals totalsOf(BasketPrice price) {
-        return new Handover.Totals(price.productValue(), price.discountValue(), price.deliveryValue(),
+    private static Totals totalsOf(BasketPrice price) {
+        return new Totals(price.productValue(), price.discountValue(), price.deliveryValue(),
                 price.totalWithDelivery());
     }
 

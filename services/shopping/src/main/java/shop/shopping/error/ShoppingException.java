@@ -1,4 +1,4 @@
-package shop.shopping.kernel;
+package shop.shopping.error;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,8 +10,8 @@ import java.util.List;
  * domain values a caller or an adapter may need, so no caller matches on a message string and no domain error needs its own
  * class (register D48, {@code error-handling.md}).
  *
- * <p>It lives in {@code kernel/} because it is the one package both slices of the context may read: the money type, the
- * basket aggregate and the persistence adapter all refuse with this type, and no slice may name another slice's type.
+ * <p>It lives in {@code error/} because it is one of the shared model packages both slices of the context may read: the money
+ * type, the basket aggregate and the persistence adapter all refuse with this type, and no slice may name another slice's type.
  *
  * <p>It is transport-free: no status code, no header, no HTTP type. The service's error advice maps {@link #error()} to a
  * status and a code and renders {@link #details()} as the offending values.

@@ -17,14 +17,15 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import shop.shopping.HttpFixture;
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.ArchivedBasket;
-import shop.shopping.kernel.BasketArchive;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.HandoverFixture;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.MoneyFixture;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.order.ArchivedBasket;
+import shop.shopping.order.BasketArchive;
+import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverFixture;
+import shop.shopping.money.Money;
+import shop.shopping.money.MoneyFixture;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Totals;
 
 /**
  * Element 11's four routes over the slice's real collaborators, with the five outbound ports of this increment replaced by
@@ -86,7 +87,7 @@ public class CheckoutApiFixture {
         Money unit = new Money(price, MoneyFixture.PLN);
         Handover.Line line = new Handover.Line(HandoverFixture.OFFER_ID, HandoverFixture.SELLER, 1,
                 Availability.available(), unit, Money.zero(MoneyFixture.PLN, Money.Kind.discount), unit);
-        Handover.Totals totals = HandoverFixture.totalsOf(price, 0, HandoverFixture.DELIVERY);
+        Totals totals = HandoverFixture.totalsOf(price, 0, HandoverFixture.DELIVERY);
         return new Handover(BASKET_ID, BASKET_ID, CUSTOMER_ID, MoneyFixture.PLN, revision, HandoverFixture.CREATED_AT,
                 Handover.contentDigestOf(BASKET_ID, CUSTOMER_ID, List.of(line), totals), List.of(line), totals,
                 HandoverFixture.anEstimatedRange());

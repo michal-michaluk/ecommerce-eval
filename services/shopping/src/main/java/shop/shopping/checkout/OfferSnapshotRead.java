@@ -23,7 +23,7 @@ import java.util.List;
  * <ul>
  *   <li>an id the answer <em>omits</em> is answered as {@code removed} with {@code stale: false} — the provider answered and left
  *       the offer out, which is a fact, not a failure (element 08 B-4, RULE-4);</li>
- *   <li>a read that <em>failed</em> is answered per requested id with {@link shop.shopping.kernel.Availability#unreadable()} and
+ *   <li>a read that <em>failed</em> is answered per requested id with {@link shop.shopping.offer.Availability#unreadable()} and
  *       no instant, never as a missing record and never as an exception: a failed read greys a line, it never fails the checkout
  *       (element 08 RULE-3; basket 08 A4 — an observation answers an observation);</li>
  *   <li>an offer that answered carries the price, the discount, the identifiers and the instant together, and the two amounts are

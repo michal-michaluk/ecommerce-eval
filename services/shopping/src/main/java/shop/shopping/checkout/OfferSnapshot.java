@@ -3,8 +3,8 @@ package shop.shopping.checkout;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
 
 /**
  * Element 14 §Port: one offer as the catalogue answered about it — the price it is sold at now, the flattened discount, what it
@@ -26,8 +26,8 @@ import shop.shopping.kernel.Money;
  * together and {@code availability} is {@link Availability#unreadable()} — {@code unavailable} with reason {@code notRead}
  * (element 14 §Failure, D52; basket 08 §Failure mapping: a failed read describes nothing). Zero would be a stated amount
  * ({@link Money} RULE-8) and an amount this port cannot know, so the answer states none, and element 08 keeps the handover's
- * pair for that line (element 08 B-2, RULE-3). {@code availability} is {@code kernel}'s own type, so this port adds no second
- * availability vocabulary and the client renders one.
+ * pair for that line (element 08 B-2, RULE-3). {@code availability} is the {@code offer} package's own type, so this port adds
+ * no second availability vocabulary and the client renders one.
  *
  * @param offerId       the offer this snapshot answers for — the identity a handover row is matched on
  * @param productNumber the catalogue's product identifier, absent when the read did not answer (D39); never blank

@@ -3,7 +3,7 @@ package shop.shopping.basket;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * Element 08's read record: one offer as the catalog answered about it, in the provider's own terms.
@@ -69,7 +69,7 @@ record OfferRecord(
          * The currency guard of an answer the adapter built.
          *
          * <p>A record with two currencies in it is a programming error, so it is refused with a JDK type exactly as an absent
-         * component is, not with {@link shop.shopping.kernel.ShoppingException} — a client never builds this record (the
+         * component is, not with {@link shop.shopping.error.ShoppingException} — a client never builds this record (the
          * {@link Money} split, element 03). {@link BasketItem.LastKnown} keeps its own guard for the document it persists;
          * the two are not redundant, the first protects the boundary and the second protects what is stored.
          */

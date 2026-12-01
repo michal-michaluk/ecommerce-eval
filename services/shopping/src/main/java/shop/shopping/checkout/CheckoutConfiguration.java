@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
 
 /**
  * The checkout slice's wiring, in the shape {@code BasketConfiguration} already has: the deployment's block binds into a

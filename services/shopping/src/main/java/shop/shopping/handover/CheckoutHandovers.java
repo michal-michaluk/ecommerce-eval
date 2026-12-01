@@ -1,12 +1,12 @@
-package shop.shopping.kernel;
+package shop.shopping.handover;
 
 /**
  * Consumer-side contract of the checkout handover: what the basket makes the checkout slice do, asked in the basket's own
  * language (element 09, D32).
  *
- * <p>The port is written in the basket slice's vocabulary and lives in the shared kernel, the one package both slices may
- * read: the checkout slice implements it, the basket slice injects it and never sees a checkout type (DoD25). Its signature is
- * value objects only — the payload and the receipt, never a checkout service, projection or entity.
+ * <p>The port is written in the basket slice's vocabulary and lives in {@code handover/}, among the shared model packages both
+ * slices may read: the checkout slice implements it, the basket slice injects it and never sees a checkout type (DoD25). Its
+ * signature is value objects only — the payload and the receipt, never a checkout service, projection or entity.
  *
  * <p>It is a command, not an event: {@code go to checkout} is the terminal action of the basket screen, so the basket must
  * learn whether checkout took it — an event cannot refuse and its publisher never learns the outcome

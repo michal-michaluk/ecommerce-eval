@@ -5,9 +5,9 @@ import lombok.AllArgsConstructor;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 
 /**
  * One checkout as the only object allowed to change it (element 03): the process that spans the delivery choice, the recipient,

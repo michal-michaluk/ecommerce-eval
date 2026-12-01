@@ -2,8 +2,8 @@ package shop.shopping.checkout;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The one delivery of a checkout — the chosen method with the price it is charged and the single destination it goes to

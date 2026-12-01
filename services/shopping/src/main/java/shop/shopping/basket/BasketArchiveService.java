@@ -3,9 +3,9 @@ package shop.shopping.basket;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import shop.shopping.kernel.ArchivedBasket;
-import shop.shopping.kernel.BasketArchive;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.order.ArchivedBasket;
+import shop.shopping.order.BasketArchive;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The basket slice's side of the one cross-slice port: an accepted order closes the customer's basket, and this service is the

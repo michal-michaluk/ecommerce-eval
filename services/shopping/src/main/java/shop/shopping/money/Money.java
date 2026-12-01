@@ -1,8 +1,10 @@
-package shop.shopping.kernel;
+package shop.shopping.money;
 
 import java.util.Currency;
 import java.util.Locale;
 import java.util.Objects;
+
+import shop.shopping.error.ShoppingException;
 
 /**
  * An amount in one currency — the only representation of money in this service.

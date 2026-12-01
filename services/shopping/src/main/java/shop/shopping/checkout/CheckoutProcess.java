@@ -3,8 +3,8 @@ package shop.shopping.checkout;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
 
 /**
  * The checkout as it is read and as it is stored (element 03, element 15 §Change list): the accepted handover, the two decisions

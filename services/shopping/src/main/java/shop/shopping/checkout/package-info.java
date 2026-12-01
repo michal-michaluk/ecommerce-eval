@@ -8,10 +8,11 @@
  * read the re-pricing needs (14) — behind the HTTP contract of element 11. Today the aggregate and its two stores are here; the
  * calculations, the adapters and the routes arrive element by element.
  *
- * <p>Nothing here is reached from the basket: the only way in is a handover, in process, through {@code kernel}'s
+ * <p>Nothing here is reached from the basket: the only way in is a handover, in process, through the {@code handover}'s
  * {@code CheckoutHandovers}, and the only way out is the {@code BasketArchive} port the basket slice implements (D23). It reads
- * {@code shop.shopping.kernel} — the handover payload, money, the one exception and those two contracts — and it never sees a
- * basket type: the basket slice is package-private and the ArchUnit split keeps this slice closed in both directions (DoD25).
+ * the shared model packages — {@code handover}, {@code money}, {@code order}, {@code offer}, {@code delivery} and {@code error} —
+ * and it never sees a basket type: the basket slice is package-private and the ArchUnit split keeps this slice closed in both
+ * directions (DoD25).
  *
  * <p>Every type a slice owns is package-private ({@code structure.slice-package-private}), so widening one is the boundary breach
  * the compiler would not catch. The store of the last used recipient is keyed by the customer and written only by the

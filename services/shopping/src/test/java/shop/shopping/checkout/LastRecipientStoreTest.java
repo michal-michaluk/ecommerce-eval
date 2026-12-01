@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.HandoverFixture;
+import shop.shopping.handover.HandoverFixture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.checkout.CheckoutProcessFixture.aRecipient;
