@@ -21,7 +21,7 @@ import shop.shopping.offer.Availability;
  * D35).
  *
  * <p>It lives in {@code handover/} because both slices read it and no slice type may cross (element 09 §Recommendations 1,
- * {@code structure.kernel-public}). It is a payload, not a lifecycle: a row is only here because the aggregate already
+ * {@code structure.concept-package-value-objects-only}). It is a payload, not a lifecycle: a row is only here because the aggregate already
  * refused the handover otherwise (HAND-1), and an unselected row is absent rather than zero-quantity. The basket keeps exactly
  * one derived field of it — its own {@code LastHandover} — so a repeat of an unchanged basket never asks checkout again
  * (HAND-4).

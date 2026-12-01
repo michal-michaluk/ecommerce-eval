@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * {@code sharedModelExposed} is the same list, which subtracts nothing: every type the slice itself owns stays unexposed, so
  * {@code modelIsolation} forbids any class outside the slice from touching it. That one predicate is what forbids a shared model
  * type reaching back into the slice, which {@code sharedModelDependsOnNoSlice} states directly — and the two slices are closed
- * against each other the same way, in both directions (DoD25, {@code archunit.kernel-isolation-access}).
+ * against each other the same way, in both directions (DoD25, {@code archunit.shared-model-isolation-access}).
  *
  * <p>The shared model packages expose all of themselves by design, so a {@code modelIsolation} of their own would filter every
  * one of their classes out and check nothing; the direction that bites is the one {@code sharedModelDependsOnNoSlice} states, and

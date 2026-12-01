@@ -7,7 +7,7 @@ import java.util.Objects;
  * produced it is stale.
  *
  * <p>It lives in {@code offer/} because the handover payload crosses into the checkout slice and both slices may only share
- * the shared model packages (element 09 §Recommendations 1, {@code structure.kernel-public}). It is data — the basket
+ * the shared model packages (element 09 §Recommendations 1, {@code structure.concept-package-value-objects-only}). It is data — the basket
  * never re-derives it, because a second derivation is a second opinion about the same offer (element 06 §Recommendations 2).
  *
  * <p>{@code stale} alone never blocks: a row is {@code available} with {@code stale: true} when the offer answered and only

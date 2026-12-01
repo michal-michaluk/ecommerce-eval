@@ -27,7 +27,7 @@ import shop.shopping.money.Money;
  * — the deferred algorithm (issue #71) may replace the range; what it must keep is this shape.
  *
  * <p>It lives in {@code delivery/} because it is part of the handover payload: the basket composes it, the checkout slice reads
- * it, and no slice type may cross (element 09 §Recommendations 1, {@code structure.kernel-public}).
+ * it, and no slice type may cross (element 09 §Recommendations 1, {@code structure.concept-package-value-objects-only}).
  *
  * @param kind   whether there is a range to render
  * @param from   the first day of the inclusive range, absent when {@code kind} is {@link Kind#unknown}
