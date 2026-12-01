@@ -450,6 +450,12 @@ class OrderCompositionTest {
                 String nip,
                 RecipientAddress address) {
 
+            public Row {
+                productNumbers = List.copyOf(productNumbers);
+                names = List.copyOf(names);
+                quantities = List.copyOf(quantities);
+            }
+
             @Override
             public String toString() {
                 return name;

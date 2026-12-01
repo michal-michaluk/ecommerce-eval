@@ -68,7 +68,7 @@ class ArchitectureTest {
 
     @ArchTest
     public static final ArchRule checkoutAdaptersDependencies =
-            ArchitectureDescription.adaptersDependencies(CHECKOUT, sharedKernelUsed).allowEmptyShould(true);
+            ArchitectureDescription.adaptersDependencies(CHECKOUT, sharedKernelUsed);
 
     @ArchTest
     public static final ArchRule checkoutServicesDependencies =
@@ -76,11 +76,11 @@ class ArchitectureTest {
 
     @ArchTest
     public static final ArchRule checkoutModelDependencies =
-            ArchitectureDescription.modelDependencies(CHECKOUT, sharedKernelUsed).allowEmptyShould(true);
+            ArchitectureDescription.modelDependencies(CHECKOUT, sharedKernelUsed);
 
     @ArchTest
     public static final ArchRule checkoutAdaptersIsolation =
-            ArchitectureDescription.adaptersIsolation(CHECKOUT).allowEmptyShould(true);
+            ArchitectureDescription.adaptersIsolation(CHECKOUT);
 
     @ArchTest
     public static final ArchRule checkoutServicesIsolation =
@@ -88,7 +88,7 @@ class ArchitectureTest {
 
     @ArchTest
     public static final ArchRule checkoutModelIsolation =
-            ArchitectureDescription.modelIsolation(CHECKOUT, sharedKernelExposed).allowEmptyShould(true);
+            ArchitectureDescription.modelIsolation(CHECKOUT, sharedKernelExposed);
 
     @ArchTest
     public static final ArchRule kernelModelIsolation =
