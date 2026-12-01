@@ -104,4 +104,4 @@ through the same code the routes use, so the behaviour is the deployed one even 
 it. Each specification's own evidence report states which halves of which rows are observed and which are
 inferences, and this guide does not repeat a claim the report does not make.
 
-<!-- evidence: docs/specs/basket/prove-of-done.md:58-59, docs/specs/checkout/prove-of-done.md:125-131 -->
+<!-- evidence: docs/specs/basket/prove-of-done.md:58-59, docs/specs/checkout/prove-of-done.md:113-116 -->

@@ -158,7 +158,7 @@ exists in this increment.
 only when that store is empty what the CRM still knows. A prefill is a form, not a saved fact — it is never
 stored, and the guard judges what the checkout **holds**.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:279-303, services/shopping/src/main/java/shop/shopping/checkout/RecipientPrefill.java:15-31 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:280-304, services/shopping/src/main/java/shop/shopping/checkout/RecipientPrefill.java:15-31 -->
 
 **Re-pricing and difference** — the checkout re-reads every selected offer and answers the price now against
 the price the basket showed, then three movements: product value, delivery and total, each `same`, `cheaper` or

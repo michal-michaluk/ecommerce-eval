@@ -180,7 +180,7 @@ computes a discount: the strike is a stated amount, and `oszczędzasz` is its di
 **Internal data fetched** — the checkout's own row and one batched offer read; the price charged is the one
 copied at the choice, so a configuration change afterwards cannot move a total nobody re-chose.
 
-<!-- evidence: docs/specs/checkout/log.md:28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:30-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:230-249 -->
+<!-- evidence: docs/specs/checkout/log.md:28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:30-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:231-250 -->
 
 ### 3.14 Only a configured method is offered, and only a feasible one may be chosen
 

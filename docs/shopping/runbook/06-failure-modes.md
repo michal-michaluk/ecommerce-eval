@@ -125,7 +125,7 @@ a recipient is not a contradiction: the form shows the last used recipient, and 
 checkout **holds** — the customer has to save it. If the reason is `OFFER_DETAILS_MISSING` for every checkout,
 the catalogue fixture or the offer read is the failing dependency, not the customer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:11-21, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:30-33, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:305-310 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:11-21, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:30-33, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:306-311 -->
 
 ### 6.11 A `PATCH` answers `422 CHECKOUT_NOT_OPEN`
 

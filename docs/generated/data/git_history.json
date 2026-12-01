@@ -1,14 +1,15 @@
 {
-  "commits_read": 15,
+  "commits_read": 56,
   "quality": {
-    "conventional": 15,
+    "conventional": 56,
     "conventional_share": 1.0,
     "counts": {
       "chore": 5,
-      "docs": 1,
-      "feat": 7,
-      "fix": 1,
-      "refactor": 1
+      "docs": 3,
+      "feat": 39,
+      "fix": 6,
+      "refactor": 1,
+      "test": 2
     },
     "dropped": {},
     "non_conventional": 0,
@@ -16,10 +17,502 @@
     "other": 0,
     "other_share": 0.0,
     "path_classified": 0,
-    "rows": 15
+    "rows": 56
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "fix",
+      "change": "close the closing review's must-fix findings",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:4c55cbc50cf6604855f91779b4fe99e22ff82b6c"
+      ],
+      "ref": {
+        "sha": "4c55cbc"
+      },
+      "scope": "."
+    },
+    {
+      "category": "docs",
+      "change": "the checkout acceptance scenarios and the chaptered recording",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:805083299000d95ab92bd7d12472de5eeddc2278"
+      ],
+      "ref": {
+        "sha": "8050832"
+      },
+      "scope": "."
+    },
+    {
+      "category": "fix",
+      "change": "prefill the recipient on the read and stabilise the fakes",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:391516a68a9e241fadb8283e5d7194dae67f339a"
+      ],
+      "ref": {
+        "sha": "391516a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "close the build-side gates without loosening them",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:a4009a4cdb23812518dd414c26885cbc9b3dc81e"
+      ],
+      "ref": {
+        "sha": "a4009a4"
+      },
+      "scope": "."
+    },
+    {
+      "category": "fix",
+      "change": "make the 24-step contract pass on the cluster",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:f6431c4a892939e836aa380dedfe6b99da544a64"
+      ],
+      "ref": {
+        "sha": "f6431c4"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the checkout contract runner and the fault profiles",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:2db137cb456a1cddc2c57a7518ee7a9ea4026d40"
+      ],
+      "ref": {
+        "sha": "2db137c"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the four HTTP routes and the guarded confirm",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:3bc724ecc892685abaa1656762ed99c01c119628"
+      ],
+      "ref": {
+        "sha": "3bc724e"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the outbound order handover to fulfilment",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:44b98eba9d4d0708e127c1ef7985bc813b3a439c"
+      ],
+      "ref": {
+        "sha": "44b98eb"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the terminal guard with ordered reasons and component paths",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:507bd6143cdb8fd91dcf4939c1ba2433a8dd4968"
+      ],
+      "ref": {
+        "sha": "507bd61"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "compose the immutable order and its content identity",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:be35bf715e67d80713992262067674979772ccab"
+      ],
+      "ref": {
+        "sha": "be35bf7"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the delivery methods policy and its fixture",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:2489ba71b7896161bde94097b7d2afbc15db6e04"
+      ],
+      "ref": {
+        "sha": "2489ba7"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "re-price the handover and report the difference",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:ea2d0514c66d636ad311b40073c6f43a64953baa"
+      ],
+      "ref": {
+        "sha": "ea2d051"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the durable handover intake",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:0b9f1808575b2e9158d3e0852b94037997966aed"
+      ],
+      "ref": {
+        "sha": "0b9f180"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the CRM port and its best-effort fixture",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:14ce471547bc10848987a1bcc6924792cd9a2610"
+      ],
+      "ref": {
+        "sha": "14ce471"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the offer snapshot read port and its seeded fake",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:bababbf963e6c067b12c4959aa4b62ebe667a92e"
+      ],
+      "ref": {
+        "sha": "bababbf"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the payment confirmation port and its deterministic fake",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:a20d31a0d01791ff183c8a7f7c142350bd8ade51"
+      ],
+      "ref": {
+        "sha": "a20d31a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the configured delivery catalogue",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:8093ce217ab54dab95ac5493d90afb6874e095af"
+      ],
+      "ref": {
+        "sha": "8093ce2"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the checkout process, its two tables and the slice configuration",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:0e0769594a0c8f22c20e8008b679157dc7736a9e"
+      ],
+      "ref": {
+        "sha": "0e07695"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "answer the checkout vocabulary from the one advice",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:fc21030081da751ed2fdada3c80f4a9acfe171a2"
+      ],
+      "ref": {
+        "sha": "fc21030"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "archive the basket through the kernel port",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:6274b158cb31693e7c4191c5d8a1c270303f296f"
+      ],
+      "ref": {
+        "sha": "6274b15"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the checkout vocabulary and the basket-archive port",
+      "date": "2026-11-30",
+      "evidence": [
+        "git:ce35f8674cef4c898536a86374b79b8984033095"
+      ],
+      "ref": {
+        "sha": "ce35f86"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the 400 contract, and the risks the branch review ranked",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:bddf899d320b3e2f4551d6e6cb411802ffe55af8"
+      ],
+      "ref": {
+        "sha": "bddf899"
+      },
+      "scope": "."
+    },
+    {
+      "category": "docs",
+      "change": "correct the drifts the branch review found",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:e52c9c5fef137afaf26ab1db45ceefd69ab0c95c"
+      ],
+      "ref": {
+        "sha": "e52c9c5"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "a seeded fault makes the failed-read path reachable",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:2251d784b1dc638c147efc418d1cd2775eaa4b61"
+      ],
+      "ref": {
+        "sha": "2251d78"
+      },
+      "scope": "."
+    },
+    {
+      "category": "fix",
+      "change": "delete a gate that ran zero tests, and make the rows match reality",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:e5dc47e92fa16184ee728fb2ab047911b5b0a9d1"
+      ],
+      "ref": {
+        "sha": "e5dc47e"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "close the coverage holes, and make the gates bite harder",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:edc186a51e4d158e3332e8d5800b3cd17dbe8dd0"
+      ],
+      "ref": {
+        "sha": "edc186a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the contract passes — 24/24 against the cluster",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:a94ef76662a9c4d8dff2e1d205ac54332849d090"
+      ],
+      "ref": {
+        "sha": "a94ef76"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "one command runs the basket contract against the cluster",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:4af31495d3b7550f500708cbf577affb5d966efd"
+      ],
+      "ref": {
+        "sha": "4af3149"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "ownership and the pull on every answering route",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:1226f54f164a53003f5849e8a40e36b18885e90f"
+      ],
+      "ref": {
+        "sha": "1226f54"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the basket HTTP API — six routes against the contract of record",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:873d0ee07fdef8260a685bc2c78056aa97ee1dfb"
+      ],
+      "ref": {
+        "sha": "873d0ee"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "checkout handover — an in-process command keyed by basketId",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:ffe1838917996ee773ab577fabd467951d399ae8"
+      ],
+      "ref": {
+        "sha": "ffe1838"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the offer read path and the observation it applies",
+      "date": "2026-11-27",
+      "evidence": [
+        "git:f19e18a8a269aad0a48780a45ae9015ad07543b8"
+      ],
+      "ref": {
+        "sha": "f19e18a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "BasketDeliveryEstimate — a fixed range behind an interface",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:74445cae477123a11a92df6fc5b8c460b99d8e5b"
+      ],
+      "ref": {
+        "sha": "74445ca"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "OfferAvailabilityDecision — the three outcomes, fail-closed",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:79c48017c9ccf610ce83b6df8ccc6a18f146632c"
+      ],
+      "ref": {
+        "sha": "79c4801"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "BasketPriceCalculation — what the selection costs",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:15b9bfb4c11aaa9ab0151c1c0336eb35c5971d26"
+      ],
+      "ref": {
+        "sha": "15b9bfb"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "BasketEditor — the basket aggregate and its document",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:347908fcbfea2c7b1ac1629322c8065a61d1398c"
+      ],
+      "ref": {
+        "sha": "347908f"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the customer identity, realm shopping",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:3dc9e0cde67bdcc42786d2d7a19a6c76b3eed144"
+      ],
+      "ref": {
+        "sha": "3dc9e0c"
+      },
+      "scope": "."
+    },
+    {
+      "category": "fix",
+      "change": "stop Money from teaching the discount double count",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:ff4123013c873709b6f7146c441f0b4d5c161f46"
+      ],
+      "ref": {
+        "sha": "ff41230"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "Money — exact amounts in one fine unit",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:322294607a3bd79463416ecfc765e3248f14c868"
+      ],
+      "ref": {
+        "sha": "3222946"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "scaffold the service from the java-spring blueprint",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:69137f4059ffed3d7ea2416af2085fd20f9691b7"
+      ],
+      "ref": {
+        "sha": "69137f4"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "run catalog and fulfillment as two apps in one shop cluster",
+      "date": "2026-11-26",
+      "evidence": [
+        "git:263dcff397cbcf2c886045a7f1dcdee10efe2914"
+      ],
+      "ref": {
+        "sha": "263dcff"
+      },
+      "scope": "."
+    },
     {
       "category": "fix",
       "change": "review blockers — orders-list facts, order identity, registration",

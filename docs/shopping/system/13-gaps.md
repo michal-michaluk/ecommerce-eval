@@ -43,7 +43,7 @@ amended in D56 to say so; no golden covers the prefilled body, and the contract 
 database because the runner deletes the ordering customer's row first. Closing it needs a contract step that
 reads a checkout whose store holds a recipient, which is a change to the scenario and not to this document.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:279-303, docs/specs/checkout/log.md:91, docs/specs/checkout/prove-of-done.md:118-124 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:280-304, docs/specs/checkout/log.md:91, docs/specs/checkout/prove-of-done.md:99-104 -->
 
 **GAP-6 — Two route summaries in the source render their path wrongly.** The Javadoc of two basket routes
 embeds an inline code tag around a path that itself contains braces, so the tag closes inside the path and

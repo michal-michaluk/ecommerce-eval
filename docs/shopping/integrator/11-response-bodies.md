@@ -158,7 +158,7 @@ Two facts about this body a client will otherwise get wrong. `order` and `delive
 `recipient` block shows: `missing[]` describes what the checkout **holds**, not what the form displays, so a
 prefilled recipient sits beside `missing: ["recipient"]` until the customer saves it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:279-303, docs/specs/checkout/log.md:92 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:280-304, docs/specs/checkout/log.md:92 -->
 
 ### 15.8 A repriced line and a delivery option
 

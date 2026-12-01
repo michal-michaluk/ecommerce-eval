@@ -1,13 +1,13 @@
 {
-  "commits_read": 54,
+  "commits_read": 56,
   "quality": {
-    "conventional": 54,
+    "conventional": 56,
     "conventional_share": 1.0,
     "counts": {
       "chore": 5,
-      "docs": 2,
+      "docs": 3,
       "feat": 39,
-      "fix": 5,
+      "fix": 6,
       "refactor": 1,
       "test": 2
     },
@@ -17,10 +17,34 @@
     "other": 0,
     "other_share": 0.0,
     "path_classified": 0,
-    "rows": 54
+    "rows": 56
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "fix",
+      "change": "close the closing review's must-fix findings",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:4c55cbc50cf6604855f91779b4fe99e22ff82b6c"
+      ],
+      "ref": {
+        "sha": "4c55cbc"
+      },
+      "scope": "."
+    },
+    {
+      "category": "docs",
+      "change": "the checkout acceptance scenarios and the chaptered recording",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:805083299000d95ab92bd7d12472de5eeddc2278"
+      ],
+      "ref": {
+        "sha": "8050832"
+      },
+      "scope": "."
+    },
     {
       "category": "fix",
       "change": "prefill the recipient on the read and stabilise the fakes",

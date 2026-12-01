@@ -11,7 +11,7 @@ the basket side, the subject alone on the checkout side — and loads the aggreg
 answers somebody else's aggregate exactly as one that does not exist. A stranger's id is a `404`, never a
 `403`: a `403` would confirm that the id exists.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:17-38, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:367-377, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:504-508 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/Caller.java:17-38, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:367-377, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:495-499 -->
 
 The channel claim is the one place where an unrecognised value is not an error: only the literal `smart`
 (in any case) makes the caller a SMART customer, and an absent, misspelled or unknown claim is the
