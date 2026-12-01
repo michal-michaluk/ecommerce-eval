@@ -2,6 +2,8 @@ package shop.shopping.checkout;
 
 import java.util.Optional;
 
+import shop.shopping.customer.Recipient;
+
 /**
  * The customer's last used recipient, keyed by {@code customerId} — D14's "reused on the next visit", and element 05 RULE-1's
  * second key beside the {@link CheckoutProcessRepository}'s basket.

@@ -5,10 +5,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import shop.shopping.delivery.DeliveryMethod;
 import shop.shopping.offer.Availability;
 import shop.shopping.handover.Handover;
 import shop.shopping.money.Money;
 import shop.shopping.money.Totals;
+import shop.shopping.offer.OfferSnapshot;
 
 /**
  * Element 08: the re-pricing of an accepted handover against the offer read — a pure, stateless calculation that stores nothing,
@@ -60,7 +62,7 @@ final class CheckoutRepricing {
         List<RepricedLine> lines = handover.selection().stream()
                 .map(line -> repricedLineOf(line, reads.get(line.offerId()), handover.currency()))
                 .toList();
-        Repricing.Totals totals = totalsOf(handover, lines, chosenMethod);
+        Totals totals = totalsOf(handover, lines, chosenMethod);
         return new Repricing(lines, totals, differenceOf(totals, handover.totals()), blockedOf(lines));
     }
 
@@ -96,15 +98,15 @@ final class CheckoutRepricing {
                 RepricedLine.State.unavailable);
     }
 
-    private static Repricing.Totals totalsOf(Handover handover, List<RepricedLine> lines, DeliveryMethod chosenMethod) {
+    private static Totals totalsOf(Handover handover, List<RepricedLine> lines, DeliveryMethod chosenMethod) {
         Money productValue = lines.stream().map(RepricedLine::lineTotal)
                 .reduce(Money.zero(handover.currency()), Money::plus);
         Money delivery = chosenMethod == null ? handover.totals().delivery() : chosenMethod.price();
-        return new Repricing.Totals(productValue, handover.totals().discountValue(), delivery,
+        return new Totals(productValue, handover.totals().discountValue(), delivery,
                 productValue.plus(delivery));
     }
 
-    private static Difference differenceOf(Repricing.Totals repriced, Totals handover) {
+    private static Difference differenceOf(Totals repriced, Totals handover) {
         return new Difference(
                 Difference.Movement.between(repriced.productValue(), handover.productValue()),
                 Difference.Movement.between(repriced.delivery(), handover.delivery()),

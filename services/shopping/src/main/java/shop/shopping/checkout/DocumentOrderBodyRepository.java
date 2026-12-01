@@ -1,5 +1,6 @@
 package shop.shopping.checkout;
 
+import shop.shopping.order.Order;
 import shop.shopping.tools.JsonConfiguration;
 
 /**

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import shop.shopping.delivery.DeliveryMethod;
+
 /**
  * The delivery catalogue the deployment configures (element 04, D3, D47) — {@link DeliveryMethods} over the entries
  * {@link CheckoutConfiguration} read from the {@code checkout.delivery.*} block, the shipped entries being

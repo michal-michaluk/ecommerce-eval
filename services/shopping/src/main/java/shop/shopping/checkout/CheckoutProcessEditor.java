@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import java.time.Instant;
 import java.util.Objects;
 
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.DeliveryChoice;
 import shop.shopping.handover.Handover;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;

@@ -1,9 +1,9 @@
-package shop.shopping.checkout;
+package shop.shopping.customer;
 
 import java.util.Objects;
 
 /**
- * Element 13 §{@code Contact}: what {@link CustomerData#updateCustomerData} writes — the recipient's name, phone and address, all
+ * Element 13 §{@code Contact}: what {@code CustomerData#updateCustomerData} writes — the recipient's name, phone and address, all
  * three required, and <strong>nothing else</strong>.
  *
  * <p>The invoicing flag, {@code buyerName} and {@code nip} are deliberately absent (D12): they are captured and carried to the
@@ -15,9 +15,9 @@ import java.util.Objects;
  * @param phone   the recipient's phone, non-blank and unchecked for format
  * @param address the recipient's address as four components (D40)
  */
-record Contact(String name, String phone, CustomerAddress address) {
+public record Contact(String name, String phone, Address address) {
 
-    Contact {
+    public Contact {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("a contact states no name");
         }

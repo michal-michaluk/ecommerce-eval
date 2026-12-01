@@ -13,7 +13,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import shop.shopping.customer.Address;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.order.Intake;
+import shop.shopping.order.Order;
+import shop.shopping.order.OrderDelivery;
+import shop.shopping.order.OrderInvoicing;
+import shop.shopping.order.OrderLine;
+import shop.shopping.order.OrderLocation;
+import shop.shopping.order.OrderPayment;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
@@ -272,7 +280,7 @@ final class FulfilmentOrderIntakeClient implements OrderIntake {
          * @param address the postal address, present exactly when the kind is {@code ADDRESS}
          */
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        record Location(String kind, String pointId, RecipientAddress address) {
+        record Location(String kind, String pointId, Address address) {
 
             static Location of(OrderLocation location) {
                 return new Location(location.kind().name(), location.pointId(), location.address());

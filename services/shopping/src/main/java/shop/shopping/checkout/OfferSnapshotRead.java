@@ -2,6 +2,8 @@ package shop.shopping.checkout;
 
 import java.util.List;
 
+import shop.shopping.offer.OfferSnapshot;
+
 /**
  * Element 14 §Port: the read through which this slice learns what an offer costs <strong>now</strong>, what it is called and
  * what product number it carries — the input of element 08's re-pricing (D31, basket HAND-5) and of the order composition

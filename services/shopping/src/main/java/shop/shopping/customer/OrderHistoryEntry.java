@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.customer;
 
 import java.time.Instant;
 
@@ -19,16 +19,16 @@ import java.time.Instant;
  * @param orderHash the order's identity, the value fulfilment keys intake on (element 12)
  * @param state     one of the CRM's three labels
  */
-record OrderHistoryEntry(Instant placedAt, String orderHash, State state) {
+public record OrderHistoryEntry(Instant placedAt, String orderHash, State state) {
 
     /** The CRM's own three labels — not fulfilment's seven states (element 13 §{@code CustomerProfile}). */
-    enum State {
+    public enum State {
         reported,
         processing,
         delivered
     }
 
-    OrderHistoryEntry {
+    public OrderHistoryEntry {
         if (placedAt == null) {
             throw new IllegalArgumentException("a history entry states no placedAt");
         }

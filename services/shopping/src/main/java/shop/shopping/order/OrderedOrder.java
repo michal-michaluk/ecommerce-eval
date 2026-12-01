@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
 import java.time.Instant;
 import java.util.List;
@@ -7,7 +7,7 @@ import java.util.Objects;
 import shop.shopping.money.Money;
 
 /**
- * Element 13 §{@code OrderedOrder}: the order {@link CustomerData#ordered} reports, so a CRM-side support question can be answered
+ * Element 13 §{@code OrderedOrder}: the order {@code CustomerData#ordered} reports, so a CRM-side support question can be answered
  * from either system.
  *
  * <p>{@code orderHash} is the same identity fulfilment keys intake on, {@code placedAt} is the instant the guarded action passed,
@@ -24,9 +24,9 @@ import shop.shopping.money.Money;
  * @param lines        what was bought, one entry per line of the order
  * @param total        the amount the customer paid, as checkout computed it — the only money here (Q18)
  */
-record OrderedOrder(String orderHash, Instant placedAt, String processingId, List<OrderedLine> lines, Money total) {
+public record OrderedOrder(String orderHash, Instant placedAt, String processingId, List<OrderedLine> lines, Money total) {
 
-    OrderedOrder {
+    public OrderedOrder {
         ensureStated(orderHash, "orderHash");
         ensureStated(processingId, "processingId");
         Objects.requireNonNull(placedAt, "placedAt");

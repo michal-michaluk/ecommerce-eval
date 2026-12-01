@@ -9,6 +9,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import shop.shopping.checkout.OrderCompositionTest.OrderFixture;
+import shop.shopping.order.Order;
+import shop.shopping.order.OrderLine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

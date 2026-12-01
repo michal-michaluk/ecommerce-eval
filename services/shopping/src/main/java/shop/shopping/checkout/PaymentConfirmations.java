@@ -1,5 +1,8 @@
 package shop.shopping.checkout;
 
+import shop.shopping.payment.PaymentConfirmation;
+import shop.shopping.payment.PaymentRequest;
+
 /**
  * Element 07 §The port: the checkout declares the confirmation it needs, an adapter in this slice answers it (D15).
  *

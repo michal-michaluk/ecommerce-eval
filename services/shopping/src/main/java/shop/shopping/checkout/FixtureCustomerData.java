@@ -5,7 +5,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.Contact;
+import shop.shopping.customer.CustomerProfile;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.order.OrderedOrder;
 
 /**
  * Element 13 §Fixture adapter: the one implementation of {@link CustomerData} this increment has, because no CRM schema exists
@@ -39,7 +43,7 @@ final class FixtureCustomerData implements CustomerData {
 
     private static final Map<String, CustomerProfile> SEEDS = Map.of(
             A_KNOWN_CUSTOMER, new CustomerProfile("Celina Klient", "+48504773082",
-                    new CustomerAddress("Żwirki i Wigury 7/9", "54-621", "Wrocław", "PL"), List.of()),
+                    new Address("Żwirki i Wigury 7/9", "Wrocław", "54-621", "PL"), List.of()),
             A_CUSTOMER_NOBODY_KNOWS, CustomerProfile.nobody());
 
     private final Fault fault;

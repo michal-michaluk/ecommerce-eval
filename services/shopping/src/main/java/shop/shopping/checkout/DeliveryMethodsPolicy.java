@@ -1,5 +1,8 @@
 package shop.shopping.checkout;
 
+import shop.shopping.delivery.MethodRequest;
+import shop.shopping.delivery.MethodVerdicts;
+
 /**
  * Element 09's decision: for every offered delivery method, can it carry <em>this</em> checkout's content to <em>this</em>
  * destination? (D4, D10, D21)

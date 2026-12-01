@@ -5,7 +5,13 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.util.List;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.Recipient;
+import shop.shopping.customer.RecipientPrefill;
+import shop.shopping.delivery.DeliveryMethodKind;
 import shop.shopping.money.Money;
+import shop.shopping.money.Totals;
+import shop.shopping.order.OrderLocation;
 
 /**
  * The one wire shape of element 11 §1: the whole checkout in one answer, so the page renders from a single payload instead of
@@ -13,7 +19,7 @@ import shop.shopping.money.Money;
  *
  * <p><strong>Each block is the type that already owns it.</strong> {@code lines[]} is element 08's {@link RepricedLine}, whose ten
  * components are exactly the wire's and whose {@code state} is its own {@code repriced | stale | unavailable}; {@code
- * repricedTotals} is element 08's {@link Repricing.Totals}, never the handover's, and {@code difference} is its {@link Difference}
+ * repricedTotals} is element 08's {@link Totals}, never the handover's, and {@code difference} is its {@link Difference}
  * projected into the one shape the wire reduces to two fields ({@link DifferenceView}) — the client greys what is stale and re-decides
  * nothing (element 08 RULE-2, element 03 RULE-5). {@code order} is the frozen order
  * reference element 02's card renders, and it is <strong>explicitly {@code null} while {@code open}</strong>, as {@code paidTotal},
@@ -49,7 +55,7 @@ record CheckoutView(
         long revision,
         String currency,
         List<RepricedLine> lines,
-        Repricing.Totals repricedTotals,
+        Totals repricedTotals,
         Money paidTotal,
         OrderView order,
         DifferenceView difference,
@@ -165,7 +171,7 @@ record CheckoutView(
      * @param address the postal address, present exactly when the kind is {@code ADDRESS}
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record LocationView(OrderLocation.Kind kind, String pointId, RecipientAddress address) {
+    record LocationView(OrderLocation.Kind kind, String pointId, Address address) {
     }
 
     /**
@@ -182,7 +188,7 @@ record CheckoutView(
      * @param address the one address that serves delivery and invoicing (rule 6)
      * @param invoice whether a document is wanted and, then, the buyer's name and tax id (D12)
      */
-    record RecipientView(String name, String phone, RecipientAddress address, InvoicingView invoice) {
+    record RecipientView(String name, String phone, Address address, InvoicingView invoice) {
 
         static RecipientView of(Recipient recipient) {
             return new RecipientView(recipient.name(), recipient.phone(), recipient.address(), invoicingOf(recipient));

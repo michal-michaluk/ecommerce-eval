@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
 /**
  * Fulfilment's answer to an accepted order: the processing it opened, the state that processing is in, and whether this call
@@ -14,5 +14,5 @@ package shop.shopping.checkout;
  * @param state        fulfilment's own state name, {@code pending} in this increment
  * @param duplicate    whether the order already existed, {@code false} for a processing this call created
  */
-record Intake(String processingId, String state, boolean duplicate) {
+public record Intake(String processingId, String state, boolean duplicate) {
 }

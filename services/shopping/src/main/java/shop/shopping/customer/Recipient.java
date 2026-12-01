@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.customer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,8 +8,8 @@ import shop.shopping.error.ShoppingException;
 
 /**
  * The recipient of the parcel — who receives it and, behind a flag, who the buyer is (element 05, D14): one name, one phone and
- * one {@link RecipientAddress}, replaced whole by every edit and reused on the next visit through the
- * {@link LastRecipientStore} of the customer (RULE-1).
+ * one {@link Address}, replaced whole by every edit and reused on the next visit through the
+ * {@code LastRecipientStore} of the customer (RULE-1).
  *
  * <p>It never travels in the handover, so a newer revision never touches it (RULE-7, D24), and it is the checkout's own data —
  * the CRM is one source of a prefill, never the owner (D11). Its receiver name and phone reach the order only as the consumer's
@@ -20,9 +20,9 @@ import shop.shopping.error.ShoppingException;
  * @param address    the one address that serves delivery and invoicing (RULE-6)
  * @param invoicing  whether a document is wanted and, then, the buyer's name and tax id (RULE-4, RULE-5)
  */
-record Recipient(String name, String phone, RecipientAddress address, Invoicing invoicing) {
+public record Recipient(String name, String phone, Address address, Invoicing invoicing) {
 
-    Recipient {
+    public Recipient {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(phone, "phone");
         Objects.requireNonNull(address, "address");
@@ -44,7 +44,7 @@ record Recipient(String name, String phone, RecipientAddress address, Invoicing 
      * @param buyerName the company the invoice is issued to, absent unless {@code needed}
      * @param nip       the tax id, absent unless {@code needed} — no checksum, no VAT (D12)
      */
-    record Invoicing(boolean needed, String buyerName, String nip) {
+    public record Invoicing(boolean needed, String buyerName, String nip) {
 
         private static final String BUYER_NAME_MISSING = "INVOICING_BUYER_NAME_MISSING";
 
@@ -54,7 +54,7 @@ record Recipient(String name, String phone, RecipientAddress address, Invoicing 
 
         private static final String NIP_PATH = "invoice.nip";
 
-        Invoicing {
+        public Invoicing {
             if (!needed) {
                 buyerName = null;
                 nip = null;
@@ -64,7 +64,7 @@ record Recipient(String name, String phone, RecipientAddress address, Invoicing 
         }
 
         /** Whether the order carries a tax id — the only component of it that may be absent (element 06 RULE-9). */
-        boolean isInvoiced() {
+        public boolean isInvoiced() {
             return needed;
         }
 

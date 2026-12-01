@@ -1,5 +1,9 @@
 package shop.shopping.checkout;
 
+import shop.shopping.customer.Contact;
+import shop.shopping.customer.CustomerProfile;
+import shop.shopping.order.OrderedOrder;
+
 /**
  * Element 13 §Port: the customer record this slice reads the recipient from, writes the contact data to, and reports the placed
  * order to — three operations and no fourth, the names fixed by the board and nothing else about them (D11).

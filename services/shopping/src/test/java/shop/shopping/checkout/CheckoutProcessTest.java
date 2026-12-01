@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.RecordComponent;
 import java.util.Arrays;
 
+import shop.shopping.customer.Recipient;
 import shop.shopping.handover.Handover;
 import shop.shopping.handover.HandoverFixture;
 import shop.shopping.money.MoneyFixture;

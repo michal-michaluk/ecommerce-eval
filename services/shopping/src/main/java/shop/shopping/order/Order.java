@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import shop.shopping.customer.Address;
 import shop.shopping.error.ShoppingException;
 
 /**
@@ -52,7 +53,7 @@ import shop.shopping.error.ShoppingException;
  * @param payment   the confirmation's method code and nothing else (D22)
  * @param invoicing the buyer, the optional tax id and the one address (RULE-9, RULE-10)
  */
-record Order(
+public record Order(
         String orderHash,
         Instant placedAt,
         List<OrderLine> lines,
@@ -68,14 +69,14 @@ record Order(
 
     private static final String ABSENT = "-";
 
-    Order {
+    public Order {
         List<String> missing = missingPartsOf(placedAt, lines, delivery, payment, invoicing);
         if (orderHash != null && orderHash.isBlank()) {
             missing.add("orderHash");
         }
         ensureNothingIsMissing(missing);
         placedAt = placedAt.truncatedTo(ChronoUnit.MICROS);
-        lines = ascendingAndOnePerProduct(lines);
+        lines = List.copyOf(ascendingAndOnePerProduct(lines));
         orderHash = orderHash == null ? digestOf(placedAt, lines, delivery, payment, invoicing) : orderHash;
     }
 
@@ -94,7 +95,7 @@ record Order(
      * @param invoicing the buyer, the optional tax id and the one address
      * @return the document with the digest of its own content
      */
-    static Order minted(Instant placedAt, List<OrderLine> lines, OrderDelivery delivery, OrderPayment payment,
+    public static Order minted(Instant placedAt, List<OrderLine> lines, OrderDelivery delivery, OrderPayment payment,
             OrderInvoicing invoicing) {
         return new Order(null, placedAt, lines, delivery, payment, invoicing);
     }
@@ -150,7 +151,7 @@ record Order(
                 .toList());
     }
 
-    private static String address(String name, RecipientAddress address) {
+    private static String address(String name, Address address) {
         return address == null
                 ? record(name, null, null, null, null)
                 : record(name, address.street(), address.city(), address.postalCode(), address.country());
@@ -192,7 +193,7 @@ record Order(
         return missing;
     }
 
-    private static void addMissingComponents(List<String> missing, RecipientAddress address, String path) {
+    private static void addMissingComponents(List<String> missing, Address address, String path) {
         addIf(missing, address == null, path);
         if (address != null) {
             addIf(missing, isBlank(address.street()), path + ".street");

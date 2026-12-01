@@ -18,11 +18,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * The shared-model/slice boundary of the shopping context, executable.
  *
- * <p>The context is one root package split in two directions: {@code money}, {@code offer}, {@code delivery}, {@code handover},
- * {@code order} and {@code error} are the jointly owned, immutable and public model every slice reads — an amount, an offer's
- * availability, a delivery range, the handover payload with its two handover contracts, the archive port and the service's one
- * exception — and {@code basket} and {@code checkout} are the two vertical slices (D5). The six shared rule factories are
- * instantiated once per package.
+ * <p>The context is one root package split in two directions: {@code money}, {@code offer}, {@code delivery}, {@code customer},
+ * {@code payment}, {@code handover}, {@code order} and {@code error} are the jointly owned, immutable and public model every slice
+ * reads — an amount and its four-amount totals, an offer's availability and its snapshot, a delivery range and its catalogue, the
+ * one address with the contact, invoicing and recipient built on it, the payment request and confirmation, the handover payload
+ * with its two handover contracts, the order the checkout freezes with its lines, delivery, payment, invoicing and intake, the
+ * archive port and the service's one exception — and {@code basket} and {@code checkout} are the two vertical slices (D5). The
+ * six shared rule factories are instantiated once per package.
  *
  * <p>A slice's {@code sharedModelUsed} is the shared model packages, the only foreign packages it may depend on. Its
  * {@code sharedModelExposed} is the same list, which subtracts nothing: every type the slice itself owns stays unexposed, so
@@ -32,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  *
  * <p>The shared model packages expose all of themselves by design, so a {@code modelIsolation} of their own would filter every
  * one of their classes out and check nothing; the direction that bites is the one {@code sharedModelDependsOnNoSlice} states, and
- * it names all six packages, so a shared type that grows a dependency on a slice turns it red instead of leaving the list.
+ * it names all eight packages, so a shared type that grows a dependency on a slice turns it red instead of leaving the list.
  */
 @AnalyzeClasses(packages = "shop.shopping", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
@@ -40,6 +42,8 @@ class ArchitectureTest {
     public static final String MONEY = "shop.shopping.money";
     public static final String OFFER = "shop.shopping.offer";
     public static final String DELIVERY = "shop.shopping.delivery";
+    public static final String CUSTOMER = "shop.shopping.customer";
+    public static final String PAYMENT = "shop.shopping.payment";
     public static final String HANDOVER = "shop.shopping.handover";
     public static final String ORDER = "shop.shopping.order";
     public static final String ERROR = "shop.shopping.error";
@@ -49,7 +53,8 @@ class ArchitectureTest {
 
     /** The shared model packages as {@code ..}-suffixed patterns — the whole list a slice may read and no shared type may leave. */
     public static final String[] SHARED_MODEL = {
-            MONEY + "..", OFFER + "..", DELIVERY + "..", HANDOVER + "..", ORDER + "..", ERROR + ".."
+            MONEY + "..", OFFER + "..", DELIVERY + "..", CUSTOMER + "..", PAYMENT + "..", HANDOVER + "..", ORDER + "..",
+            ERROR + ".."
     };
 
     public static final DescribedPredicate<JavaClass> sharedModelExposed = resideInAnyPackage(SHARED_MODEL);
@@ -150,7 +155,7 @@ class ArchitectureTest {
     }
 
     /**
-     * The gate above must not be vacuous either: each of the six patterns names at least one production class, so
+     * The gate above must not be vacuous either: each of the eight patterns names at least one production class, so
      * {@code sharedModelDependsOnNoSlice} checks a filled list rather than an empty one a renamed package would leave behind.
      */
     @Test
@@ -160,6 +165,6 @@ class ArchitectureTest {
                 .importPackages("shop.shopping");
 
         assertThat(theContext.stream().map(JavaClass::getPackageName).toList())
-                .contains(MONEY, OFFER, DELIVERY, HANDOVER, ORDER, ERROR);
+                .contains(MONEY, OFFER, DELIVERY, CUSTOMER, PAYMENT, HANDOVER, ORDER, ERROR);
     }
 }

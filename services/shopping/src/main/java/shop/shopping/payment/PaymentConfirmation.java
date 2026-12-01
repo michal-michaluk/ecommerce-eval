@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.payment;
 
 import java.util.Objects;
 
@@ -20,9 +20,9 @@ import shop.shopping.money.Money;
  * @param method the method the payment was made with, opaque and non-blank, the one field the order carries (RULE-2)
  * @param amount what the service confirmed, in fine units of its currency (D28)
  */
-record PaymentConfirmation(String id, String method, Money amount) {
+public record PaymentConfirmation(String id, String method, Money amount) {
 
-    PaymentConfirmation {
+    public PaymentConfirmation {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("a payment confirmation carries no id");
         }

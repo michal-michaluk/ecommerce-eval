@@ -1,5 +1,6 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
+import shop.shopping.customer.Address;
 import shop.shopping.error.ShoppingException;
 
 /**
@@ -18,9 +19,9 @@ import shop.shopping.error.ShoppingException;
  * @param pointId the pick-up point, present exactly when the kind is {@code PICKUP_POINT}
  * @param address the postal address, present exactly when the kind is {@code ADDRESS}
  */
-record OrderLocation(Kind kind, String pointId, RecipientAddress address) {
+public record OrderLocation(Kind kind, String pointId, Address address) {
 
-    OrderLocation {
+    public OrderLocation {
         if (kind == null) {
             throw new ShoppingException(ShoppingException.Error.ORDER_INCOMPLETE, "delivery.location.kind");
         }
@@ -30,20 +31,20 @@ record OrderLocation(Kind kind, String pointId, RecipientAddress address) {
         }
     }
 
-    private static void ensureThePointIsNamed(String pointId, RecipientAddress address) {
+    private static void ensureThePointIsNamed(String pointId, Address address) {
         if (pointId == null || pointId.isBlank() || address != null) {
             throw new ShoppingException(ShoppingException.Error.ORDER_INCOMPLETE, "delivery.location.pointId");
         }
     }
 
-    private static void ensureTheAddressIsNamed(String pointId, RecipientAddress address) {
+    private static void ensureTheAddressIsNamed(String pointId, Address address) {
         if (address == null || pointId != null) {
             throw new ShoppingException(ShoppingException.Error.ORDER_INCOMPLETE, "delivery.location.address");
         }
     }
 
     /** The two destinations fulfilment accepts, in its own spelling — the checkout translates them once, here (element 04 RULE-3). */
-    enum Kind {
+    public enum Kind {
         PICKUP_POINT,
         ADDRESS
     }

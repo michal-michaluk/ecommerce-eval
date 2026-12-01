@@ -8,6 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.DeliveryChoice;
+import shop.shopping.delivery.MethodVerdict;
+import shop.shopping.delivery.MethodVerdicts;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 
@@ -202,7 +207,7 @@ class CheckoutGuardTest {
         private static final DeliveryChoice THE_ONE_BOX =
                 new DeliveryChoice(ONE_BOX, anAmount(0), new DeliveryChoice.Location("POINT-WRO-001", null));
 
-        private static final RecipientAddress THE_ADDRESS = new RecipientAddress(STREET, CITY, POSTAL_CODE, COUNTRY);
+        private static final Address THE_ADDRESS = new Address(STREET, CITY, POSTAL_CODE, COUNTRY);
 
         private static final MethodVerdicts FEASIBLE = verdicts(MethodVerdict.feasible(ONE_BOX),
                 MethodVerdict.feasible(COURIER));
@@ -329,23 +334,23 @@ class CheckoutGuardTest {
         }
 
         static GuardState aStateWhoseRecipientLacksTheStreet() {
-            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new RecipientAddress("", CITY, POSTAL_CODE, COUNTRY)));
+            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new Address("", CITY, POSTAL_CODE, COUNTRY)));
         }
 
         static GuardState aStateWhoseRecipientLacksTheCity() {
-            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new RecipientAddress(STREET, " ", POSTAL_CODE, COUNTRY)));
+            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new Address(STREET, " ", POSTAL_CODE, COUNTRY)));
         }
 
         static GuardState aStateWhoseRecipientLacksThePostalCode() {
-            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new RecipientAddress(STREET, CITY, "", COUNTRY)));
+            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new Address(STREET, CITY, "", COUNTRY)));
         }
 
         static GuardState aStateWhoseRecipientLacksTheCountry() {
-            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new RecipientAddress(STREET, CITY, POSTAL_CODE, " ")));
+            return aStateWhoseRecipientIs(aRecipient(NAME, PHONE, new Address(STREET, CITY, POSTAL_CODE, " ")));
         }
 
         static GuardState aStateWhoseRecipientLacksTheNameAndPostalCode() {
-            return aStateWhoseRecipientIs(aRecipient("", PHONE, new RecipientAddress(STREET, CITY, "", COUNTRY)));
+            return aStateWhoseRecipientIs(aRecipient("", PHONE, new Address(STREET, CITY, "", COUNTRY)));
         }
 
         private static GuardState aStateWhoseRecipientIs(Recipient recipient) {
@@ -386,7 +391,7 @@ class CheckoutGuardTest {
             return aRecipient(name, phone, THE_ADDRESS);
         }
 
-        private static Recipient aRecipient(String name, String phone, RecipientAddress address) {
+        private static Recipient aRecipient(String name, String phone, Address address) {
             return new Recipient(name, phone, address, notInvoiced());
         }
 

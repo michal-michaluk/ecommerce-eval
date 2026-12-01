@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import shop.shopping.customer.Recipient;
+
 /**
  * Element 11 §3's command — element 03's {@code SaveRecipient} as the route carries it: the recipient and its invoice block, replaced
  * whole, because no partial edit exists (element 05 §Behaviour, D14).
@@ -30,12 +32,14 @@ record SaveRecipient(
      * @return the recipient as the checkout keeps it, its invoice block refused when a wanted document is incomplete
      */
     Recipient asRecipient() {
-        return new Recipient(name, phone, address.asRecipientAddress(),
+        return new Recipient(name, phone, address.asAddress(),
                 new Recipient.Invoicing(invoice.needed(), invoice.buyerName(), invoice.nip()));
     }
 
     /**
      * The address in the four components fulfilment's {@code Address} requires, each one stated (element 05 RULE-2, D40).
+     * It is the command's own shape because every component is a required field of the body, and it becomes the one
+     * {@link shop.shopping.customer.Address} the checkout keeps.
      *
      * @param street     the street and number
      * @param city       the city
@@ -48,8 +52,8 @@ record SaveRecipient(
             @NotBlank(message = "an address states a postal code") String postalCode,
             @NotBlank(message = "an address states a country") String country) {
 
-        RecipientAddress asRecipientAddress() {
-            return new RecipientAddress(street, city, postalCode, country);
+        shop.shopping.customer.Address asAddress() {
+            return new shop.shopping.customer.Address(street, city, postalCode, country);
         }
     }
 

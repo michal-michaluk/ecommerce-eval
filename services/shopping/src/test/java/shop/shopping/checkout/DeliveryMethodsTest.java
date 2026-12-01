@@ -16,6 +16,8 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.mock.env.MockEnvironment;
 
+import shop.shopping.delivery.DeliveryMethod;
+import shop.shopping.delivery.DeliveryMethodKind;
 import shop.shopping.money.Money;
 
 import static org.assertj.core.api.Assertions.assertThat;

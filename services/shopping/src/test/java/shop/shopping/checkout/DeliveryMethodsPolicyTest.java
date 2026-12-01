@@ -17,6 +17,11 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 
+import shop.shopping.delivery.DeliveryMethod;
+import shop.shopping.delivery.DeliveryMethodKind;
+import shop.shopping.delivery.MethodRequest;
+import shop.shopping.delivery.MethodVerdict;
+import shop.shopping.delivery.MethodVerdicts;
 import shop.shopping.offer.Availability;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;

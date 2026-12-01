@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.delivery;
 
 import java.util.List;
 import java.util.Objects;
@@ -19,22 +19,22 @@ import java.util.Objects;
  * @param feasible   whether the method can carry this content to this destination
  * @param reason     {@code CONTENT_NOT_ELIGIBLE}, {@code METHOD_UNKNOWN} or {@code LOCATION_REQUIRED}, {@code null} when feasible
  */
-record MethodVerdict(String methodCode, boolean feasible, String reason) {
+public record MethodVerdict(String methodCode, boolean feasible, String reason) {
 
     /** The requested code is not offered — absent, retired, or configured switched off (M1, RULE-7). */
-    static final String METHOD_UNKNOWN = "METHOD_UNKNOWN";
+    public static final String METHOD_UNKNOWN = "METHOD_UNKNOWN";
 
     /** The method cannot carry this content — the configured exclusion (M2) or an unmet declared fact (M3, Q10). */
-    static final String CONTENT_NOT_ELIGIBLE = "CONTENT_NOT_ELIGIBLE";
+    public static final String CONTENT_NOT_ELIGIBLE = "CONTENT_NOT_ELIGIBLE";
 
     /** The chosen method's destination is missing, of the wrong kind, or a point without its point id (M4, RULE-3). */
-    static final String LOCATION_REQUIRED = "LOCATION_REQUIRED";
+    public static final String LOCATION_REQUIRED = "LOCATION_REQUIRED";
 
     /** The three codes this decision answers with, in the order element 09 states them (M1, M2/M3, M4). */
     private static final List<String> REASONS =
             List.of(METHOD_UNKNOWN, CONTENT_NOT_ELIGIBLE, LOCATION_REQUIRED);
 
-    MethodVerdict {
+    public MethodVerdict {
         Objects.requireNonNull(methodCode, "methodCode");
         if (feasible != (reason == null)) {
             throw new IllegalArgumentException("the verdict of " + methodCode + " states feasible " + feasible
@@ -52,7 +52,7 @@ record MethodVerdict(String methodCode, boolean feasible, String reason) {
      * @param methodCode the offered method's opaque code (RULE-1)
      * @return the row with no reason
      */
-    static MethodVerdict feasible(String methodCode) {
+    public static MethodVerdict feasible(String methodCode) {
         return new MethodVerdict(methodCode, true, null);
     }
 
@@ -63,7 +63,7 @@ record MethodVerdict(String methodCode, boolean feasible, String reason) {
      * @param reason     one of this record's three codes
      * @return the excluded row
      */
-    static MethodVerdict excluded(String methodCode, String reason) {
+    public static MethodVerdict excluded(String methodCode, String reason) {
         return new MethodVerdict(methodCode, false, reason);
     }
 }

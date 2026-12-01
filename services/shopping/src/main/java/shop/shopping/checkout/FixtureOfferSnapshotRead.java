@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import shop.shopping.offer.Availability;
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferSnapshot;
 
 /**
  * Element 14 §Fixture adapter as this increment has it (D46, D53): the stand-in for a catalogue that publishes no shop-facing

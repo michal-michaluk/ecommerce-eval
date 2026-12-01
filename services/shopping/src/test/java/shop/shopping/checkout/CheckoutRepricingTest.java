@@ -8,12 +8,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import shop.shopping.delivery.DeliveryMethod;
+import shop.shopping.delivery.DeliveryMethodKind;
 import shop.shopping.offer.Availability;
 import shop.shopping.handover.Handover;
 import shop.shopping.handover.HandoverFixture;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 import shop.shopping.money.Totals;
+import shop.shopping.offer.OfferSnapshot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,7 +56,7 @@ class CheckoutRepricingTest {
     @MethodSource("theRows")
     void answersTheTotalsTheDifferencesAndTheBlockedIdsTheRowStates(CheckoutRepricingFixture.Row table) {
         Repricing answer = table.answer();
-        Repricing.Totals totals = answer.repricedTotals();
+        Totals totals = answer.repricedTotals();
         Difference difference = answer.difference();
         Difference expected = table.difference();
 
@@ -141,7 +144,7 @@ class CheckoutRepricingTest {
 
     @Test
     void keepsEveryAmountInFineUnitsSoTheOnlyRoundingStepStaysAtTheRender() {
-        Repricing.Totals totals = CheckoutRepricingFixture.theRoundingIllustration().repricedTotals();
+        Totals totals = CheckoutRepricingFixture.theRoundingIllustration().repricedTotals();
 
         assertThat(totals.productValue().amount()).isEqualTo(164885);
         assertThat(totals.delivery().amount()).isEqualTo(10495);

@@ -1,5 +1,6 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
+import shop.shopping.customer.Address;
 import shop.shopping.error.ShoppingException;
 
 /**
@@ -16,9 +17,9 @@ import shop.shopping.error.ShoppingException;
  * @param nip       the tax id, absent on a consumer order and never blank
  * @param address   the one address, the recipient's own (element 05 RULE-6)
  */
-record OrderInvoicing(String buyerName, String nip, RecipientAddress address) {
+public record OrderInvoicing(String buyerName, String nip, Address address) {
 
-    OrderInvoicing {
+    public OrderInvoicing {
         if (buyerName == null || buyerName.isBlank()) {
             throw new ShoppingException(ShoppingException.Error.ORDER_INCOMPLETE, "invoicing.buyerName");
         }

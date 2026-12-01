@@ -3,7 +3,7 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.money.Money;
+import shop.shopping.money.Totals;
 
 /**
  * What the customer would pay <strong>now</strong>, and how far that is from what the basket handed over (element 08 §Output,
@@ -13,8 +13,9 @@ import shop.shopping.money.Money;
  * element 11's {@code lines[]} renders: the snapshot pair or the handover pair, the line total and the state. {@code repricedTotals}
  * is this calculation's <em>own</em> four amounts — {@code productValue} the sum of the line totals, {@code discountValue} passed
  * through unchanged (D5), {@code delivery} the chosen method's price or the handover's rate (D16) and {@code totalWithDelivery}
- * their sum — and it is a type of its own rather than the handover's totals, so "the repriced totals, never the handover's"
- * (element 03 RULE-5) is kept by the compiler and not only by a name.
+ * their sum — and it is {@link Totals}, the one four-amount shape element 03 RULE-5 fixes for the handover and for this
+ * calculation alike, so "the repriced totals, never the handover's" stays a fact of which value is passed where and never of a
+ * second type.
  *
  * <p>{@code blocked} names the offer ids whose order line cannot be composed: every {@code unavailable} line and every line the read
  * left without a {@code productNumber} or a {@code name}, which in practice is the {@code stale} row of a failed read (RULE-3,
@@ -41,33 +42,5 @@ record Repricing(
         Objects.requireNonNull(repricedTotals, "repricedTotals");
         Objects.requireNonNull(difference, "difference");
         blocked = List.copyOf(Objects.requireNonNull(blocked, "blocked"));
-    }
-
-    /**
-     * The four amounts of a re-pricing, in the names element 03 RULE-5 keeps: what the rows are worth, the basket's discount
-     * reported beside them and never subtracted again (D5), the one delivery this checkout charges (D16) and the sum of the two.
-     *
-     * <p>It is not the handover's {@code Totals}: the components carry the same names because the spec names one shape, but this
-     * type can only be built from a re-pricing, so no caller mixes the two. The kinds are not re-checked here — {@code discountValue}
-     * is the handover's own amount passed through unchanged (D5), and a payload that stated it without a kind still reads as the
-     * charge its own type defaults to.
-     *
-     * @param productValue      the sum of the line totals, exact in fine units (RULE-1)
-     * @param discountValue     the handover's discount value, unchanged (D5)
-     * @param delivery          the chosen method's price, or the handover's rate while none is chosen (RULE-5, D16)
-     * @param totalWithDelivery {@code productValue + delivery}, the amount the payment confirmation is compared against (D22)
-     */
-    record Totals(
-            Money productValue,
-            Money discountValue,
-            Money delivery,
-            Money totalWithDelivery) {
-
-        Totals {
-            Objects.requireNonNull(productValue, "productValue");
-            Objects.requireNonNull(discountValue, "discountValue");
-            Objects.requireNonNull(delivery, "delivery");
-            Objects.requireNonNull(totalWithDelivery, "totalWithDelivery");
-        }
     }
 }

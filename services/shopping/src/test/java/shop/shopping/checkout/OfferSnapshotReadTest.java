@@ -20,6 +20,7 @@ import org.springframework.mock.env.MockEnvironment;
 
 import shop.shopping.offer.Availability;
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferSnapshot;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;

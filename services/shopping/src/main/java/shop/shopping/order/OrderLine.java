@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
 import shop.shopping.error.ShoppingException;
 
@@ -18,9 +18,9 @@ import shop.shopping.error.ShoppingException;
  * @param name          the catalogue title, non-blank
  * @param quantity      how many units were bought, at least one
  */
-record OrderLine(String productNumber, String name, int quantity) {
+public record OrderLine(String productNumber, String name, int quantity) {
 
-    OrderLine {
+    public OrderLine {
         if (productNumber == null || productNumber.isBlank()) {
             throw new ShoppingException(ShoppingException.Error.ORDER_INCOMPLETE, "lines.productNumber");
         }

@@ -8,6 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.UUID;
 
+import shop.shopping.delivery.DeliveryChoice;
+import shop.shopping.delivery.MethodRequest;
+import shop.shopping.delivery.MethodVerdict;
 import shop.shopping.handover.CheckoutHandover;
 import shop.shopping.handover.CheckoutHandovers;
 import shop.shopping.handover.Handover;

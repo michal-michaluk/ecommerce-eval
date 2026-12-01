@@ -5,6 +5,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import shop.shopping.delivery.DeliveryMethod;
+import shop.shopping.delivery.DeliveryMethodKind;
+import shop.shopping.delivery.MethodRequest;
+import shop.shopping.delivery.MethodVerdict;
+import shop.shopping.delivery.MethodVerdicts;
+
 /**
  * Element 09's one adapter in this increment (D4, D10): the rule table over a catalogue, a content and a choice, plus the
  * <strong>per-method exclusion</strong> a deployment configures.

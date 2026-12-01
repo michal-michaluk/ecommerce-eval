@@ -3,6 +3,10 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Objects;
 
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.DeliveryChoice;
+import shop.shopping.delivery.MethodVerdicts;
+
 /**
  * Everything element 10 C1–C5 read, and nothing else: the re-priced lines, the one delivery choice, element 09's verdicts for this
  * very content, the recipient and its invoicing half (element 10 §Interface, D27).

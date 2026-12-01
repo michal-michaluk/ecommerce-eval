@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.order;
 
 /**
  * Element 13 §{@code OrderedOrder} — {@code lines[]}: what was bought, as the catalogue's product number and the quantity.
@@ -11,9 +11,9 @@ package shop.shopping.checkout;
  * @param productNumber the catalogue's product identifier
  * @param quantity      how many were bought, at least one
  */
-record OrderedLine(String productNumber, int quantity) {
+public record OrderedLine(String productNumber, int quantity) {
 
-    OrderedLine {
+    public OrderedLine {
         if (productNumber == null || productNumber.isBlank()) {
             throw new IllegalArgumentException("an ordered line states no productNumber");
         }

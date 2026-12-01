@@ -1,7 +1,8 @@
-package shop.shopping.checkout;
+package shop.shopping.delivery;
 
 import java.util.Objects;
 
+import shop.shopping.customer.Address;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
 
@@ -19,9 +20,9 @@ import shop.shopping.error.ShoppingException;
  * @param price      the amount this method is charged, replacing the handover's delivery (D16)
  * @param location   the one destination of this method
  */
-record DeliveryChoice(String methodCode, Money price, Location location) {
+public record DeliveryChoice(String methodCode, Money price, Location location) {
 
-    DeliveryChoice {
+    public DeliveryChoice {
         Objects.requireNonNull(methodCode, "methodCode");
         Objects.requireNonNull(price, "price");
         if (!namesOneDestination(location)) {
@@ -30,7 +31,7 @@ record DeliveryChoice(String methodCode, Money price, Location location) {
     }
 
     /** Whether the parcel goes to a pick-up point rather than to a postal address — element 09's M4, decided by the field. */
-    boolean goesToAPoint() {
+    public boolean goesToAPoint() {
         return location.pointId() != null;
     }
 
@@ -49,6 +50,6 @@ record DeliveryChoice(String methodCode, Money price, Location location) {
      * @param pointId the pick-up point, when the method is of kind {@code point}
      * @param address the postal address, when the method is of kind {@code address} — the recipient's own (RULE-6)
      */
-    record Location(String pointId, RecipientAddress address) {
+    public record Location(String pointId, Address address) {
     }
 }

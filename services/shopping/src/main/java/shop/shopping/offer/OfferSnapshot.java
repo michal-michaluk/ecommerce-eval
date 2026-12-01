@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.offer;
 
 import java.time.Instant;
 import java.util.Objects;
@@ -37,7 +37,7 @@ import shop.shopping.money.Money;
  * @param availability  whether the offer can be sold, why, and whether the answer is stale
  * @param readAt        when the answer was obtained, one instant per read, absent on a read that failed (D52)
  */
-record OfferSnapshot(
+public record OfferSnapshot(
         String offerId,
         String productNumber,
         String name,
@@ -46,7 +46,7 @@ record OfferSnapshot(
         Availability availability,
         Instant readAt) {
 
-    OfferSnapshot {
+    public OfferSnapshot {
         if (offerId == null || offerId.isBlank()) {
             throw new IllegalArgumentException("a snapshot names no offerId");
         }

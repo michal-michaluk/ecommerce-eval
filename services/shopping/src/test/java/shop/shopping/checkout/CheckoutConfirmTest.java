@@ -17,6 +17,7 @@ import shop.shopping.FixedClockFixture;
 import shop.shopping.HttpFixture;
 import shop.shopping.IntegrationTest;
 import shop.shopping.JsonAssert;
+import shop.shopping.order.Order;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;

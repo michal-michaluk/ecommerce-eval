@@ -9,12 +9,28 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import shop.shopping.customer.Contact;
+import shop.shopping.customer.Recipient;
+import shop.shopping.customer.RecipientPrefill;
+import shop.shopping.delivery.DeliveryChoice;
+import shop.shopping.delivery.DeliveryMethod;
+import shop.shopping.delivery.DeliveryMethodKind;
+import shop.shopping.delivery.MethodRequest;
+import shop.shopping.delivery.MethodVerdict;
+import shop.shopping.delivery.MethodVerdicts;
 import shop.shopping.order.ArchivedBasket;
 import shop.shopping.order.BasketArchive;
 import shop.shopping.handover.Handover;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Totals;
+import shop.shopping.order.Intake;
+import shop.shopping.order.Order;
+import shop.shopping.order.OrderLocation;
+import shop.shopping.order.OrderedLine;
+import shop.shopping.order.OrderedOrder;
+import shop.shopping.payment.PaymentConfirmation;
+import shop.shopping.payment.PaymentRequest;
 
 /**
  * The four use cases behind element 11's routes: the whole view a page renders, the two whole-block replacements and the one
@@ -412,21 +428,21 @@ class CheckoutProcessService {
      * §Instance B depicts it stored; element 15's row does not carry it).
      */
     private static void ensureTheTotalIsTheQuotedOne(CheckoutProcess checkout, Repricing repricing) {
-        Repricing.Totals quoted = quotedTotalsOf(checkout);
+        Totals quoted = quotedTotalsOf(checkout);
         if (!sameAmount(repricing.repricedTotals().totalWithDelivery(), quoted.totalWithDelivery())) {
             throw new ShoppingException(ShoppingException.Error.PRICE_CHANGED,
                     CheckoutView.DifferenceView.of(differenceOf(repricing.repricedTotals(), quoted)));
         }
     }
 
-    private static Repricing.Totals quotedTotalsOf(CheckoutProcess checkout) {
+    private static Totals quotedTotalsOf(CheckoutProcess checkout) {
         Totals handover = checkout.handover().totals();
         Money delivery = checkout.delivery() == null ? handover.delivery() : checkout.delivery().price();
-        return new Repricing.Totals(handover.productValue(), handover.discountValue(), delivery,
+        return new Totals(handover.productValue(), handover.discountValue(), delivery,
                 handover.productValue().plus(delivery));
     }
 
-    private static Difference differenceOf(Repricing.Totals now, Repricing.Totals quoted) {
+    private static Difference differenceOf(Totals now, Totals quoted) {
         return new Difference(Difference.Movement.between(now.productValue(), quoted.productValue()),
                 Difference.Movement.between(now.delivery(), quoted.delivery()),
                 Difference.Movement.between(now.totalWithDelivery(), quoted.totalWithDelivery()));
@@ -468,8 +484,7 @@ class CheckoutProcessService {
     private void reportContact(String customerId, Recipient recipient) {
         try {
             customers.updateCustomerData(customerId, new Contact(recipient.name(), recipient.phone(),
-                    new CustomerAddress(recipient.address().street(), recipient.address().postalCode(),
-                            recipient.address().city(), recipient.address().country())));
+                    recipient.address()));
         } catch (ShoppingException crmDidNotAnswer) {
             keepGoingAfter(crmDidNotAnswer);
         }

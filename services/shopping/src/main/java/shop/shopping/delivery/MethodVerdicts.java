@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.delivery;
 
 import java.util.List;
 import java.util.Objects;
@@ -13,9 +13,9 @@ import java.util.Objects;
  *
  * @param rows the ordered verdicts, never empty when the request offers or requests anything
  */
-record MethodVerdicts(List<MethodVerdict> rows) {
+public record MethodVerdicts(List<MethodVerdict> rows) {
 
-    MethodVerdicts {
+    public MethodVerdicts {
         rows = List.copyOf(Objects.requireNonNull(rows, "rows"));
     }
 }

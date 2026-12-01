@@ -3,7 +3,17 @@ package shop.shopping.checkout;
 import java.time.Instant;
 import java.util.List;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.DeliveryChoice;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.order.Order;
+import shop.shopping.order.OrderDelivery;
+import shop.shopping.order.OrderInvoicing;
+import shop.shopping.order.OrderLine;
+import shop.shopping.order.OrderLocation;
+import shop.shopping.order.OrderPayment;
+import shop.shopping.payment.PaymentConfirmation;
 
 /**
  * Element 06 §Behaviour: the composition of the frozen checkout's own accepted content into the {@link Order} — a pure function of
@@ -83,7 +93,7 @@ final class OrderComposition {
                 : new OrderInvoicing(recipient.name(), null, recipient.address());
     }
 
-    private static RecipientAddress addressOf(Recipient recipient) {
+    private static Address addressOf(Recipient recipient) {
         if (recipient == null) {
             throw new ShoppingException(ShoppingException.Error.ORDER_INCOMPLETE, "delivery.location.address");
         }

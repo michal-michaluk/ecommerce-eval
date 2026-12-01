@@ -29,6 +29,7 @@ import org.springframework.web.client.RestClient;
 
 import shop.shopping.checkout.OrderCompositionTest.OrderFixture;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.order.Order;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;

@@ -1,5 +1,8 @@
 package shop.shopping.checkout;
 
+import shop.shopping.order.Intake;
+import shop.shopping.order.Order;
+
 /**
  * Element 12 §Port: the handover of the finished order to fulfilment — the crossing that makes the purchase a company
  * obligation, declared here and answered by {@link FulfilmentOrderIntakeClient} beside it.

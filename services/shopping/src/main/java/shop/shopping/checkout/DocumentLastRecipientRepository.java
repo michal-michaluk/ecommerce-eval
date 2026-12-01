@@ -13,6 +13,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 
+import shop.shopping.customer.Recipient;
+
 /**
  * The {@link LastRecipientStore} document adapter, named the way the basket's own document adapter is: the strategy first, the
  * concept, the repository role ({@code code-structure.md} §Stereotypes) — the suffix is what the shared classifier reads, so a

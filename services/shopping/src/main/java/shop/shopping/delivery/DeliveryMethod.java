@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.delivery;
 
 import java.util.List;
 import java.util.Objects;
@@ -34,7 +34,7 @@ import shop.shopping.money.Money;
  * @param promise            the configured delivery wording shown beside the row (RULE-6)
  * @param eligibilityContent the content facts this entry may be judged on, empty for every shipped entry (RULE-5, Q10)
  */
-record DeliveryMethod(
+public record DeliveryMethod(
         String code,
         String name,
         DeliveryMethodKind kind,
@@ -44,7 +44,7 @@ record DeliveryMethod(
         String promise,
         List<String> eligibilityContent) {
 
-    DeliveryMethod {
+    public DeliveryMethod {
         Objects.requireNonNull(code, "code");
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(kind, "kind");

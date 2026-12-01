@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.MethodVerdicts;
+
 /**
  * Element 10: the terminal decision of the checkout — one pure function of the state, answering {@code allowed} or a refusal that
  * lists every unmet condition in element 11's own order (D27, SRT 85-91).

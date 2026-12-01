@@ -10,10 +10,21 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.DeliveryChoice;
 import shop.shopping.handover.HandoverFixture;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
+import shop.shopping.money.Totals;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.order.Order;
+import shop.shopping.order.OrderDelivery;
+import shop.shopping.order.OrderInvoicing;
+import shop.shopping.order.OrderLine;
+import shop.shopping.order.OrderLocation;
+import shop.shopping.order.OrderPayment;
+import shop.shopping.payment.PaymentConfirmation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -88,9 +99,9 @@ class OrderCompositionTest {
         assertThat(typesOf(OrderLine.class)).containsExactly(String.class, String.class, int.class);
         assertThat(typesOf(OrderDelivery.class)).containsExactly(String.class, OrderLocation.class);
         assertThat(typesOf(OrderLocation.class)).containsExactly(OrderLocation.Kind.class, String.class,
-                RecipientAddress.class);
+                Address.class);
         assertThat(typesOf(OrderPayment.class)).containsExactly(String.class);
-        assertThat(typesOf(OrderInvoicing.class)).containsExactly(String.class, String.class, RecipientAddress.class);
+        assertThat(typesOf(OrderInvoicing.class)).containsExactly(String.class, String.class, Address.class);
     }
 
     private static List<Class<?>> typesOf(Class<?> type) {
@@ -141,10 +152,10 @@ class OrderCompositionTest {
 
         public static final String OTHER_BASKET_ID = "B-9c41";
 
-        public static final RecipientAddress ADDRESS = new RecipientAddress("ul. Mineralna 5A", "Kraków", "30-001", "PL");
+        public static final Address ADDRESS = new Address("ul. Mineralna 5A", "Kraków", "30-001", "PL");
 
-        public static final RecipientAddress OTHER_ADDRESS =
-                new RecipientAddress("ul. Mineralna 5", "Kraków", "30-001", "PL");
+        public static final Address OTHER_ADDRESS =
+                new Address("ul. Mineralna 5", "Kraków", "30-001", "PL");
 
         private static final String ORDER_HASH = "sha256:9f2c0a1b";
 
@@ -216,7 +227,7 @@ class OrderCompositionTest {
             return aCourierAt(ADDRESS);
         }
 
-        static DeliveryChoice aCourierAt(RecipientAddress address) {
+        static DeliveryChoice aCourierAt(Address address) {
             return new DeliveryChoice(COURIER, anAmount(), new DeliveryChoice.Location(null, address));
         }
 
@@ -236,7 +247,7 @@ class OrderCompositionTest {
             return aConsumerAt(ADDRESS);
         }
 
-        static Recipient aConsumerAt(RecipientAddress address) {
+        static Recipient aConsumerAt(Address address) {
             return new Recipient("Jan Kowalski", "+48512345678", address, new Recipient.Invoicing(false, null, null));
         }
 
@@ -280,8 +291,8 @@ class OrderCompositionTest {
                     anAmount(), anAmount(), anAmount(), anAmount(), RepricedLine.State.repriced);
         }
 
-        private static Repricing.Totals aTotals() {
-            return new Repricing.Totals(anAmount(), anAmount(), anAmount(), anAmount());
+        private static Totals aTotals() {
+            return new Totals(anAmount(), anAmount(), anAmount(), anAmount());
         }
 
         private static Difference aDifference() {
@@ -426,12 +437,12 @@ class OrderCompositionTest {
             return anOrderOf(frozen, aRepricing(aLine()), PAY_DEFERRED, PLACED_AT);
         }
 
-        private static RecipientAddress aBlankStreet() {
-            return new RecipientAddress(" ", "Kraków", "30-001", "PL");
+        private static Address aBlankStreet() {
+            return new Address(" ", "Kraków", "30-001", "PL");
         }
 
-        private static RecipientAddress aBlankCity() {
-            return new RecipientAddress("ul. Mineralna 5A", " ", "30-001", "PL");
+        private static Address aBlankCity() {
+            return new Address("ul. Mineralna 5A", " ", "30-001", "PL");
         }
 
         /** One mapping row: the order the composition answers and the value every component of it must hold. */
@@ -444,11 +455,11 @@ class OrderCompositionTest {
                 String deliveryMethodCode,
                 OrderLocation.Kind locationKind,
                 String pointId,
-                RecipientAddress locationAddress,
+                Address locationAddress,
                 String paymentMethodCode,
                 String buyerName,
                 String nip,
-                RecipientAddress address) {
+                Address address) {
 
             public Row {
                 productNumbers = List.copyOf(productNumbers);

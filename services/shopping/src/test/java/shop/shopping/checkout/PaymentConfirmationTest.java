@@ -16,6 +16,8 @@ import org.springframework.mock.env.MockEnvironment;
 
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.payment.PaymentConfirmation;
+import shop.shopping.payment.PaymentRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

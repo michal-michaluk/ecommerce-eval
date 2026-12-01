@@ -16,8 +16,14 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.mock.env.MockEnvironment;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.Contact;
+import shop.shopping.customer.CustomerProfile;
+import shop.shopping.customer.OrderHistoryEntry;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.order.OrderedLine;
+import shop.shopping.order.OrderedOrder;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -236,12 +242,12 @@ class CustomerDataTest {
 
         public static CustomerProfile theKnownCustomer() {
             return new CustomerProfile("Celina Klient", "+48504773082",
-                    new CustomerAddress("Żwirki i Wigury 7/9", "54-621", "Wrocław", "PL"), List.of());
+                    new Address("Żwirki i Wigury 7/9", "Wrocław", "54-621", "PL"), List.of());
         }
 
         public static Contact aContact() {
             return new Contact("Celina Klient", "+48504773082",
-                    new CustomerAddress("Żwirki i Wigury 7/9", "54-621", "Wrocław", "PL"));
+                    new Address("Żwirki i Wigury 7/9", "Wrocław", "54-621", "PL"));
         }
 
         public static OrderedOrder anOrderedOrder() {
@@ -257,8 +263,8 @@ class CustomerDataTest {
             return new Contact(" ", "+48504773082", theAddress());
         }
 
-        public static CustomerAddress anAddressWithoutACity() {
-            return new CustomerAddress("Żwirki i Wigury 7/9", "54-621", null, "PL");
+        public static Address anAddressWithoutACity() {
+            return new Address("Żwirki i Wigury 7/9", null, "54-621", "PL");
         }
 
         public static OrderedOrder anOrderedOrderWithADiscountTotal() {
@@ -266,8 +272,8 @@ class CustomerDataTest {
                     new Money(2000, PLN, Money.Kind.discount));
         }
 
-        public static CustomerAddress theAddress() {
-            return new CustomerAddress("Żwirki i Wigury 7/9", "54-621", "Wrocław", "PL");
+        public static Address theAddress() {
+            return new Address("Żwirki i Wigury 7/9", "Wrocław", "54-621", "PL");
         }
 
         public static List<PropertySource<?>> sourcesOf(Resource resource) {

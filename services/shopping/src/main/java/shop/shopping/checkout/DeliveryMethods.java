@@ -3,6 +3,8 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Optional;
 
+import shop.shopping.delivery.DeliveryMethod;
+
 /**
  * The delivery catalogue of the checkout (element 04 §Behaviour, D3, D47) — the configured, version-free list of methods a
  * customer may choose, read through this one port.

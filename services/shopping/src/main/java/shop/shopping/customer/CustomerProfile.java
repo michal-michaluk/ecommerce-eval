@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.customer;
 
 import java.util.List;
 import java.util.Objects;
@@ -22,16 +22,16 @@ import java.util.Objects;
  * @param address      the address as four components, absent when unknown (D40)
  * @param orderHistory one entry per order the CRM remembers, empty when it said nothing
  */
-record CustomerProfile(String name, String phone, CustomerAddress address, List<OrderHistoryEntry> orderHistory) {
+public record CustomerProfile(String name, String phone, Address address, List<OrderHistoryEntry> orderHistory) {
 
-    CustomerProfile {
+    public CustomerProfile {
         ensureStated(name, "name");
         ensureStated(phone, "phone");
         orderHistory = List.copyOf(Objects.requireNonNull(orderHistory, "orderHistory"));
     }
 
     /** The empty profile: the CRM answered nobody, or answered nothing at all (element 13 §{@code CustomerProfile}). */
-    static CustomerProfile nobody() {
+    public static CustomerProfile nobody() {
         return new CustomerProfile(null, null, null, List.of());
     }
 

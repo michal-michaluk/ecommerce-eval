@@ -4,6 +4,8 @@ import java.util.Objects;
 
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
+import shop.shopping.payment.PaymentConfirmation;
+import shop.shopping.payment.PaymentRequest;
 
 /**
  * Element 07's {@link PaymentConfirmations} as this increment has it: the fixture that stands in for a payment provider nobody

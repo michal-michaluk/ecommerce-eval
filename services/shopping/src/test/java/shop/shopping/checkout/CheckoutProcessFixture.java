@@ -3,6 +3,10 @@ package shop.shopping.checkout;
 import java.time.Instant;
 import java.util.List;
 
+import shop.shopping.customer.Address;
+import shop.shopping.customer.CustomerProfile;
+import shop.shopping.customer.Recipient;
+import shop.shopping.delivery.DeliveryChoice;
 import shop.shopping.handover.HandoverFixture;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
@@ -92,8 +96,8 @@ public class CheckoutProcessFixture {
         return new DeliveryChoice.Location(null, anAddress());
     }
 
-    public static RecipientAddress anAddress() {
-        return new RecipientAddress("ul. Mineralna 5", "Kraków", "30-001", "PL");
+    public static Address anAddress() {
+        return new Address("ul. Mineralna 5", "Kraków", "30-001", "PL");
     }
 
     public static Recipient aRecipient() {
@@ -103,7 +107,7 @@ public class CheckoutProcessFixture {
     /** Element 13 §Fixture adapter's {@code C-42}: a name, a phone and a four-component address, an empty history. */
     public static CustomerProfile aCustomerProfile() {
         return new CustomerProfile("Celina Klient", "+48504773082",
-                new CustomerAddress("Żwirki i Wigury 7/9", "54-621", "Wrocław", "PL"), List.of());
+                new Address("Żwirki i Wigury 7/9", "Wrocław", "54-621", "PL"), List.of());
     }
 
     /** The same read with two components the CRM did not state — what a prefill must leave absent, never blank (element 05 RULE-8). */

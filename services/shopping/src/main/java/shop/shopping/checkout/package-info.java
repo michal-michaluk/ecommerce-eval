@@ -10,9 +10,9 @@
  *
  * <p>Nothing here is reached from the basket: the only way in is a handover, in process, through the {@code handover}'s
  * {@code CheckoutHandovers}, and the only way out is the {@code BasketArchive} port the basket slice implements (D23). It reads
- * the shared model packages — {@code handover}, {@code money}, {@code order}, {@code offer}, {@code delivery} and {@code error} —
- * and it never sees a basket type: the basket slice is package-private and the ArchUnit split keeps this slice closed in both
- * directions (DoD25).
+ * the shared model packages — {@code handover}, {@code money}, {@code order}, {@code customer}, {@code payment}, {@code offer},
+ * {@code delivery} and {@code error} — and it never sees a basket type: the basket slice is package-private and the ArchUnit split
+ * keeps this slice closed in both directions (DoD25).
  *
  * <p>Every type a slice owns is package-private ({@code structure.slice-package-private}), so widening one is the boundary breach
  * the compiler would not catch. The store of the last used recipient is keyed by the customer and written only by the

@@ -3,6 +3,8 @@ package shop.shopping.checkout;
 import java.util.List;
 import java.util.Map;
 
+import shop.shopping.delivery.DeliveryMethod;
+import shop.shopping.delivery.DeliveryMethodKind;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 

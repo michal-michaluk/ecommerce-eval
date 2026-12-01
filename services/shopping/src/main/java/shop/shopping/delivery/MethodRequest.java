@@ -1,4 +1,4 @@
-package shop.shopping.checkout;
+package shop.shopping.delivery;
 
 import java.util.List;
 import java.util.Map;
@@ -13,7 +13,7 @@ import shop.shopping.handover.Handover;
  *
  * <p>{@code catalogue} is element 04's catalogue under the entries a customer may choose: the switch is read here, so a caller
  * may hand over the configured list and still get no row for a switched-off entry — it is not offered and a choice naming it is
- * answered by M1 ({@link DeliveryMethods#methods()}, RULE-7). The order is the configured order, which is the order the answer
+ * answered by M1 ({@code DeliveryMethods#methods()}, RULE-7). The order is the configured order, which is the order the answer
  * keeps; an empty list is a deployment that offers nothing, never a defaulted method — the fail-closed direction (element 09
  * I11).
  *
@@ -29,10 +29,11 @@ import shop.shopping.handover.Handover;
  * @param content   the handover's selection minus its amounts, empty when the content is empty
  * @param requested the customer's choice, empty while none is made
  */
-record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, Optional<Requested> requested) {
+public record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, Optional<Requested> requested) {
 
-    MethodRequest {
-        catalogue = catalogue == null ? List.of() : catalogue.stream().filter(DeliveryMethod::enabled).toList();
+    public MethodRequest {
+        catalogue = catalogue == null ? List.of() : List.copyOf(catalogue.stream()
+                .filter(DeliveryMethod::enabled).toList());
         content = content == null ? List.of() : List.copyOf(content);
         requested = requested == null ? Optional.empty() : requested;
     }
@@ -47,7 +48,7 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
      * @param requested the customer's choice, empty while none is made
      * @return the request element 09 decides
      */
-    static MethodRequest of(List<DeliveryMethod> catalogue, Handover handover, Optional<Requested> requested) {
+    public static MethodRequest of(List<DeliveryMethod> catalogue, Handover handover, Optional<Requested> requested) {
         List<ContentLine> content = handover.selection().stream()
                 .map(line -> new ContentLine(line.offerId(), line.seller(), line.quantity(), line.availability()))
                 .toList();
@@ -60,7 +61,7 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
      * @param methodCode the opaque code the choice names (RULE-1)
      * @return true when an offered entry carries that code
      */
-    boolean offers(String methodCode) {
+    public boolean offers(String methodCode) {
         return catalogue.stream().anyMatch(method -> method.code().equals(methodCode));
     }
 
@@ -70,9 +71,9 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
      * @param methodCode the opaque code the customer chose (RULE-1)
      * @param location   the destination that choice names, {@code null} when the choice names none — element 09 M4's refusal
      */
-    record Requested(String methodCode, Location location) {
+    public record Requested(String methodCode, Location location) {
 
-        Requested {
+        public Requested {
             if (methodCode == null || methodCode.isBlank()) {
                 throw new IllegalArgumentException("a delivery choice names no methodCode, so no method can be decided for it");
             }
@@ -85,7 +86,7 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
          * @param choice the one delivery of a checkout (element 03 RULE-8)
          * @return that choice as the request, and as nothing else
          */
-        static Requested of(DeliveryChoice choice) {
+        public static Requested of(DeliveryChoice choice) {
             boolean toAPoint = choice.goesToAPoint();
             return new Requested(choice.methodCode(), new Location(
                     toAPoint ? DeliveryMethodKind.point : DeliveryMethodKind.address,
@@ -100,7 +101,7 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
      * @param kind    {@code point} or {@code address}, as the choice states it
      * @param pointId the opaque pick-up point, {@code null} for an address method
      */
-    record Location(DeliveryMethodKind kind, String pointId) {
+    public record Location(DeliveryMethodKind kind, String pointId) {
     }
 
     /**
@@ -118,14 +119,14 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
      * @param availability how orderable the offer was read to be; never a verdict here (element 09 §Interface)
      * @param contentFacts the content facts this line states, {@code true} for satisfied — absent for unstated
      */
-    record ContentLine(
+    public record ContentLine(
             String offerId,
             String seller,
             int quantity,
             Availability availability,
             Map<String, Boolean> contentFacts) {
 
-        ContentLine {
+        public ContentLine {
             contentFacts = contentFacts == null ? Map.of() : Map.copyOf(contentFacts);
         }
 
@@ -133,7 +134,7 @@ record MethodRequest(List<DeliveryMethod> catalogue, List<ContentLine> content, 
          * A line that states no content fact — every line a handover carries until Q10 gives one (element 09 §Parameter and
          * value-object origins).
          */
-        ContentLine(String offerId, String seller, int quantity, Availability availability) {
+        public ContentLine(String offerId, String seller, int quantity, Availability availability) {
             this(offerId, seller, quantity, availability, Map.of());
         }
     }

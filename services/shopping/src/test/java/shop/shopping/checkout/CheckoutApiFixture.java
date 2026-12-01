@@ -17,7 +17,12 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import shop.shopping.HttpFixture;
+import shop.shopping.customer.Contact;
+import shop.shopping.customer.CustomerProfile;
+import shop.shopping.delivery.MethodRequest;
+import shop.shopping.delivery.MethodVerdicts;
 import shop.shopping.offer.Availability;
+import shop.shopping.offer.OfferSnapshot;
 import shop.shopping.order.ArchivedBasket;
 import shop.shopping.order.BasketArchive;
 import shop.shopping.handover.Handover;
@@ -26,6 +31,11 @@ import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Totals;
+import shop.shopping.order.Intake;
+import shop.shopping.order.Order;
+import shop.shopping.order.OrderedOrder;
+import shop.shopping.payment.PaymentConfirmation;
+import shop.shopping.payment.PaymentRequest;
 
 /**
  * Element 11's four routes over the slice's real collaborators, with the five outbound ports of this increment replaced by
