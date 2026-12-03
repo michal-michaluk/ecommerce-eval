@@ -59,11 +59,14 @@ class AppConfiguration {
     }
 
     /**
-     * The six basket routes of element 07 and the four checkout routes of element 11, each demanding the customer's scope on its own
-     * method and path.
+     * The six basket routes of element 07, the four checkout routes of element 11 and the three browsing reads of elements 10–12,
+     * each demanding the customer's scope on its own method and path.
      *
-     * <p>Every checkout route carries {@code SCOPE_customer} with no exception, above {@code denyAll}: a route added without its line
-     * answers {@code 403} to everybody rather than leaking (element 11 §Route table, Recommendation 4).
+     * <p>Every route carries {@code SCOPE_customer} with no exception, above {@code denyAll}: a route added without its line
+     * answers {@code 403} to everybody rather than leaking (element 11 §Route table, Recommendation 4). The three reads of the
+     * browsing slice are the whole of what a customer may read before anything is bought — a listing, a query answer and one offer
+     * page — and each is matched before the handler runs, so a caller without the scope is refused instead of read for
+     * (element 10 RULE-4).
      */
     private static AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry customersOfTheBasket(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
@@ -72,6 +75,9 @@ class AppConfiguration {
                 .requestMatchers(pathPattern("/actuator/info")).permitAll()
                 .requestMatchers(pathPattern("/error")).permitAll()
                 .requestMatchers(pathPattern("/actuator/**")).authenticated()
+                .requestMatchers(pathPattern(GET, "/catalog/**")).hasAuthority(Scopes.CUSTOMER)
+                .requestMatchers(pathPattern(GET, "/search")).hasAuthority(Scopes.CUSTOMER)
+                .requestMatchers(pathPattern(GET, "/offers/**")).hasAuthority(Scopes.CUSTOMER)
                 .requestMatchers(pathPattern(GET, "/baskets")).hasAuthority(Scopes.CUSTOMER)
                 .requestMatchers(pathPattern(GET, "/baskets/{basketId}")).hasAuthority(Scopes.CUSTOMER)
                 .requestMatchers(pathPattern(PATCH, "/baskets/{basketId}/items")).hasAuthority(Scopes.CUSTOMER)

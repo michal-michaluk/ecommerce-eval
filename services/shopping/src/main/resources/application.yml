@@ -111,6 +111,12 @@ browsing:
     fault: ${BROWSING_PROVIDER_FAULT:none}
     connect-timeout: ${BROWSING_PROVIDER_CONNECT_TIMEOUT:2s}
     read-timeout: ${BROWSING_PROVIDER_READ_TIMEOUT:5s}
+  # Element 12 RULE-4: `confirm_at` is a probe parameter, not a business input — it is honoured only while this key is true, and
+  # ignored everywhere else, where the service's clock answers. It exists because element 07 already takes the confirmation instant
+  # as an input and a golden cannot assert a date that moves every midnight (D26). Defaulted to false so a deployment that loses the
+  # key answers the clock rather than an instant a caller chose.
+  estimate:
+    confirm-at-probe: ${BROWSING_ESTIMATE_PROBE:false}
 
 server:
   shutdown: graceful
