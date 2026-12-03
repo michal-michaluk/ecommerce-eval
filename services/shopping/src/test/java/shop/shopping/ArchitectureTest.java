@@ -110,11 +110,14 @@ class ArchitectureTest {
             ArchitectureDescription.modelIsolation(CHECKOUT, sharedModelExposed);
 
     /**
-     * The browsing slice's six rules, selected but not yet filled: the package holds no class until its read nodes land, so each
-     * tolerates an empty selection ({@code allowEmptyShould}). They are not inert — a temporary public browsing model type accessed
-     * from {@code shop.shopping} turned {@code browsingModelIsolation} red, and a browsing type naming a public basket class turned
-     * {@code browsingDependsOnNoBasketType} red. Both probes were removed, because the references they need are exactly the code the
-     * rules forbid.
+     * The browsing slice's six rules, filled by the slice's read adapters: `ProviderOfferClient` and `ProviderConfigurationClient`
+     * implement the shared ports, `ProviderHttpClient` is the one wire, and `BrowsingConfiguration` binds the provider block without
+     * naming any of them. Each still tolerates an empty selection ({@code allowEmptyShould}) because the slice is built one element
+     * at a time, but none is vacuous: an adapter-named class holding a `RestClient` return type or field in a model-named file
+     * turned {@code browsingModelDependencies} red, which is why the adapters carry the {@code *Client} suffix. A temporary public
+     * browsing model type accessed from {@code shop.shopping} turned {@code browsingModelIsolation} red, and a browsing type naming
+     * a public basket class turned {@code browsingDependsOnNoBasketType} red; both probes were removed, because the references they
+     * need are exactly the code the rules forbid.
      */
     @ArchTest
     public static final ArchRule browsingAdaptersDependencies =
@@ -150,11 +153,10 @@ class ArchitectureTest {
      * compiler already refuses most of it — every slice is package-private — and these rules are the assertion that the contract
      * they meet through is the shared model one, which is what a widened visibility would break first.
      *
-     * <p>The two directions out of browsing tolerate an empty selection ({@code allowEmptyShould}) because the slice holds no type
-     * yet: its read nodes land one element at a time. The four directions out of the basket and the checkout do not, because both
-     * slices hold types today — "neither reaches into browsing" is asserted non-vacuously from the day the package exists. A
-     * temporary browsing type that named a public basket class turned the browsing half red and left this half green, which is the
-     * pair behaving as its subjects' emptiness predicts.
+     * <p>The two directions out of browsing keep their {@code allowEmptyShould} for a reason of their own — the slice is built one
+     * element at a time — but they are not vacuous today: the five browsing classes of the read layer mean both rules select a
+     * subject, and a browsing type naming a public basket class turned the first of them red. The four directions out of the basket
+     * and the checkout check non-vacuously for the same reason.
      *
      * <p>The basket-versus-checkout pair is not vacuous either: it was exercised once with a {@code public} checkout record named
      * from a basket type, and it failed as it should. That experiment cannot be kept as a test — the reference it needs is exactly

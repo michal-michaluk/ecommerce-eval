@@ -14,10 +14,11 @@ version: 1
 # scope ArchUnit declares for that rule (`areTopLevelClasses`), so a nested binding record stays the separate question
 # `BrowsingConfiguration` has to answer.
 #
-# Three of the four checks match nothing yet: the package holds only `package-info.java` until the slice's read nodes land, so
-# `structure.slice-package-private`, `slice-wiring-is-infrastructure` and `slice-model-is-plain-java` start checking the first class
-# the slice gains and only `slice-model-file-is-plain-java` evaluates a file today. That is the same emptiness the slice's ArchUnit
-# fields state, and it closes itself as the types arrive.
+# All four checks are evaluated against code today: the slice's wire adapters (`ProviderHttpClient`, `ProviderOfferClient`,
+# `ProviderConfigurationClient`, `ProviderResultSetClient`), their failure (`ProviderUnreadable`), the fault vocabulary
+# (`ProviderFault`) and the wiring (`BrowsingConfiguration`) are the first types these four rules see. What they measure is what
+# the read nodes must keep: no `public` slice type, an annotated `*Configuration`, and a model file — the port vocabulary's plain
+# objects — with no Spring in it, which is why every class that touches `RestClient` carries an adapter suffix (`*Client`).
 
 utils:
   has.public-modifier:

@@ -98,6 +98,20 @@ checkout:
     connect-timeout: "${SHOPPING_CHECKOUT_FULFILMENT_CONNECT_TIMEOUT:2s}"
     read-timeout: "${SHOPPING_CHECKOUT_FULFILMENT_READ_TIMEOUT:10s}"
 
+browsing:
+  # Element 09 §Runtime and owner: one simulated provider (D8, D24) answers all three read surfaces, and this block is the whole of
+  # what this service knows about it. The base URL is deployment configuration — the manifests set `BROWSING_PROVIDER_BASE_URL` to the
+  # `mock-provider` Service — and the local stand-in is `mock.js` on 8090. `fault` injects the failed and moved reads the three
+  # slices' red runs need: `none`, `unreadable` (the provider refuses the call), `price-changed` (a re-read that moves the amount,
+  # i.e. the input checkout's `422 PRICE_CHANGED` is decided on) or `unavailable` (no answer at all), which is the fault-injection
+  # shape basket D38 and checkout D46 established. Neither timeout is a claimed SLO: they bound the one blocking call and are
+  # configuration, changed without a spec change.
+  provider:
+    base-url: ${BROWSING_PROVIDER_BASE_URL:http://127.0.0.1:8090}
+    fault: ${BROWSING_PROVIDER_FAULT:none}
+    connect-timeout: ${BROWSING_PROVIDER_CONNECT_TIMEOUT:2s}
+    read-timeout: ${BROWSING_PROVIDER_READ_TIMEOUT:5s}
+
 server:
   shutdown: graceful
   error:
