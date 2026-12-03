@@ -23,14 +23,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * reads — an amount and its four-amount totals, an offer's availability and its snapshot, a delivery range and its catalogue, the
  * one address with the contact, invoicing and recipient built on it, the payment request and confirmation, the handover payload
  * with its two handover contracts, the order the checkout freezes with its lines, delivery, payment, invoicing and intake, the
- * archive port and the service's one exception — and {@code basket} and {@code checkout} are the two vertical slices (D5). The
- * six shared rule factories are instantiated once per package.
+ * archive port and the service's one exception — and {@code basket}, {@code checkout} and {@code browsing} are the three vertical
+ * slices (D5, D6). The six shared rule factories are instantiated once per package.
  *
  * <p>A slice's {@code sharedModelUsed} is the shared model packages, the only foreign packages it may depend on. Its
  * {@code sharedModelExposed} is the same list, which subtracts nothing: every type the slice itself owns stays unexposed, so
  * {@code modelIsolation} forbids any class outside the slice from touching it. That one predicate is what forbids a shared model
- * type reaching back into the slice, which {@code sharedModelDependsOnNoSlice} states directly — and the two slices are closed
- * against each other the same way, in both directions (DoD25, {@code archunit.shared-model-isolation-access}).
+ * type reaching back into the slice, which {@code sharedModelDependsOnNoSlice} states directly — and the three slices are closed
+ * against each other the same way, in every direction (DoD25, {@code archunit.shared-model-isolation-access}).
  *
  * <p>The shared model packages expose all of themselves by design, so a {@code modelIsolation} of their own would filter every
  * one of their classes out and check nothing; the direction that bites is the one {@code sharedModelDependsOnNoSlice} states, and
@@ -49,6 +49,7 @@ class ArchitectureTest {
     public static final String ERROR = "shop.shopping.error";
     public static final String BASKET = "shop.shopping.basket";
     public static final String CHECKOUT = "shop.shopping.checkout";
+    public static final String BROWSING = "shop.shopping.browsing";
     public static final String CONTEXT = "shop.shopping..";
 
     /** The shared model packages as {@code ..}-suffixed patterns — the whole list a slice may read and no shared type may leave. */
@@ -108,19 +109,57 @@ class ArchitectureTest {
     public static final ArchRule checkoutModelIsolation =
             ArchitectureDescription.modelIsolation(CHECKOUT, sharedModelExposed);
 
+    /**
+     * The browsing slice's six rules, selected but not yet filled: the package holds no class until its read nodes land, so each
+     * tolerates an empty selection ({@code allowEmptyShould}). They are not inert — a temporary public browsing model type accessed
+     * from {@code shop.shopping} turned {@code browsingModelIsolation} red, and a browsing type naming a public basket class turned
+     * {@code browsingDependsOnNoBasketType} red. Both probes were removed, because the references they need are exactly the code the
+     * rules forbid.
+     */
+    @ArchTest
+    public static final ArchRule browsingAdaptersDependencies =
+            ArchitectureDescription.adaptersDependencies(BROWSING, sharedModelUsed).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule browsingServicesDependencies =
+            ArchitectureDescription.servicesDependencies(BROWSING, sharedModelUsed).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule browsingModelDependencies =
+            ArchitectureDescription.modelDependencies(BROWSING, sharedModelUsed).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule browsingAdaptersIsolation =
+            ArchitectureDescription.adaptersIsolation(BROWSING).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule browsingServicesIsolation =
+            ArchitectureDescription.servicesIsolation(BROWSING, ArchitectureDescription.mediators).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule browsingModelIsolation =
+            ArchitectureDescription.modelIsolation(BROWSING, sharedModelExposed).allowEmptyShould(true);
+
     @ArchTest
     public static final ArchRule sharedModelDependsOnNoSlice =
             noClasses().that().resideInAnyPackage(SHARED_MODEL)
-                    .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..", CHECKOUT + "..");
+                    .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..", CHECKOUT + "..", BROWSING + "..");
 
     /**
-     * DoD25: the two slices of this context meet through the shared model and nowhere else, so neither may name the other's
-     * type. The compiler already refuses most of it — both slices are package-private — and this rule is the assertion that the
-     * contract they meet through is the shared model one, which is what a widened visibility would break first.
+     * DoD25: the three slices of this context meet through the shared model and nowhere else, so none may name another's type. The
+     * compiler already refuses most of it — every slice is package-private — and these rules are the assertion that the contract
+     * they meet through is the shared model one, which is what a widened visibility would break first.
      *
-     * <p>It is not a vacuous rule: it was exercised once with a {@code public} checkout record named from a basket type, and it
-     * failed as it should. That experiment cannot be kept as a test — the reference it needs is exactly the code the rule
-     * forbids — so this note is the record of it, the way {@code refusesAPortThatReservesStock} records the other one.
+     * <p>The two directions out of browsing tolerate an empty selection ({@code allowEmptyShould}) because the slice holds no type
+     * yet: its read nodes land one element at a time. The four directions out of the basket and the checkout do not, because both
+     * slices hold types today — "neither reaches into browsing" is asserted non-vacuously from the day the package exists. A
+     * temporary browsing type that named a public basket class turned the browsing half red and left this half green, which is the
+     * pair behaving as its subjects' emptiness predicts.
+     *
+     * <p>The basket-versus-checkout pair is not vacuous either: it was exercised once with a {@code public} checkout record named
+     * from a basket type, and it failed as it should. That experiment cannot be kept as a test — the reference it needs is exactly
+     * the code the rule forbids — so this note is the record of it, the way {@code refusesAPortThatReservesStock} records the other
+     * one.
      */
     @ArchTest
     public static final ArchRule basketDependsOnNoCheckoutType =
@@ -131,6 +170,28 @@ class ArchitectureTest {
     public static final ArchRule checkoutDependsOnNoBasketType =
             noClasses().that().resideInAPackage(CHECKOUT + "..")
                     .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..");
+
+    @ArchTest
+    public static final ArchRule browsingDependsOnNoBasketType =
+            noClasses().that().resideInAPackage(BROWSING + "..")
+                    .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule browsingDependsOnNoCheckoutType =
+            noClasses().that().resideInAPackage(BROWSING + "..")
+                    .should().dependOnClassesThat().resideInAnyPackage(CHECKOUT + "..")
+                    .allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule basketDependsOnNoBrowsingType =
+            noClasses().that().resideInAPackage(BASKET + "..")
+                    .should().dependOnClassesThat().resideInAnyPackage(BROWSING + "..");
+
+    @ArchTest
+    public static final ArchRule checkoutDependsOnNoBrowsingType =
+            noClasses().that().resideInAPackage(CHECKOUT + "..")
+                    .should().dependOnClassesThat().resideInAnyPackage(BROWSING + "..");
 
     @ArchTest
     public static final ArchRule noReservationOperationIsDeclared =

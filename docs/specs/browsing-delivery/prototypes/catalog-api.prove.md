@@ -40,7 +40,7 @@ Authorization: Bearer {{customer_token}}
 Status: 404
 
 ```json response
-{ "code": "PAGE_OUT_OF_RANGE", "page": 99, "pages": 34 }
+{ "error": "PAGE_OUT_OF_RANGE", "page": 99, "pages": 34 }
 ```
 
 ## 3. An unknown sort key falls back and says so

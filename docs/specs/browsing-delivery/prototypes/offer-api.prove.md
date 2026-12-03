@@ -62,7 +62,7 @@ Authorization: Bearer {{customer_token}}
 Status: 404
 
 ```json response
-{ "code": "OFFER_NOT_FOUND", "offer_number": "00000000000" }
+{ "error": "OFFER_NOT_FOUND", "offerId": "00000000000" }
 ```
 
 ## 4. A caller without the scope is refused before any read

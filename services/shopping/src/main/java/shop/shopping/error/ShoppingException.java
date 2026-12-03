@@ -10,8 +10,9 @@ import java.util.List;
  * domain values a caller or an adapter may need, so no caller matches on a message string and no domain error needs its own
  * class (register D48, {@code error-handling.md}).
  *
- * <p>It lives in {@code error/} because it is one of the shared model packages both slices of the context may read: the money
- * type, the basket aggregate and the persistence adapter all refuse with this type, and no slice may name another slice's type.
+ * <p>It lives in {@code error/} because it is one of the shared model packages all three slices of the context may read: the money
+ * type, the basket aggregate, the checkout and the browsing adapters all refuse with this type, and no slice may name another
+ * slice's type.
  *
  * <p>It is transport-free: no status code, no header, no HTTP type. The service's error advice maps {@link #error()} to a
  * status and a code and renders {@link #details()} as the offending values.
@@ -50,6 +51,13 @@ public class ShoppingException extends RuntimeException {
      * strings on the wire — a client branches on them inside a body, and never instead of the error the same body names (checkout
      * elements 09 and 10 §Reason codes). Two codes double as element 10's own reason strings, {@code DELIVERY_METHOD_NOT_FEASIBLE}
      * and {@code INVOICING_DATA_INCOMPLETE}, and deliberately: one name for the fact on both paths, the refusal and the verdict.
+     *
+     * <p>The browsing slice adds three of its own and borrows {@code OFFER_NOT_FOUND}, which is why that template names no slice: the
+     * basket refuses an add for an offer the provider no longer sells, the offer page refuses a read of an offer nobody sells, and both
+     * answer the same code because both answer the same fact — there is no such offer (element 12 RULE-3). {@code PAGE_OUT_OF_RANGE}
+     * and {@code NO_RESULTS} are the two read refusals element 05 states (RULE-1, RULE-3), and {@code QUERY_REQUIRED} the one element
+     * 11 states for a search with no text (RULE-3): a read that cannot answer is a named error under its URL, never an empty
+     * {@code 200}.
      */
     public enum Error {
         QUANTITY_NOT_POSITIVE("quantity must be at least 1, got %s"),
@@ -61,7 +69,7 @@ public class ShoppingException extends RuntimeException {
         AMOUNT_OUT_OF_RANGE("the amount %s cannot be expressed in the fine unit of %s"),
         CURRENCY_UNSUPPORTED("%s is not an ISO-4217 currency with a decimal scale, it cannot carry an amount"),
         BASKET_NOT_FOUND("no basket %s"),
-        OFFER_NOT_FOUND("offer %s is not in the basket"),
+        OFFER_NOT_FOUND("no offer %s"),
         OFFER_UNAVAILABLE("offer %s is unavailable, its quantity cannot change"),
         NOTHING_SELECTED("nothing is selected in basket %s, there is nothing to hand over"),
         BLOCKED_BY_ITEMS("basket %s cannot be handed over, blocked by %s"),
@@ -175,7 +183,24 @@ public class ShoppingException extends RuntimeException {
          * three operations: the operation and what happened. It never reaches the wire, because the CRM holds no veto over a
          * checkout and every caller keeps going (checkout element 13 §Port, D11, D14).
          */
-        CRM_UNAVAILABLE("the CRM did not answer %s, %s");
+        CRM_UNAVAILABLE("the CRM did not answer %s, %s"),
+
+        /**
+         * A page past the last one the result set holds: the page asked for and the count, because a client cannot tell how far
+         * past it went from the code alone — and the page is refused rather than clamped (element 05 RULE-1, element 10 RULE-2).
+         */
+        PAGE_OUT_OF_RANGE("page %s is past the last of %s pages"),
+
+        /**
+         * A facet combination the provider answered with nothing: the applied facets, so the page can offer the way back element 02
+         * shows instead of an empty list (element 05 RULE-3, element 11 RULE-2).
+         */
+        NO_RESULTS("the query applied %s returned no results"),
+
+        /**
+         * A query with no text at all: nothing to search for, refused rather than widened to "everything" (element 11 RULE-3).
+         */
+        QUERY_REQUIRED("the query is required");
 
         private final String template;
 

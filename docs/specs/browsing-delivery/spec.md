@@ -360,6 +360,7 @@ corrected here, not in `plan.md`.
 | C6 | `confirm_at` probe parameter on the offer route, with its configuration flag and why a moving golden is not a proof | `12-offer-api.md` step 1 + RULE-4, `prototypes/offer-api.prove.md` step 1 | D26 |
 | C7 | The basket route takes the same probe; DoD9 names it | DoD9 row | D26 |
 | C8 | Implicit basket creation refused by decision, not left open to `plan` | `15-basket-handoff.md` §"The one behaviour a PDP must know" | D28 |
+| C9 | The service's refusal envelope is `{ "error": "<CODE>", … }`, not `{ "code": … }` — the basket's 48 landed steps and their tests assert it, and one vocabulary serves all three slices; `OFFER_NOT_FOUND` names the offer as `offerId`, as the basket already does. The **provider's own** refusals keep `code` (element 09), because the provider is not our service | `14-browsing-slice-boundaries.md` RULE-4, `prototypes/{catalog,search,offer}-api.prove.md` | implementation found the divergence: the goldens were authored against an envelope the service never had |
 
 **Recorded, not corrected (harness facts the plan must obey):** `prove validate prototypes/*.prove.md` exits 3
 through `leg-data.prove.md` (`scenario.no_steps`, by design — gates name the eight documents);

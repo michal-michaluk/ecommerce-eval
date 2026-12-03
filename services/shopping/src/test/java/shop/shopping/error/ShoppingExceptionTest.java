@@ -39,6 +39,9 @@ import static shop.shopping.error.ShoppingException.Error.PRICE_CHANGED;
  * and element 10's §Reason codes — are strings on the wire, so they are details here and never constants, and both absences are
  * asserted below: the vocabulary the checkout slice adds is exactly its own codes, plus the two composition preconditions that
  * answer no client at all (element 06 RULE-4, RULE-6).
+ *
+ * <p>The browsing slice adds three codes and borrows {@code OFFER_NOT_FOUND}, so the same table states its share too: the four are
+ * the whole of what a read can refuse (element 14 RULE-4).
  */
 class ShoppingExceptionTest {
 
@@ -47,6 +50,16 @@ class ShoppingExceptionTest {
             "AMOUNT_WOULD_BE_NEGATIVE", "AMOUNT_KIND_MISMATCH", "AMOUNT_OUT_OF_RANGE", "CURRENCY_UNSUPPORTED",
             "BASKET_NOT_FOUND", "OFFER_NOT_FOUND", "OFFER_UNAVAILABLE", "NOTHING_SELECTED", "BLOCKED_BY_ITEMS",
             "BASKET_INACTIVE", "CONCURRENT_MODIFICATION", "HANDOVER_STALE", "OFFER_READ_UNAVAILABLE");
+
+    private static final List<String> CHECKOUT_VOCABULARY = List.of(
+            "CHECKOUT_FROZEN", "CHECKOUT_NOT_FOUND", "CHECKOUT_NOT_OPEN", "DELIVERY_METHOD_UNKNOWN",
+            "DELIVERY_LOCATION_MISSING", "DELIVERY_METHOD_NOT_FEASIBLE", "INVOICING_DATA_INCOMPLETE",
+            "PRICE_CHANGED", "PAYMENT_UNAVAILABLE", "PAYMENT_AMOUNT_MISMATCH", "PAYMENT_DECLINED",
+            "ORDER_INCOMPLETE", "ORDER_LINE_DUPLICATE", "FULFILMENT_REFUSED", "FULFILMENT_UNAVAILABLE",
+            "CRM_UNAVAILABLE");
+
+    /** What the browsing slice adds: the two read refusals of element 05 and the one of element 11, borrowing {@code OFFER_NOT_FOUND}. */
+    private static final List<String> BROWSING_VOCABULARY = List.of("PAGE_OUT_OF_RANGE", "NO_RESULTS", "QUERY_REQUIRED");
 
     static Stream<Arguments> checkoutRefusals() {
         return Stream.of(
@@ -95,16 +108,37 @@ class ShoppingExceptionTest {
         assertThat(refusal.details()).containsExactlyElementsOf(details);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("browsingRefusals")
+    void rendersTheBrowseRefusalsItsTemplatesName(ShoppingException.Error error, String message, List<Object> details) {
+        ShoppingException refusal = new ShoppingException(error, details.toArray());
+
+        assertThat(refusal.error()).isEqualTo(error);
+        assertThat(refusal.getMessage()).isEqualTo(message);
+        assertThat(refusal.details()).containsExactlyElementsOf(details);
+    }
+
+    /**
+     * The three codes browsing adds and the one it borrows: one template each, and the borrowed one names no slice, because an
+     * offer the page cannot read and an offer the basket cannot add are one fact — there is no such offer (element 12 RULE-3).
+     */
+    static Stream<Arguments> browsingRefusals() {
+        return Stream.of(
+                Arguments.of(ShoppingException.Error.OFFER_NOT_FOUND, "no offer 00000000000",
+                        List.of("00000000000")),
+                Arguments.of(ShoppingException.Error.PAGE_OUT_OF_RANGE, "page 99 is past the last of 34 pages",
+                        List.of(99, 34)),
+                Arguments.of(ShoppingException.Error.NO_RESULTS, "the query applied Stan=używane returned no results",
+                        List.of("Stan=używane")),
+                Arguments.of(ShoppingException.Error.QUERY_REQUIRED, "the query is required", List.of()));
+    }
+
     @Test
-    void addsTheCheckoutVocabularyAndNothingElse() {
+    void addsTheCheckoutAndBrowsingVocabularyAndNothingElse() {
         List<String> vocabulary = Arrays.stream(ShoppingException.Error.values()).map(Enum::name).toList();
 
         assertThat(vocabulary).filteredOn(name -> !BASKET_VOCABULARY.contains(name))
-                .containsExactly("CHECKOUT_FROZEN", "CHECKOUT_NOT_FOUND", "CHECKOUT_NOT_OPEN", "DELIVERY_METHOD_UNKNOWN",
-                        "DELIVERY_LOCATION_MISSING", "DELIVERY_METHOD_NOT_FEASIBLE", "INVOICING_DATA_INCOMPLETE",
-                        "PRICE_CHANGED", "PAYMENT_UNAVAILABLE", "PAYMENT_AMOUNT_MISMATCH", "PAYMENT_DECLINED",
-                        "ORDER_INCOMPLETE", "ORDER_LINE_DUPLICATE", "FULFILMENT_REFUSED", "FULFILMENT_UNAVAILABLE",
-                        "CRM_UNAVAILABLE");
+                .containsExactlyElementsOf(Stream.concat(CHECKOUT_VOCABULARY.stream(), BROWSING_VOCABULARY.stream()).toList());
     }
 
     @Test

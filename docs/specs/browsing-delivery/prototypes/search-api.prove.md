@@ -50,7 +50,7 @@ Authorization: Bearer {{customer_token}}
 Status: 404
 
 ```json response
-{ "code": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }
+{ "error": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }
 ```
 
 ## 4. A query with no text is refused
@@ -62,5 +62,5 @@ Authorization: Bearer {{customer_token}}
 Status: 422
 
 ```json response
-{ "code": "QUERY_REQUIRED" }
+{ "error": "QUERY_REQUIRED" }
 ```

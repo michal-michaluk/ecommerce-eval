@@ -27,9 +27,10 @@ import static shop.shopping.money.MoneyFixture.anAmount;
  *
  * <p>Codes no fixture-driven HTTP test can produce are pinned here and nowhere else — {@code CURRENCY_MISMATCH}, because the
  * increment's catalog sells in one currency only, {@code CONCURRENT_MODIFICATION}, because a single-threaded test cannot lose a
- * race, and every checkout refusal, because its route is another node's. Anything neither contract names is rethrown, which is
- * what makes the framework answer {@code 500} without a message — {@code CRM_UNAVAILABLE} included, because the adapter that
- * raises it keeps going.
+ * race, and every checkout refusal, because its route is another node's — and the four browsing refusals, because the routes that
+ * raise them arrive with their controllers (element 14 change 4). Anything neither contract names is rethrown, which is what makes
+ * the framework answer {@code 500} without a message — {@code CRM_UNAVAILABLE} included, because the adapter that raises it keeps
+ * going.
  */
 class BasketErrorAdviceTest {
 
@@ -155,6 +156,22 @@ class BasketErrorAdviceTest {
         assertRefused(Error.FULFILMENT_UNAVAILABLE, 503, """
                 { "error": "FULFILMENT_UNAVAILABLE" }
                 """, "fulfilment did not answer");
+    }
+
+    @Test
+    void answersTheBrowseRefusalsInTheSameEnvelopeAndWithNoAdviceOfTheirOwn() {
+        assertRefused(Error.OFFER_NOT_FOUND, 404, """
+                { "error": "OFFER_NOT_FOUND", "offerId": "00000000000" }
+                """, "00000000000");
+        assertRefused(Error.PAGE_OUT_OF_RANGE, 404, """
+                { "error": "PAGE_OUT_OF_RANGE", "page": 99, "pages": 34 }
+                """, 99, 34);
+        assertRefused(Error.NO_RESULTS, 404, """
+                { "error": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }
+                """, List.of(Map.of("group", "Stan", "value", "używane")));
+        assertRefused(Error.QUERY_REQUIRED, 422, """
+                { "error": "QUERY_REQUIRED" }
+                """);
     }
 
     @Test

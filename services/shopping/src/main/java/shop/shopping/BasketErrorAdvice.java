@@ -29,7 +29,7 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
  * code the contract names for the failure, the status it gives it, and the domain values a client can branch on — never the
  * message, which is a log line ({@code http.rejection-status}).
  *
- * <p>It is <strong>one</strong> class for both slices, because two advices on one exception type is an ambiguity Spring resolves
+ * <p>It is <strong>one</strong> class for all three slices, because two advices on one exception type is an ambiguity Spring resolves
  * by bean order (element 11 §Error advice). The basket's envelope is unchanged — {@code error}, the identity a {@code 404} did
  * not find as {@code basketId} or {@code offerId}, and {@code reasons[]} as the rows that blocked a handover — and the checkout's
  * refusals add the shapes element 11 states, one record per shape: the two revisions a stale handover names, the method code a
@@ -58,6 +58,20 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
  * {@code PATCH /baskets/{basketId}/checkout} once the checkout is {@code confirmed} or {@code ordered} (element 03 RULE-13,
  * element 15 §Change list, D29, D30). It borrows the basket's route because no checkout route carries a handover — checkout
  * invents no status for it.
+ *
+ * <p>The browsing slice answers here too, and declares no advice of its own: {@code OFFER_NOT_FOUND} for an offer nobody sells — the
+ * basket's own code, because the fact is the same one — {@code PAGE_OUT_OF_RANGE} for the page the result set does not reach and
+ * {@code NO_RESULTS} for a facet combination the provider answered with nothing, both {@code 404}, and {@code QUERY_REQUIRED} for a
+ * search with no text at all, {@code 422} (element 05 RULE-1/RULE-3, element 11 RULE-2/RULE-3). {@code PAGE_OUT_OF_RANGE} carries the
+ * page and the count the result set holds, so the client can walk back to a page that exists; {@code NO_RESULTS} carries the applied
+ * facets as the search built them, because that object is the browsing slice's own and no slice type may cross into this advice.
+ *
+ * <p>Two wire details of that slice are open, and stated here because this class is where the next node meets them. Element 14 RULE-4
+ * spells the envelope {@code { code, ... }} while this advice renders {@code error}, the key the 48 landed basket and checkout steps
+ * assert; the three browsing goldens were written against RULE-4 and will not match until one of the two moves — the codes and the
+ * statuses they assert are what this advice delivers. And {@code OFFER_NOT_FOUND} answers {@code offerId} here, as the basket's step
+ * asserts, where the offer page's step names the same value {@code offer_number}: one code, two wire names, and neither the advice nor
+ * the goldens can hold both.
  *
  * <p>Two refusals are absent on purpose. {@code CHECKOUT_NOT_READY} is not in the switch because it is not an error at all: the
  * guard raises no {@code Error} (element 10 rule 5), so the confirm handler renders the verdict as a {@code 422} with
@@ -92,6 +106,8 @@ class BasketErrorAdvice {
     ResponseEntity<Object> refused(ShoppingException failure, HttpServletRequest request) {
         return switch (failure.error()) {
             case BASKET_NOT_FOUND, OFFER_NOT_FOUND, CHECKOUT_NOT_FOUND -> notFound(failure);
+            case PAGE_OUT_OF_RANGE -> pageOutOfRange(failure);
+            case NO_RESULTS -> noResults(failure);
             case HANDOVER_STALE -> staleHandover(failure);
             case INVOICING_DATA_INCOMPLETE -> incompleteInvoicing(failure);
             case DELIVERY_METHOD_UNKNOWN, DELIVERY_LOCATION_MISSING, DELIVERY_METHOD_NOT_FEASIBLE -> methodRefused(failure);
@@ -99,7 +115,7 @@ class BasketErrorAdvice {
             case PAYMENT_AMOUNT_MISMATCH -> paymentMismatch(failure);
             case FULFILMENT_REFUSED -> fulfilmentRefused(failure);
             case QUANTITY_NOT_POSITIVE, CURRENCY_MISMATCH, NOTHING_SELECTED, BLOCKED_BY_ITEMS, BASKET_INACTIVE,
-                    OFFER_UNAVAILABLE, CHECKOUT_FROZEN, CHECKOUT_NOT_OPEN, PAYMENT_DECLINED -> unprocessable(failure);
+                    OFFER_UNAVAILABLE, CHECKOUT_FROZEN, CHECKOUT_NOT_OPEN, PAYMENT_DECLINED, QUERY_REQUIRED -> unprocessable(failure);
             case CONCURRENT_MODIFICATION -> lostRace(failure, request);
             case OFFER_READ_UNAVAILABLE, PAYMENT_UNAVAILABLE, FULFILMENT_UNAVAILABLE ->
                     outage(HttpStatus.SERVICE_UNAVAILABLE, failure);
@@ -148,13 +164,34 @@ class BasketErrorAdvice {
     }
 
     /**
+     * {@code 404} for a page the result set does not reach: the page asked for and the count it holds. A clamp would answer a page
+     * the customer never navigated to, and a bare code would not say how far past the end it went (element 05 RULE-1, element 10
+     * RULE-2).
+     */
+    private static ResponseEntity<Object> pageOutOfRange(ShoppingException failure) {
+        List<Long> numbers = numbersOf(failure);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new PageOutOfRange(failure.error().name(), detailAt(numbers, 0), detailAt(numbers, 1)));
+    }
+
+    /**
+     * {@code 404} for a facet combination the provider answered with nothing: the applied facets travel as the search built them,
+     * because that object belongs to the browsing slice and no slice type crosses into this advice (element 05 RULE-3, element 11
+     * RULE-2). A refusal raised without them still answers its code.
+     */
+    private static ResponseEntity<Object> noResults(ShoppingException failure) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new NoResults(failure.error().name(), appliedOf(failure)));
+    }
+
+    /**
      * {@code 409} for the handover that arrived older than the one held: retryable in the sense that the customer's next read
      * answers the revision the page must be re-rendered from (RULE-3, D62's retry story). Both revisions are on the wire, because
      * a client cannot tell how far behind it is from the code alone.
      */
     private static ResponseEntity<Object> staleHandover(ShoppingException failure) {
         log.warn("checkout turned a handover away, {}", failure.getMessage());
-        List<Long> revisions = revisionsOf(failure);
+        List<Long> revisions = numbersOf(failure);
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new StaleHandover(failure.error().name(), detailAt(revisions, 0), detailAt(revisions, 1)));
     }
@@ -285,8 +322,8 @@ class BasketErrorAdvice {
                 .toList();
     }
 
-    /** The numeric details of a refusal, in order — the two revisions a stale handover names. */
-    private static List<Long> revisionsOf(ShoppingException failure) {
+    /** The numeric details of a refusal, in order — the two revisions a stale handover names, the page and its count. */
+    private static List<Long> numbersOf(ShoppingException failure) {
         return failure.details().stream()
                 .filter(Number.class::isInstance)
                 .map(detail -> ((Number) detail).longValue())
@@ -308,6 +345,11 @@ class BasketErrorAdvice {
                 .filter(List.class::isInstance)
                 .map(detail -> (List<String>) detail)
                 .toList();
+    }
+
+    /** The applied facets a {@code NO_RESULTS} carries, as the refusing slice built them, or {@code null} where it carries none. */
+    private static Object appliedOf(ShoppingException failure) {
+        return failure.details().stream().filter(List.class::isInstance).findFirst().orElse(null);
     }
 
     /** The rows a handover was blocked by, as the aggregate spelled them — the wire shape of {@code reasons[]}. */
@@ -369,6 +411,29 @@ class BasketErrorAdvice {
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Refusal(String error, String basketId, String offerId, List<HandoverRefusal> reasons) {
+    }
+
+    /**
+     * Element 10's {@code 404}: the page the caller asked for and the count the result set holds, so the page can offer a page that
+     * exists instead of the one that does not.
+     *
+     * @param error {@code PAGE_OUT_OF_RANGE}
+     * @param page  the page the request named — absent only from a refusal raised without it
+     * @param pages the count the result set holds — absent under the same condition
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record PageOutOfRange(String error, Long page, Long pages) {
+    }
+
+    /**
+     * Element 11 §3's {@code 404}: the facet fields the query applied, carried in the shape the search reported them in and never
+     * re-derived here — {@code applied[]} is why the customer gets a way back instead of an empty list.
+     *
+     * @param error   {@code NO_RESULTS}
+     * @param applied the applied facets, {@code [{group, value}]} as the slice built them — absent from a refusal raised without them
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record NoResults(String error, Object applied) {
     }
 
     /**
