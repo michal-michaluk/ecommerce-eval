@@ -2,10 +2,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 # The app manifests are the service's own k3d overlay; this kustomization only adds what the
-# service tree cannot carry: the address of the shared Keycloak and the address of the shop-wide
-# Postgres. The overlay keeps pointing at the stand-alone `k8s/infra/` objects that this environment
-# does not run — nothing here edits the service's manifests. There is no broker: the service consumes
-# no event channel (plan D39).
+# service tree cannot carry: the address of the shared Keycloak, the address of the shop-wide
+# Postgres and the address of the simulated provider (`manifests/mock-provider/`, D24). The overlay
+# keeps pointing at the stand-alone `k8s/infra/` objects that this environment does not run — nothing
+# here edits the service's manifests. There is no broker: the service consumes no event channel
+# (plan D39).
 #
 # The override lives here, not in a `kubectl apply` after the overlay: a merge generator renames
 # its object with a content hash and rewrites the Deployment's references, so a plain Secret of the
@@ -22,6 +23,35 @@ configMapGenerator:
     literals:
       - spring-profile-active=dev
       - JWT_ISSUER_URI=http://catalog-keycloak.catalog.svc.cluster.local:8080/realms/shopping
+      # `browsing.provider.base-url` (docs/specs/browsing-delivery/09-mock-provider.md): the
+      # MockProvider Service, fully qualified so the same value reads from every namespace.
+      - BROWSING_PROVIDER_BASE_URL=http://mock-provider.shopping.svc.cluster.local:8090
+
+patches:
+  # A ConfigMap key is dead unless a `configMapKeyRef` binds it — the rule
+  # `services/shopping/k8s/base/deployment.yaml` states for `base/configmap.yaml`. The provider
+  # address is an environment fact, so the binding lands here with the literal, not in the service
+  # tree. Spring's relaxed binding reads `BROWSING_PROVIDER_BASE_URL` as
+  # `browsing.provider.base-url`.
+  - target:
+      kind: Deployment
+      name: shopping
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: shopping
+      spec:
+        template:
+          spec:
+            containers:
+              - name: shopping
+                env:
+                  - name: BROWSING_PROVIDER_BASE_URL
+                    valueFrom:
+                      configMapKeyRef:
+                        name: shopping
+                        key: BROWSING_PROVIDER_BASE_URL
 
 secretGenerator:
   # Same role and password as the `shopping:shopping:shopping` line in databases.txt; the overlay's

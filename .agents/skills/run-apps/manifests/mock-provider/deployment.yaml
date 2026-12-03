@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mock-provider
+  namespace: shopping
+  labels:
+    app: mock-provider
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mock-provider
+  template:
+    metadata:
+      labels:
+        app: mock-provider
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mock-provider
+          # One container, no logic (docs/specs/browsing-delivery/09-mock-provider.md, D24). The
+          # image is not built by Gradle/Jib, so `run-apps` has no build path for it: build and load
+          # it by hand before `run-apps deploy`, with the mechanism `run-apps` uses for the other
+          # services (an image tar imported into the cluster's containerd, no registry):
+          #
+          #   podman build --platform linux/arm64 \
+          #     -t docker.io/library/mock-provider:latest docs/specs/browsing-delivery/prototypes/mock
+          #   podman save -o /tmp/mock-provider.tar docker.io/library/mock-provider:latest
+          #   podman exec -i shop-k3s ctr -n k8s.io images import - < /tmp/mock-provider.tar
+          #
+          # The tag is fully qualified on purpose: an untagged-name build lands in the archive as
+          # `localhost/mock-provider:latest`, while kubelet resolves this `image:` to
+          # `docker.io/library/mock-provider:latest` and would pull it instead of using the import.
+          # `--platform` is the node's architecture (arm64 on this machine; `run-apps` reads it from
+          # `kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.architecture}'`).
+          image: mock-provider:latest
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          ports:
+            - name: http
+              containerPort: 8090
+          env:
+            - name: PORT
+              value: "8090"
+          readinessProbe:
+            httpGet:
+              path: /offers/OUT-0001
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /offers/OUT-0001
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              memory: "16Mi"
+              cpu: "10m"
+            limits:
+              memory: "64Mi"
+              cpu: "200m"

@@ -1,0 +1,15 @@
+# The element-09 MockProvider (docs/specs/browsing-delivery/09-mock-provider.md, D24): one container,
+# two files, no dependencies and no build step. Build the context from this directory, with the tag
+# the cluster's Deployment reads (see manifests/mock-provider/deployment.yaml for the import):
+#
+#   podman build --platform linux/arm64 -t docker.io/library/mock-provider:latest \
+#     docs/specs/browsing-delivery/prototypes/mock
+#
+FROM node:22-alpine
+
+WORKDIR /app
+COPY seed.json mock.js ./
+
+USER node
+EXPOSE 8090
+CMD ["node", "mock.js"]
