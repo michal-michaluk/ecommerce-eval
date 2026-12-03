@@ -1,8 +1,30 @@
-# prove run configuration for the browsing-delivery prototypes.
+# prove run configuration for the browsing-delivery prototypes (catalog-api, search-api, offer-api,
+# mock-provider).
 #
-# Every environment-derived value travels as `--var`: a document's own `**vars:**` block outranks
-# `env.<name>.vars` here, so what is left is only what a `--var` cannot express — the driver's bound.
-# No secret and no placeholder is stored here.
+# Run the contract through prototypes/prove-local.sh, never by hand: prove resolves a variable in four
+# tiers — capture > `--var` > the document's own `**vars:**` block > this file's `env.<name>.vars` — so a
+# value written in a prove document **beats** the value written here. All four documents declare their own
+# `base_url`, which is why the runner hands each one its target as `--var` and why `check_tiers` asserts on
+# every run that the two tiers still rank that way. Neither address below can win over a document; both are
+# written down so the two targets of this environment are stated in one place a reader can grep:
+#
+#   base_url      the service, which `run-apps` forwards to 127.0.0.1:8082 — catalog-api, search-api and
+#                 offer-api
+#   provider_url  the simulated provider's documented topology port, 127.0.0.1:8090 (element 09, D24). No
+#                 document reads it and `run-apps` opens no host forward for it: the service reaches the
+#                 provider in-cluster at `browsing-provider-base-url`, and an operator bridges 8090 by hand
+#                 for `mock-provider.prove.md` alone.
+#
+# No secret and no placeholder is stored here: config values are never substituted, so a `{{name}}` written
+# in this file would reach the wire as those literal six characters. `customer_token` has no entry — the
+# runner mints it through `run-apps auth` and passes it as `--var`, and the route documents label their own
+# default `override-with---var-customer_token` (basket's prove.yaml states the same rule).
+#
+# `base_url` is the service rather than the provider on purpose: three of the four documents target the
+# service, and the provider document's own `**vars:**` already states its 8090.
+#
+# This file sits beside the four documents, so from docs/specs/browsing-delivery it is
+# `--config prototypes/prove.yaml` (the runner passes an absolute path and works from any directory).
 #
 #   prove validate prototypes/*.prove.md
 #   prove explain  prototypes/mock-provider.prove.md --config prototypes/prove.yaml --env local --format json
@@ -12,7 +34,11 @@ version: 1
 env:
   local:
     vars:
-      base_url: http://127.0.0.1:8090
+      base_url: http://127.0.0.1:8082
+      provider_url: http://127.0.0.1:8090
     drivers:
       http:
+        # The compiled default, written down so the bound of a slow first request is greppable: the first
+        # route request is also the service's first JWKS fetch, and Keycloak's first realm-key load can
+        # outlast a tight timeout. Lower it per run with `--timeout`, never here.
         request_timeout: 30s

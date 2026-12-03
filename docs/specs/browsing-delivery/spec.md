@@ -365,8 +365,8 @@ corrected here, not in `plan.md`.
 | C11 | The shared offer model gains `identity.product_number`: **optional**, provider-stated, and never derived from the offer number. The mock's offer documents carry it for the two offers the checkout contract reads, `browsing`'s adapter maps `product_number` and nothing else, and a checkout line falls back to the offer number only when the provider stated none — that fallback is the line's rule (`08-checkout-repricing.md` §Output), never the model's. Prices are the PLN text element 04 defines, one fine unit being a tenth of a grosz: `99,89` is `99890` | `04-offer-content.md` §Fields · `09-mock-provider.md` §Contract · `prototypes/mock/seed.json` · checkout `14-offer-price-read.md` §Port and §Fixture adapter · checkout `08-checkout-repricing.md` §Output · checkout `log.md` D61 | the checkout goldens assert `productNumber: "75423"`/`"75375"`, which only the retired checkout fixture seeded; element 04 stated no such field and the mock served neither offer. **No golden names `OF-1001`/`OF-1002`**, so the wire field is pinned by the model's field table and by `ProviderOfferReadTest` instead of by a step — adding that step is an owner's decision, not this correction's (a golden is a contract change) |
 
 **Recorded, not corrected (harness facts the plan must obey):** `prove validate prototypes/*.prove.md` exits 3
-through `leg-data.prove.md` (`scenario.no_steps`, by design — gates name the eight documents);
-a document's own `**vars:**` outranks `prove.yaml`, so `prove.yaml`'s `8090` is dead for the three route
-documents and the runner must pass `--var base_url` per target; the estimate's fixed range is pinned in
-four places (code, `application.yml:44-47`, `k8s/base/configmap.yaml:41-44`, `prove-local.sh:234-235`),
-not only in the goldens DoD9 names.
+through `leg-data.prove.md` (`scenario.no_steps`, by design — gates name the eight documents); a document's
+own `**vars:**` outranks `prove.yaml`, so the config's value is dead for every document and the runner must
+pass `--var base_url` per target (`8082` for the three route documents, `8090` for the provider); the
+estimate's fixed range is pinned in four places (code, `application.yml:44-47`,
+`k8s/base/configmap.yaml:41-44`, `prove-local.sh:234-235`), not only in the goldens DoD9 names.
