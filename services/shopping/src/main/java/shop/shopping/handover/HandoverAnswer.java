@@ -12,7 +12,8 @@ import shop.shopping.money.Totals;
  *
  * <p>It is a projection of the payload and not the payload itself: {@code selection} is the <strong>offer ids</strong> that
  * crossed, not the line rows — the rows' sellers, availability and unit prices are what the totals already sum, and a client of
- * this route reads the summed answer (D41). The {@code deliveryEstimate} the payload carries is not published either, and
+ * this route reads the summed answer (D41). The per-shipment {@code deliveryEstimates} the payload carries are not
+ * published either, and
  * {@code checkoutId} stays inside the service: the answer to a customer is what the basket hands over, not what checkout called
  * it (D41).
  *

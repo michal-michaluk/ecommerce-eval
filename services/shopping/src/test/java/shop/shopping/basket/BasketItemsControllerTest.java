@@ -29,7 +29,7 @@ import static shop.shopping.basket.BasketFixture.SECOND_OFFER;
  * §Removal, where {@code quantity: null} is what removes).
  */
 @IntegrationTest
-@Import(FixedClockFixture.class)
+@Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
 class BasketItemsControllerTest {
 
@@ -116,7 +116,7 @@ class BasketItemsControllerTest {
                     "delivery": { "amount": 0, "currency": "PLN", "kind": "charge" },
                     "totalWithDelivery": { "amount": 0, "currency": "PLN", "kind": "charge" }
                   },
-                  "deliveryEstimate": null
+                  "deliveryEstimates": []
                 }
                 """, basketId);
     }

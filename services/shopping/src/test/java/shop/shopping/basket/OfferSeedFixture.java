@@ -2,12 +2,15 @@ package shop.shopping.basket;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import shop.shopping.basket.BasketConfiguration.OfferFixture;
 import shop.shopping.basket.BasketConfiguration.OfferFixture.SeededOffer;
 import shop.shopping.basket.BasketConfiguration.OfferFixture.StockAnswer;
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferFulfilment;
 import shop.shopping.offer.OfferObservation;
+import shop.shopping.offer.OfferRecord;
 
 /**
  * D67's seed as tests build it: one offer of the deployment's configuration document, the catalog those offers make, and the
@@ -33,6 +36,12 @@ public class OfferSeedFixture {
 
     private static final List<StockAnswer> AN_ANSWER = List.of(new StockAnswer("9", null));
 
+    /**
+     * The warehouse every seeded offer ships from: the one the deployed configuration states a cut-off for
+     * ({@code WAW-1 × DPD × smart}), so a seeded row belongs to a shipment element 07 can date.
+     */
+    public static final String SEEDED_WAREHOUSE = "WAW-1";
+
     private OfferSeedFixture() {
     }
 
@@ -57,7 +66,31 @@ public class OfferSeedFixture {
     public static SeededOffer aSeededOffer(String offerId, String stock, Integer reads) {
         return new SeededOffer(offerId, SELLER, "Fixture offer " + offerId, "https://fixture.invalid/" + offerId + ".png",
                 LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null,
-                List.of(new StockAnswer(stock, reads), new StockAnswer("0", null)), null, null);
+                List.of(new StockAnswer(stock, reads), new StockAnswer("0", null)), null, null, SEEDED_WAREHOUSE, null);
+    }
+
+    /**
+     * One offer of that block whose provider names no warehouse — the shipment it belongs to has no date to state
+     * ({@code NO_LEG_DATA}, element 07 RULE-6), exactly as the page answers the same offer.
+     *
+     * @param offerId the offer the deployment seeds
+     * @return the seeded offer as it binds
+     */
+    public static SeededOffer aSeededOfferNamingNoWarehouse(String offerId) {
+        return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null, null, null);
+    }
+
+    /**
+     * One offer of that block that is made to order — the shipment states {@code CUSTOM_ORDER} instead of walking a lane.
+     *
+     * @param offerId the offer the deployment seeds
+     * @return the seeded offer as it binds
+     */
+    public static SeededOffer aSeededOfferMadeToOrder(String offerId) {
+        return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null,
+                SEEDED_WAREHOUSE, true);
     }
 
     /**
@@ -68,7 +101,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutTitle(String offerId) {
         return new SeededOffer(offerId, SELLER, null, aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, BasketFixture.PLN, null, AN_ANSWER, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, BasketFixture.PLN, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -80,7 +113,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutSeller(String offerId) {
         return new SeededOffer(offerId, null, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -91,7 +124,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutPicture(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), null,
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -102,7 +135,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutListPrice(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                null, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null);
+                null, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -113,7 +146,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutCurrency(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, null, null, AN_ANSWER, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, null, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -124,7 +157,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithABlankTitle(String offerId) {
         return new SeededOffer(offerId, SELLER, "  ", aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -136,7 +169,7 @@ public class OfferSeedFixture {
     public static SeededOffer aSeededOfferReadZeroTimes(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
                 LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null,
-                List.of(new StockAnswer("9", 0)), null, null);
+                List.of(new StockAnswer("9", 0)), null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -148,7 +181,7 @@ public class OfferSeedFixture {
     public static SeededOffer aSeededOfferWhoseStockWasNeverRead(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
                 LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null,
-                List.of(new StockAnswer(OfferObservation.Stock.NotRead.notRead.name(), null)), null, null);
+                List.of(new StockAnswer(OfferObservation.Stock.NotRead.notRead.name(), null)), null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -159,7 +192,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutAnswers(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, null, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, null, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -170,7 +203,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithAnEmptyAnswerQueue(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, List.of(), null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, List.of(), null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -180,7 +213,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithoutId() {
         return new SeededOffer(null, SELLER, "Fixture offer without an id", "https://fixture.invalid/no-id.png",
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -192,7 +225,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferThatCannotBeRead(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, "unreadable", null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, "unreadable", null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -205,7 +238,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithAnUnknownFault(String offerId, String fault) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, fault, null);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, fault, null, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -217,7 +250,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferThatCannotBeReadAfterTwoReads(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, "unreadable", 2);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, "unreadable", 2, SEEDED_WAREHOUSE, null);
     }
 
     /**
@@ -229,7 +262,7 @@ public class OfferSeedFixture {
      */
     public static SeededOffer aSeededOfferWithAFaultAfterButNoFault(String offerId) {
         return new SeededOffer(offerId, SELLER, aTitleOf(offerId), aPictureOf(offerId),
-                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, 2);
+                LIST_PRICE, CURRENT_PRICE, NO_DISCOUNT, A_LOWER_CASE_CURRENCY, null, AN_ANSWER, null, 2, SEEDED_WAREHOUSE, null);
     }
 
     private static String aTitleOf(String offerId) {
@@ -239,6 +272,28 @@ public class OfferSeedFixture {
     private static String aPictureOf(String offerId) {
         return "https://fixture.invalid/" + offerId + ".png";
     }
+    /**
+     * The catalog a test that answers a read itself wants: every asked id answered with the records it states, and no warehouse
+     * named — the shipment then has no date to state, so the test stays about its own element.
+     *
+     * @param offers the records every read answers
+     * @return the catalog, an adapter of the test's own
+     */
+    public static OfferCatalog answering(OfferRecord... offers) {
+        return new OfferCatalog() {
+
+            @Override
+            public List<OfferRecord> read(List<String> offerIds) {
+                return List.of(offers);
+            }
+
+            @Override
+            public Optional<OfferFulfilment> fulfilmentOf(String offerId) {
+                return Optional.empty();
+            }
+        };
+    }
+
     /**
      * The catalog a deployment's seed makes, as the port answers from it.
      *
@@ -261,7 +316,8 @@ public class OfferSeedFixture {
                 .mapToObj(units -> (OfferObservation.Stock) new OfferObservation.Stock.Quantity(units))
                 .toList();
         return new FixtureOfferCatalog.Offering(offerId, OfferCatalogFixture.aDescription(),
-                OfferObservation.OfferState.onSale, answers, FixtureOfferCatalog.Failure.none, 0);
+                FixtureOfferCatalog.SHIPS_FROM, OfferObservation.OfferState.onSale, answers,
+                FixtureOfferCatalog.Failure.none, 0);
     }
 
     /**
@@ -274,8 +330,8 @@ public class OfferSeedFixture {
      */
     public static FixtureOfferCatalog.Offering anOnSaleSeedThatFaultsAfter(String offerId, int readsAnswered) {
         return new FixtureOfferCatalog.Offering(offerId, OfferCatalogFixture.aDescription(),
-                OfferObservation.OfferState.onSale, List.of(new OfferObservation.Stock.Quantity(1)),
-                FixtureOfferCatalog.Failure.serverError, readsAnswered);
+                FixtureOfferCatalog.SHIPS_FROM, OfferObservation.OfferState.onSale,
+                List.of(new OfferObservation.Stock.Quantity(1)), FixtureOfferCatalog.Failure.serverError, readsAnswered);
     }
 
     /**
@@ -287,8 +343,8 @@ public class OfferSeedFixture {
      */
     public static FixtureOfferCatalog.Offering anUnreadableSeed(String offerId) {
         return new FixtureOfferCatalog.Offering(offerId, OfferCatalogFixture.aDescription(),
-                OfferObservation.OfferState.onSale, List.of(OfferObservation.Stock.NotRead.notRead),
-                FixtureOfferCatalog.Failure.serverError, 0);
+                FixtureOfferCatalog.SHIPS_FROM, OfferObservation.OfferState.onSale,
+                List.of(OfferObservation.Stock.NotRead.notRead), FixtureOfferCatalog.Failure.serverError, 0);
     }
 
     /**
@@ -299,7 +355,7 @@ public class OfferSeedFixture {
      */
     public static FixtureOfferCatalog.Offering aDescribedRemoval(String offerId) {
         return new FixtureOfferCatalog.Offering(offerId, OfferCatalogFixture.aDescription(),
-                OfferObservation.OfferState.removed, List.of(OfferObservation.Stock.NotRead.notRead),
-                FixtureOfferCatalog.Failure.none, 0);
+                FixtureOfferCatalog.SHIPS_FROM, OfferObservation.OfferState.removed,
+                List.of(OfferObservation.Stock.NotRead.notRead), FixtureOfferCatalog.Failure.none, 0);
     }
 }

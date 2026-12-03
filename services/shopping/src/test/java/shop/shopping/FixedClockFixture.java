@@ -9,18 +9,16 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 
 /**
- * The instant every contract test reads: {@code 2026-11-26T10:00:00Z}, the day {@code prototypes/basket-api.prove.md} is
- * written around.
+ * The instant every contract test reads: {@code 2026-11-26T10:00:00Z} — {@code 11:00} in {@code Europe/Warsaw} on a Thursday,
+ * which is the confirmation instant a test can write down.
  *
- * <p>It is the clock the service counts from, so the two things the payload otherwise takes from the wall become literals a test
- * can write down: the delivery estimate, which is element 05's {@code today + 2 … today + 4} calendar days in
- * {@code Europe/Warsaw}, answers <strong>{@code 2026-11-28 … 2026-11-30}</strong> here and in every body asserted against it, and
- * a handover's {@code createdAt} is one value.
+ * <p>It is the clock the service counts from, so the two things the payload otherwise takes from the wall become literals: a
+ * handover's {@code createdAt} is one value, and an estimate the probe did not state is element 07's calculated date for this
+ * instant — dispatch {@code 2026-11-26} (a working day, before the {@code 18:00} cut-off), one working day to
+ * {@code 2026-11-27}, walked in {@code PL-2026w47}.
  *
- * <p>Those are not the scenario's {@code est_from}/{@code est_to} defaults — the document's {@code **vars:**} block says
- * {@code 2026-11-28} and {@code 2026-12-02}, which is a {@code +2 … +6} pair and not the range element 05 fixes. The block is
- * overridden by the runner ({@code --var}, today {@code +2}/{@code +4}), so the scenario still matches the service; the literal
- * defaults are a defect of the document, reported rather than copied here.
+ * <p>A golden that states {@code confirm_at} does not read this clock at all: it names the instant the calculation walks from
+ * (element 12 RULE-4), which is why {@code prototypes/basket-api.prove.md} needs no date variable and no runner derivation.
  */
 @TestConfiguration
 public class FixedClockFixture {

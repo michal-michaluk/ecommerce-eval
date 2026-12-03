@@ -13,11 +13,11 @@ import shop.shopping.customer.Caller;
 import shop.shopping.customer.Channel;
 import shop.shopping.customer.CustomerId;
 import shop.shopping.handover.CheckoutHandovers;
-import shop.shopping.delivery.Estimate;
 import shop.shopping.handover.Handover;
 import shop.shopping.handover.HandoverAnswer;
 import shop.shopping.handover.HandoverDraft;
 import shop.shopping.handover.LastHandover;
+import shop.shopping.handover.ShipmentEstimate;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Totals;
 import shop.shopping.offer.LastKnown;
@@ -63,11 +63,11 @@ class BasketService {
     private final Clock clock;
 
     BasketService(BasketRepository baskets, String currency, BasketPriceCalculation calculation,
-            BasketDeliveryEstimate deliveryEstimate, OfferCatalog offers, CheckoutHandovers checkouts, Clock clock) {
+            ShipmentEstimates estimates, OfferCatalog offers, CheckoutHandovers checkouts, Clock clock) {
         this.baskets = baskets;
         this.currency = currency;
         this.calculation = calculation;
-        this.estimates = ShipmentEstimates.answeredBy(deliveryEstimate);
+        this.estimates = estimates;
         this.offers = offers;
         this.checkouts = checkouts;
         this.clock = clock;
@@ -106,12 +106,13 @@ class BasketService {
      * failed greys its row instead of failing the basket (A4, D26), so the pull raises nothing here: only a lost optimistic lock
      * leaves it as {@code CONCURRENT_MODIFICATION}.
      *
-     * @param basketId the identity the path carries
-     * @param caller   who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param basketId  the identity the path carries
+     * @param caller    who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param confirmAt the request's {@code confirm_at} probe, absent when it names none (element 12 RULE-4)
      * @return the payload of steps 2–22 of the contract
      */
-    BasketContent render(BasketId basketId, Caller caller) {
-        return answered(ownedBy(basketId, caller), caller);
+    BasketContent render(BasketId basketId, Caller caller, String confirmAt) {
+        return answered(ownedBy(basketId, caller), caller, confirmAt);
     }
 
     /**
@@ -124,15 +125,16 @@ class BasketService {
      *
      * @param basketId the identity the path carries
      * @param offerId  the offer the path carries
-     * @param quantity the absolute quantity, at least one
-     * @param caller   who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param quantity  the absolute quantity, at least one
+     * @param caller    who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param confirmAt the request's {@code confirm_at} probe, absent when it names none (element 12 RULE-4)
      * @return the basket after the command, pulled (D66)
      */
-    BasketContent setQuantity(BasketId basketId, String offerId, int quantity, Caller caller) {
+    BasketContent setQuantity(BasketId basketId, String offerId, int quantity, Caller caller, String confirmAt) {
         BasketEditor basket = ownedBy(basketId, caller);
         Basket before = basket.toSnapshot();
         putQuantity(basket, offerId, quantity);
-        return answered(basket, before, caller);
+        return answered(basket, before, caller, confirmAt);
     }
 
     /**
@@ -140,16 +142,17 @@ class BasketService {
      * how many rows that is.
      *
      * @param basketId the identity the path carries
-     * @param removal  which rows the command covers
-     * @param offerId  the offer the body named, absent for the two scopes that name none
-     * @param caller   who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param removal   which rows the command covers
+     * @param offerId   the offer the body named, absent for the two scopes that name none
+     * @param caller    who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param confirmAt the request's {@code confirm_at} probe, absent when it names none (element 12 RULE-4)
      * @return the basket after the command, pulled (D66)
      */
-    BasketContent remove(BasketId basketId, BasketRemoval removal, String offerId, Caller caller) {
+    BasketContent remove(BasketId basketId, BasketRemoval removal, String offerId, Caller caller, String confirmAt) {
         BasketEditor basket = ownedBy(basketId, caller);
         Basket before = basket.toSnapshot();
         removal.removeFrom(basket, offerId);
-        return answered(basket, before, caller);
+        return answered(basket, before, caller, confirmAt);
     }
 
     /**
@@ -159,13 +162,15 @@ class BasketService {
      * @param selection which rows the command covers
      * @param selected  switch them on or off
      * @param caller    who is calling: the owner the basket must belong to, and the channel delivery is priced by
+     * @param confirmAt the request's {@code confirm_at} probe, absent when it names none (element 12 RULE-4)
      * @return the basket after the command, pulled (D66)
      */
-    BasketContent updateSelection(BasketId basketId, BasketSelection selection, boolean selected, Caller caller) {
+    BasketContent updateSelection(BasketId basketId, BasketSelection selection, boolean selected, Caller caller,
+            String confirmAt) {
         BasketEditor basket = ownedBy(basketId, caller);
         Basket before = basket.toSnapshot();
         basket.select(selection, selected);
-        return answered(basket, before, caller);
+        return answered(basket, before, caller, confirmAt);
     }
 
     Basket addToBasket(BasketId basketId, BasketItem item) {
@@ -222,12 +227,13 @@ class BasketService {
 
     /**
      * Hands the selection over (HAND-1…HAND-6) and answers the projection element 09 §Shape of record fixes: the payload is
-     * composed here — the rows the aggregate refuses nothing about any more, the totals of element 04, the range of element 05
-     * — and checkout receives it through the {@code handover} port, which is the only crossing between the two slices.
+     * composed here — the rows the aggregate refuses nothing about any more, the totals of element 04, one delivery answer per
+     * shipment of element 07 — and checkout receives it through the {@code handover} port, which is the only crossing between
+     * the two slices.
      *
      * <p>The refusals happen before the port: nothing selected, a blocked row and an inactive basket are the aggregate's own
-     * answers, so a refused handover reaches no port and writes nothing. The totals and the range are computed beforehand only
-     * because the identity covers them, and both are pure calculations over the same snapshot. A repeat of unchanged content is
+     * answers, so a refused handover reaches no port and writes nothing. The totals and the estimates are computed beforehand
+     * only because the identity covers them, and both are pure calculations over the same snapshot. A repeat of unchanged content is
      * not sent at all — the digest in {@code lastHandover} already answered it (HAND-4, DoD30). The basket stays active and
      * editable throughout (HAND-6), and no order exists anywhere in this service (HAND-3).
      *
@@ -253,8 +259,7 @@ class BasketService {
         Basket snapshot = basket.toSnapshot();
         Totals totals = calculation.calculate(snapshot, channel);
         HandoverDraft draft = basket.handOver(now, totals);
-        Estimate estimate = estimates.latestTo(snapshot.items(), channel, now);
-        return sentUnlessRepeated(draft, handoverOf(snapshot, draft, totals, estimate));
+        return sentUnlessRepeated(draft, handoverOf(snapshot, draft, totals, estimates.of(snapshot.items(), null)));
     }
 
     private Handover sentUnlessRepeated(HandoverDraft draft, Handover handover) {
@@ -264,11 +269,12 @@ class BasketService {
         return handover;
     }
 
-    private static Handover handoverOf(Basket snapshot, HandoverDraft draft, Totals totals, Estimate estimate) {
+    private static Handover handoverOf(Basket snapshot, HandoverDraft draft, Totals totals,
+            List<ShipmentEstimate> estimates) {
         LastHandover identity = draft.identity();
         return new Handover(identity.handoverId(), snapshot.basketId().value(), snapshot.customerId().value(),
                 snapshot.currency(), identity.revision(), identity.createdAt(), identity.contentDigest(),
-                draft.selection(), totals, estimate);
+                draft.selection(), totals, estimates);
     }
 
     /**
@@ -294,8 +300,8 @@ class BasketService {
      * The answer every route goes through: pull, then compose — so no route can answer basket content without having re-read the
      * offers first, and none can forget it (D66).
      */
-    private BasketContent answered(BasketEditor basket, Caller caller) {
-        return answered(basket, basket.toSnapshot(), caller);
+    private BasketContent answered(BasketEditor basket, Caller caller, String confirmAt) {
+        return answered(basket, basket.toSnapshot(), caller, confirmAt);
     }
 
     /**
@@ -303,15 +309,15 @@ class BasketService {
      * document is written when the command changed it <em>or</em> when the pull did, and not at all when neither did — a repeated
      * command over an unchanged catalog costs no write and no version.
      */
-    private BasketContent answered(BasketEditor basket, Basket before, Caller caller) {
+    private BasketContent answered(BasketEditor basket, Basket before, Caller caller, String confirmAt) {
         observed(basket);
         Basket after = basket.toSnapshot();
-        return content(after.equals(before) ? after : store(basket), caller.channel());
+        return content(after.equals(before) ? after : store(basket), caller.channel(), confirmAt);
     }
 
-    private BasketContent content(Basket snapshot, Channel channel) {
+    private BasketContent content(Basket snapshot, Channel channel, String confirmAt) {
         return BasketContent.of(snapshot, calculation.calculate(snapshot, channel),
-                estimates.latestTo(snapshot.items(), channel, Instant.now(clock)),
+                estimates.of(snapshot.items(), confirmAt),
                 calculation.delivery().rateFor(channel, snapshot.currency()));
     }
 

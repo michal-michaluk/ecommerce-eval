@@ -66,7 +66,7 @@ class BasketOfferAddTest {
         BasketService service = aServiceSelling(anOfferOnSaleWithStock(SOME_UNITS));
         BasketId basketId = service.basketOf(CUSTOMER_ID).basketId();
 
-        BasketContent content = service.setQuantity(basketId, OFFER, 2, aCaller());
+        BasketContent content = service.setQuantity(basketId, OFFER, 2, aCaller(), null);
 
         JsonAssert.assertThat(content).hasFieldsLike(ONE_ADDED_ROW);
         assertThat(content.items()).singleElement()
@@ -77,9 +77,9 @@ class BasketOfferAddTest {
     void repeatsTheQuantityTheCommandStatesInsteadOfAddingToIt() {
         BasketService service = aServiceSelling(anOfferOnSaleWithStock(SOME_UNITS));
         BasketId basketId = service.basketOf(CUSTOMER_ID).basketId();
-        service.setQuantity(basketId, OFFER, 3, aCaller());
+        service.setQuantity(basketId, OFFER, 3, aCaller(), null);
 
-        BasketContent content = service.setQuantity(basketId, OFFER, 1, aCaller());
+        BasketContent content = service.setQuantity(basketId, OFFER, 1, aCaller(), null);
 
         assertThat(content.items()).singleElement()
                 .satisfies(item -> assertThat(item.quantity()).isEqualTo(1));
@@ -90,7 +90,7 @@ class BasketOfferAddTest {
         baskets.save(aBasketWith());
         BasketService service = aServiceSelling(anOfferPricedIn("EUR"));
 
-        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller()))
+        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller(), null))
                 .isInstanceOfSatisfying(ShoppingException.class, refused ->
                         assertThat(refused.error()).isEqualTo(ShoppingException.Error.CURRENCY_MISMATCH));
     }
@@ -100,7 +100,7 @@ class BasketOfferAddTest {
         baskets.save(aBasketWith());
         BasketService service = aServiceSelling(aWithdrawnOffer());
 
-        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller()))
+        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller(), null))
                 .isInstanceOfSatisfying(ShoppingException.class, refused ->
                         assertThat(refused.error()).isEqualTo(ShoppingException.Error.OFFER_NOT_FOUND));
     }
@@ -110,7 +110,7 @@ class BasketOfferAddTest {
         baskets.save(aBasketWith());
         BasketService service = aServiceSelling(aFailedRead());
 
-        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller()))
+        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller(), null))
                 .isInstanceOfSatisfying(ShoppingException.class, refused ->
                         assertThat(refused.error()).isEqualTo(ShoppingException.Error.OFFER_READ_UNAVAILABLE));
     }
@@ -120,7 +120,7 @@ class BasketOfferAddTest {
         baskets.save(aBasketWith());
         BasketService service = aServiceSelling(withoutTitle());
 
-        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller()))
+        assertThatThrownBy(() -> service.setQuantity(BASKET_ID, OFFER, 1, aCaller(), null))
                 .isInstanceOfSatisfying(ShoppingException.class, refused ->
                         assertThat(refused.error()).isEqualTo(ShoppingException.Error.OFFER_READ_UNAVAILABLE));
     }
@@ -132,7 +132,7 @@ class BasketOfferAddTest {
         catalog.sells(SECOND_OFFER, SOME_UNITS);
         baskets.save(aBasketWith(aFirstItem(), aSecondItem()));
 
-        aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout).render(BASKET_ID, aCaller());
+        aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout).render(BASKET_ID, aCaller(), null);
 
         assertThat(catalog.reads()).containsExactly(List.of(FIRST_OFFER, SECOND_OFFER));
     }
@@ -144,7 +144,7 @@ class BasketOfferAddTest {
         baskets.save(aBasketWith(aFirstItem()));
 
         BasketContent content = aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout)
-                .render(BASKET_ID, aCaller());
+                .render(BASKET_ID, aCaller(), null);
 
         assertThat(content.items()).singleElement().satisfies(item -> {
             assertThat(item.availability().status()).isEqualTo(Availability.Status.unavailable);
@@ -161,7 +161,7 @@ class BasketOfferAddTest {
         baskets.saved.clear();
 
         BasketContent answer = aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout)
-                .render(BASKET_ID, aCaller());
+                .render(BASKET_ID, aCaller(), null);
 
         assertThat(baskets.saved).containsExactly(BASKET_ID.value());
         assertThat(answer.items()).singleElement()
@@ -174,11 +174,11 @@ class BasketOfferAddTest {
         catalog.sells(FIRST_OFFER, SOME_UNITS);
         BasketService service = aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout);
         BasketId basketId = service.basketOf(CUSTOMER_ID).basketId();
-        service.setQuantity(basketId, OFFER, 1, aCaller());
+        service.setQuantity(basketId, OFFER, 1, aCaller(), null);
         long writtenOnce = revisionOf(basketId);
         baskets.saved.clear();
 
-        service.setQuantity(basketId, OFFER, 1, aCaller());
+        service.setQuantity(basketId, OFFER, 1, aCaller(), null);
 
         assertThat(baskets.saved).isEmpty();
         assertThat(revisionOf(basketId)).isEqualTo(writtenOnce);
@@ -191,6 +191,6 @@ class BasketOfferAddTest {
 
     /** The primary port reading one answer per asked id, so a test states the catalog's whole vocabulary in one place. */
     private BasketService aServiceSelling(OfferRecord... offers) {
-        return aServiceOf(aBasketCurrency(), NOW, baskets, requested -> List.of(offers), checkout);
+        return aServiceOf(aBasketCurrency(), NOW, baskets, OfferSeedFixture.answering(offers), checkout);
     }
 }

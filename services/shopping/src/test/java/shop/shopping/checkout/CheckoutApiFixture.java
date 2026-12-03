@@ -100,7 +100,7 @@ public class CheckoutApiFixture {
         Totals totals = HandoverFixture.totalsOf(price, 0, HandoverFixture.DELIVERY);
         return new Handover(BASKET_ID, BASKET_ID, CUSTOMER_ID, MoneyFixture.PLN, revision, HandoverFixture.CREATED_AT,
                 Handover.contentDigestOf(BASKET_ID, CUSTOMER_ID, List.of(line), totals), List.of(line), totals,
-                HandoverFixture.anEstimatedRange());
+                HandoverFixture.aDeliveryEstimate());
     }
 
     /** The customer's own call — the subject is the {@code customerId} a checkout has to carry (element 11 §Ownership, D68). */

@@ -1,4 +1,10 @@
 spring:
+  datasource:
+    # The shared Testcontainers PostgreSQL is the binding constraint, not the service: every distinct test context opens its own
+    # pool and the server refuses past its `max_connections`. The shipped 15 is what a pod needs; four is what a suite of contexts
+    # fits in, and the two-row concurrency tests still hold their connections at once.
+    hikari:
+      maximum-pool-size: 4
   jpa:
     show-sql: true
     hibernate.ddl-auto: none

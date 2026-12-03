@@ -156,18 +156,6 @@ preflight() {
     esac
 }
 
-# The default estimate's two ends, derived the way the service derives them: today+2 and today+4 in Europe/Warsaw (element
-# 05 §Configuration, D43). Derived once at start, so a run that crosses midnight in that zone computes the next day inside the
-# service and mismatches steps 3 and 4 — rerun; it is not a contract bug.
-warsaw_day() {
-    python3 -c 'import sys
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
-
-print((datetime.now(ZoneInfo("Europe/Warsaw")).date() + timedelta(days=int(sys.argv[1]))).isoformat())' "$1" ||
-        die "cannot derive today+$1 in Europe/Warsaw — python3 needs zoneinfo and host tzdata"
-}
-
 check_tiers() {
     local shadowed overridden
     shadowed=$(prove explain "$document" --config "$here/prove.yaml" --env local --format json) ||
@@ -285,14 +273,11 @@ reset_last_recipient() {
         die "cannot clear the ordering customer's last_recipient row — the failed command's own error is above. Check, in this order: '$run_apps_label status' reports the postgresql pod Ready (an unready or recreated instance answers nothing); the deployment is still deploy/postgresql in namespace catalog and its database still 'shopping' (a rename in the skill is the fix, not this file); and only then does an image predating that table (element 15 T8) explain 'relation last_recipient does not exist' — '$run_apps_label rebuild shopping' is the fix for that one"
 }
 
-# Each --var shadows the identically named entry of the document's `**vars:**` block.
-# Each --var shadows the identically named entry of the document's `**vars:**` block. `est_from` and `est_to` are the default
-# estimate's two ends (element 05 §Configuration): steps 3 and 4 assert the basket body the run builds on, and its
-# `deliveryEstimate` is that range, so the runner derives it from today exactly as the basket's own runner does.
+# Each --var shadows the identically named entry of the document's `**vars:**` block. No date travels: steps 2–4 assert the
+# basket body this run builds on, and its date is computed by the service from the provider's `delivery-time-configuration`
+# under the `confirm_at` probe those steps state (element 07, element 12 RULE-4), so the run does not read the wall clock.
 vars=(
     --var "base_url:$base_url"
-    --var "est_from:$(warsaw_day 2)"
-    --var "est_to:$(warsaw_day 4)"
     --var "customer_token:$customer_token"
     --var "service_token:$service_token"
 )

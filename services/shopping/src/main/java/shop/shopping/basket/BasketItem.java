@@ -57,6 +57,20 @@ record BasketItem(
         return lastKnown.currentPrice().currency();
     }
 
+    /**
+     * Whether this row is counted — selected, and not {@code unavailable} (element 04, D18/D33).
+     *
+     * <p>It is the one predicate behind both halves of the payload: the seller shipments element 04 prices and element 07 estimates,
+     * and the {@code unavailable} rows that are rendered and summed by nothing. Stated once here so the two lists cannot count
+     * different rows, because an estimate beside a shipment it does not belong to would be one shipment's date published as
+     * another's (element 07 RULE-8).
+     *
+     * @return true when the row belongs to a seller shipment
+     */
+    boolean counted() {
+        return selected && availability.status() != Availability.Status.unavailable;
+    }
+
     /** This row with {@code more} units added, selected: a repeated add merges and selects the row (D19). */
     BasketItem merging(int more) {
         return withQuantity(grownBy(more)).withSelection(true);

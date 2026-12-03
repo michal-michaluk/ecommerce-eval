@@ -6,6 +6,7 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 
 import shop.shopping.IntegrationTest;
 import shop.shopping.customer.CustomerId;
@@ -29,6 +30,7 @@ import static shop.shopping.basket.BasketFixture.aFreshCustomer;
  * make the tests order-dependent — which is why the order is pinned to the one that would break first if they shared it.
  */
 @IntegrationTest
+@Import(BasketEstimateConfiguration.class)
 @TestMethodOrder(MethodOrderer.MethodName.class)
 class BasketHandoverDocumentTest {
 

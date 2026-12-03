@@ -20,7 +20,8 @@ status (steps 2–4, 22–23).
 Steps 1–4 are the **basket's** contract, run to produce the content this slice consumes, and step 5 is the in-process handover
 of basket 09 exposed by its own route: both are asserted in `docs/specs/basket/prototypes/basket-api.prove.md` (steps 1–4, 18),
 so step 1 here asserts less than the basket's own golden — the one basket row, with its id captured away — while steps 2–4 assert the
-basket body this run builds on, goldens copied verbatim from that contract, and step 5 asserts the handover body this slice
+basket body this run builds on, goldens copied verbatim from that contract (including the `confirm_at` probe that makes their
+dates deterministic), and step 5 asserts the handover body this slice
 consumes: its `selection` and `totals` are the input every golden below re-prices.
 
 ```bash
@@ -37,8 +38,6 @@ prove run prototypes/checkout-api.prove.md --config prototypes/prove.yaml \
 
 **vars:**
 - base_url: http://127.0.0.1:8082
-- est_from: 2026-11-28
-- est_to: 2026-11-30
 - customer_token: override-with---var-customer_token
 - service_token: override-with---var-service_token
 
@@ -68,7 +67,7 @@ Status: 200
 
 ## 2. Clear the basket — the content this scenario prices
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -111,12 +110,12 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": null
+  "deliveryEstimates": []
 }
 ```
 ## 3. Add the first offer — one unit at 99,89 zł
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -203,16 +202,23 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
 ## 4. Add the second offer — one unit at 64,99 zł, same seller (one shipment)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1002**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1002?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -327,10 +333,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -1459,7 +1472,7 @@ Status: 200
 - $.items
 - $.shipments
 - $.totals
-- $.deliveryEstimate
+- $.deliveryEstimates
 
 ## 20. Change the delivery of an ordered checkout — 422, the order is immutable (`[SRT 98-108]`, element 03 RULE-10)
 

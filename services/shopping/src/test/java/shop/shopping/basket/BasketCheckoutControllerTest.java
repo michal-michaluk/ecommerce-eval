@@ -46,10 +46,10 @@ import static shop.shopping.basket.BasketFixture.aServiceWith;
  * envelope, not the intake.
  *
  * <p>The answer is the shape of record and not the payload that crosses: {@code selection} is the offer ids, {@code checkoutId}
- * stays inside the service and {@code deliveryEstimate} is not published (D41).
+ * stays inside the service and no {@code deliveryEstimates} are published (D41).
  */
 @IntegrationTest
-@Import(FixedClockFixture.class)
+@Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
 class BasketCheckoutControllerTest {
 

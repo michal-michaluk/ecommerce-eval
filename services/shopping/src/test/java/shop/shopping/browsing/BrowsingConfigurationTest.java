@@ -15,15 +15,22 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.mock.env.MockEnvironment;
 
+import shop.shopping.delivery.DeliveryRates;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Element 09 §Runtime and owner as the deployment states it: {@code browsing.provider.*} bound into the one record the three
- * adapters read, with the shipped block proven rather than assumed.
+ * adapters read, with the shipped block proven rather than assumed — and the service's one delivery rate table, which this
+ * class binds for the basket too.
  *
- * <p>Two facts are the whole point of the block: the base URL arrives from configuration (the manifests set
+ * <p>Two facts are the whole point of the provider block: the base URL arrives from configuration (the manifests set
  * {@code BROWSING_PROVIDER_BASE_URL}, and this repository ships only the local stand-in) and {@code fault} names a profile this
  * slice implements, so a word nothing implements stops the pod instead of reading as a healthy provider.
+ *
+ * <p>The rate table is here because it is bound here once for the whole service (element 04 §Parameters): an absent key is
+ * answered key by key with {@link DeliveryRates#defaultRates()}, so a block that names only one of the two cannot set the other
+ * one to zero — delivery is never given away by a half-stated block.
  */
 class BrowsingConfigurationTest {
 
@@ -77,6 +84,43 @@ class BrowsingConfigurationTest {
                         "browsing.provider.fault=timeout", "browsing.provider.connect-timeout=2s",
                         "browsing.provider.read-timeout=5s")
                 .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void chargesTheRateTheShippedBlockStates() {
+        assertThat(rates(environmentOf(SHIPPED))).isEqualTo(new DeliveryRates(9_990, true));
+    }
+
+    @Test
+    void answersTheStatedRateForABlockThatOmitsWhetherSmartIsFree() {
+        MockEnvironment environment = environmentOf(SHIPPED);
+        environment.setProperty("basket.delivery.rate", "12340");
+        environment.setProperty("basket.delivery.free-when-smart", "");
+
+        assertThat(rates(environment))
+                .isEqualTo(new DeliveryRates(12_340, DeliveryRates.defaultRates().freeWhenSmart()));
+    }
+
+    @Test
+    void keepsTheSmartRuleForABlockThatOmitsTheRate() {
+        MockEnvironment environment = environmentOf(SHIPPED);
+        environment.setProperty("basket.delivery.rate", "");
+        environment.setProperty("basket.delivery.free-when-smart", "true");
+
+        assertThat(rates(environment))
+                .isEqualTo(new DeliveryRates(DeliveryRates.defaultRates().ratePerShipment(), true));
+    }
+
+    @Test
+    void answersTheWholeDefaultForAnAbsentBlock() {
+        assertThat(rates(new MockEnvironment())).isEqualTo(DeliveryRates.defaultRates());
+    }
+
+    private static DeliveryRates rates(MockEnvironment environment) {
+        BrowsingConfiguration.RateProperties settings = Binder.get(environment)
+                .bind("basket.delivery", Bindable.of(BrowsingConfiguration.RateProperties.class))
+                .orElse(new BrowsingConfiguration.RateProperties(null, null));
+        return new BrowsingConfiguration().deliveryRates(settings);
     }
 
     private static BrowsingConfiguration.ProviderProperties bound(MockEnvironment environment) {

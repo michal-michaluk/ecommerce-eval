@@ -1,21 +1,22 @@
 package shop.shopping.basket;
 
 import java.time.LocalDate;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
-import shop.shopping.offer.Availability;
-import shop.shopping.delivery.Estimate;
-import shop.shopping.handover.Handover;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import shop.shopping.delivery.BlockedItem;
+import shop.shopping.delivery.EstimateReason;
+import shop.shopping.handover.ShipmentEstimate;
 import shop.shopping.money.Money;
 import shop.shopping.money.Totals;
+import shop.shopping.offer.Availability;
 
 /**
- * The whole basket as the screen reads it — content, totals and the delivery estimate in one payload (element 07 §Read shape,
- * element 01, D10). It is the shape of record of steps 2–22 of {@code prototypes/basket-api.prove.md}: every route that
+ * The whole basket as the screen reads it — content, totals and one delivery estimate per shipment in one payload (element 07
+ * §Read shape, element 01, D10). It is the shape of record of steps 2–22 of {@code prototypes/basket-api.prove.md}: every route that
  * answers a basket answers this record, so no client ever composes two calls to render one screen.
  *
  * <p>What it renders is what the aggregate stores, never a second opinion: the rows in the order the basket holds them, the
@@ -28,16 +29,18 @@ import shop.shopping.money.Totals;
  * filter restates element 04's own rule and nothing else. {@code delivery} is the rate of that one shipment, and the basket's
  * {@code delivery} is the sum of those rates.
  *
- * <p>{@code deliveryEstimate} is the range element 05 answers or {@code null} — a named non-answer, never an empty range
- * (Q22, D24): nothing handable over means nothing to say.
+ * <p><strong>{@code deliveryEstimates} answers one shipment at a time</strong> (element 07 RULE-8, element 13 RULE-3): one entry
+ * per rendered shipment, in the same order, each carrying the date element 07 computed for <em>that</em> seller's rows with the stages
+ * that produced it — or the reason there is none and the lines that stopped it (D18, D21). There is no basket-level date, no latest
+ * day and no window: two shipments are two entries, and an empty basket states an empty list rather than a null nobody can index.
  *
- * @param basketId         the identity every path carries (RULE-1)
- * @param state            whether the basket is still editable
- * @param currency         the one currency the basket holds (element 03 RULE-2)
- * @param items            every row the basket holds, selected or not, in the order they were added
- * @param shipments        one seller group per counted seller, in the order the basket first names it
- * @param totals           what the selection is worth, as element 04 computed it
- * @param deliveryEstimate when the selection arrives, or {@code null} when there is nothing to estimate
+ * @param basketId          the identity every path carries (RULE-1)
+ * @param state             whether the basket is still editable
+ * @param currency          the one currency the basket holds (element 03 RULE-2)
+ * @param items             every row the basket holds, selected or not, in the order they were added
+ * @param shipments         one seller group per counted seller, in the order the basket first names it
+ * @param totals            what the selection is worth, as element 04 computed it
+ * @param deliveryEstimates when each shipment arrives, one entry per entry of {@code shipments} and in that order
  */
 record BasketContent(
         String basketId,
@@ -46,7 +49,7 @@ record BasketContent(
         List<Item> items,
         List<Shipment> shipments,
         Totals totals,
-        Range deliveryEstimate) {
+        List<DeliveryEstimateView> deliveryEstimates) {
 
     BasketContent {
         Objects.requireNonNull(basketId, "basketId");
@@ -55,8 +58,10 @@ record BasketContent(
         Objects.requireNonNull(items, "items");
         Objects.requireNonNull(shipments, "shipments");
         Objects.requireNonNull(totals, "totals");
+        Objects.requireNonNull(deliveryEstimates, "deliveryEstimates");
         items = List.copyOf(items);
         shipments = List.copyOf(shipments);
+        deliveryEstimates = List.copyOf(deliveryEstimates);
     }
 
     /**
@@ -64,18 +69,19 @@ record BasketContent(
      *
      * @param basket           the aggregate's own snapshot
      * @param totals           element 04's four amounts for the same snapshot
-     * @param estimate         element 05's answer for the same rows
+     * @param estimates        element 07's answers for the same rows, one per seller shipment
      * @param shipmentDelivery what one seller shipment costs on the channel the customer arrived by
      * @return the payload every basket route answers
      */
-    static BasketContent of(Basket basket, Totals totals, Estimate estimate, Money shipmentDelivery) {
+    static BasketContent of(Basket basket, Totals totals, List<ShipmentEstimate> estimates, Money shipmentDelivery) {
         Objects.requireNonNull(basket, "basket");
         Objects.requireNonNull(totals, "totals");
-        Objects.requireNonNull(estimate, "estimate");
+        Objects.requireNonNull(estimates, "estimates");
         Objects.requireNonNull(shipmentDelivery, "shipmentDelivery");
         return new BasketContent(basket.basketId().value(), basket.state(), basket.currency(),
                 basket.items().stream().map(BasketContent::itemOf).toList(),
-                shipmentsOf(basket.items(), shipmentDelivery), totals, Range.ofNullable(estimate));
+                shipmentsOf(basket.items(), shipmentDelivery), totals,
+                estimates.stream().map(DeliveryEstimateView::of).toList());
     }
 
     private static Item itemOf(BasketItem item) {
@@ -86,19 +92,9 @@ record BasketContent(
     }
 
     private static List<Shipment> shipmentsOf(List<BasketItem> items, Money shipmentDelivery) {
-        return counted(items).entrySet().stream()
+        return ShipmentEstimates.shipmentsOf(items).entrySet().stream()
                 .map(shipment -> shipmentOf(shipment, shipmentDelivery))
                 .toList();
-    }
-
-    private static Map<String, List<BasketItem>> counted(List<BasketItem> items) {
-        return items.stream()
-                .filter(BasketContent::isCounted)
-                .collect(Collectors.groupingBy(BasketItem::seller, LinkedHashMap::new, Collectors.toList()));
-    }
-
-    private static boolean isCounted(BasketItem item) {
-        return item.selected() && item.availability().status() != Availability.Status.unavailable;
     }
 
     private static Shipment shipmentOf(Map.Entry<String, List<BasketItem>> shipment, Money delivery) {
@@ -165,16 +161,62 @@ record BasketContent(
     }
 
     /**
-     * The delivery estimate as the wire carries it: an inclusive range of calendar days (D43). Absent when there is nothing
-     * handable over to estimate, which the payload says with {@code null} rather than with a range nobody should trust (Q22).
+     * One shipment's delivery answer as the wire carries it: the seller it belongs to, the date element 07 computed for it with the
+     * stages that produced it, or the reason there is none and the lines that stopped it (element 07 §Inputs and output, D18, D21).
      *
-     * @param from the first day, inclusive
-     * @param to   the last day, inclusive
+     * <p><strong>The names are element 07's own.</strong> {@code eta_date}, {@code dispatch_day} and {@code blocked_items} are spelled
+     * as the offer page spells the same facts (element 06's sentence, element 12), so a client that renders a date reads one vocabulary
+     * whichever route answered it; the basket's own {@code offerId} would be a third name for a number element 04 calls
+     * {@code offer_number}.
+     *
+     * <p>A dated answer carries no reason and no blocked line, and a refusal carries no stage of a computation — the pairing
+     * {@link ShipmentEstimate} already enforces, restated on the wire and never re-derived here.
+     *
+     * @param seller       the seller whose shipment this is — the identity {@code shipments[]} states
+     * @param etaDate      the day the customer is quoted, absent when there is none
+     * @param dispatchDay  the day the warehouse hands over, absent when there is no date
+     * @param transitDays  the lane's working days, absent when there is no date
+     * @param calendar     the working-day projection walked ({@code PL-2026w48}), absent when there is no date
+     * @param reason       why there is no date, absent exactly when there is one
+     * @param blockedItems the lines that blocked the date, empty when none did
      */
-    private record Range(LocalDate from, LocalDate to) {
+    record DeliveryEstimateView(
+            String seller,
+            @JsonProperty("eta_date") LocalDate etaDate,
+            @JsonProperty("dispatch_day") LocalDate dispatchDay,
+            @JsonProperty("transit_days") Integer transitDays,
+            String calendar,
+            EstimateReason reason,
+            @JsonProperty("blocked_items") List<BlockedLine> blockedItems) {
 
-        static Range ofNullable(Estimate estimate) {
-            return estimate.isARange() ? new Range(estimate.from(), estimate.to()) : null;
+        DeliveryEstimateView {
+            Objects.requireNonNull(seller, "seller");
+            Objects.requireNonNull(blockedItems, "blockedItems");
+            blockedItems = List.copyOf(blockedItems);
+        }
+
+        static DeliveryEstimateView of(ShipmentEstimate estimate) {
+            return new DeliveryEstimateView(estimate.seller(), estimate.etaDate(), estimate.dispatchDay(),
+                    estimate.transitDays(), estimate.calendar(), estimate.reason(),
+                    estimate.blockedItems().stream().map(BlockedLine::of).toList());
+        }
+
+        /**
+         * One line that blocked its shipment's date: the offer as the provider numbers it, and the stock reason it states (D21).
+         *
+         * @param offerNumber the line that blocks
+         * @param reason      {@code OUT_OF_STOCK} or {@code UNAVAILABLE}, never a shipment-level reason
+         */
+        record BlockedLine(@JsonProperty("offer_number") String offerNumber, EstimateReason reason) {
+
+            BlockedLine {
+                Objects.requireNonNull(offerNumber, "offerNumber");
+                Objects.requireNonNull(reason, "reason");
+            }
+
+            static BlockedLine of(BlockedItem item) {
+                return new BlockedLine(item.offerNumber(), item.reason());
+            }
         }
     }
 }

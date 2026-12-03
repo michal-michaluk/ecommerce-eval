@@ -317,7 +317,7 @@ class CheckoutRepricingTest {
             String basketId = HandoverFixture.BASKET_ID;
             return new Handover(basketId, basketId, HandoverFixture.CUSTOMER_ID, PLN, REVISION, HandoverFixture.CREATED_AT,
                     Handover.contentDigestOf(basketId, HandoverFixture.CUSTOMER_ID, selection, totals), selection, totals,
-                    HandoverFixture.anEstimatedRange());
+                    HandoverFixture.aDeliveryEstimate());
         }
 
         private static Handover.Line xWingLine() {

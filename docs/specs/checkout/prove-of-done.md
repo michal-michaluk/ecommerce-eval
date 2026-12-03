@@ -4,8 +4,8 @@ Run: 2026-12-01, branch `feat/checkout`, HEAD `a4009a4`, cluster rebuilt from sc
 `run-apps` skill), shopping on `http://127.0.0.1:8082` through a live `svc/shopping` bridge, Postgres in namespace `catalog`.
 Every row below is the corresponding row of [`index.md`](index.md) §Prove Definition of Done — 45 rows, `DoD1` … `DoD43` with
 `DoD22a/b/c`. `step <n>` is step *n* of [`prototypes/checkout-api.prove.md`](prototypes/checkout-api.prove.md), executed by
-`prototypes/prove-local.sh` (one command: cluster verdict, replica check, both realm-`shopping` tokens, `est_from`/`est_to` as
-today+2/+4 in Europe/Warsaw, then all 24 steps). `RP-n` / `I-n` / `G-n` are the scenario tables of elements 08, 09 and 10.
+`prototypes/prove-local.sh` (one command: cluster verdict, replica check, both realm-`shopping` tokens, then all 24 steps; the
+dates steps 3 and 4 assert come from the `confirm_at` probe, `2026-12-02T17:40`). `RP-n` / `I-n` / `G-n` are the scenario tables of elements 08, 09 and 10.
 Fault profiles are the strategic-merge patches of `services/shopping/k8s/overlays/k3d/faults/`, applied one at a time (the
 previous entry removed by name first, as that directory's `README.md` requires).
 

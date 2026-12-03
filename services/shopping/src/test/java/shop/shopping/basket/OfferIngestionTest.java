@@ -211,7 +211,7 @@ class OfferIngestionTest {
         BasketService readingTheCatalog = aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout);
         baskets.save(aBasketWith(aFirstItem()));
 
-        readingTheCatalog.setQuantity(BASKET_ID, FIRST_OFFER, 10, aCaller());
+        readingTheCatalog.setQuantity(BASKET_ID, FIRST_OFFER, 10, aCaller(), null);
 
         assertThat(catalog.reads()).singleElement().isEqualTo(List.of(FIRST_OFFER));
         assertThat(catalog.read(List.of(FIRST_OFFER)).get(0).stock())

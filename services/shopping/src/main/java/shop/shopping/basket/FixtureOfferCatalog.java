@@ -8,8 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferFulfilment;
 import shop.shopping.offer.OfferObservation;
 import shop.shopping.offer.OfferRecord;
 
@@ -42,6 +44,13 @@ final class FixtureOfferCatalog implements OfferCatalog {
 
     /** The seller the fixture provider names when a seed states none (02 RULE-7) — the shipped seed names its own. */
     static final String SELLER = "FIXTURE_SELLER";
+
+    /**
+     * The warehouse a seeded offer ships from: the one the seeded configuration states a cut-off for
+     * ({@code WAW-1 × DPD × smart}), so a fixture offer is not only sellable but deliverable, and element 07's calculation has a
+     * lane to walk. A seed states its own when it needs another, and an offer seeded without one answers {@code NO_LEG_DATA}.
+     */
+    static final OfferFulfilment SHIPS_FROM = new OfferFulfilment("WAW-1", false);
 
     /** How many of the newest reads {@link #reads()} keeps: more than any test's sequence, small enough for a pod. */
     static final int LEDGER_CAPACITY = 32;
@@ -93,8 +102,31 @@ final class FixtureOfferCatalog implements OfferCatalog {
      * @param units   the count the warehouse reports
      */
     void sells(String offerId, int units) {
-        offers.put(offerId, new Seeded(aDescription(offerId), OfferObservation.OfferState.onSale,
+        offers.put(offerId, new Seeded(aDescription(offerId), SHIPS_FROM, OfferObservation.OfferState.onSale,
                 List.of(new OfferObservation.Stock.Quantity(units)), Failure.none, 0));
+    }
+
+    /**
+     * Seeds an offer on sale that ships from another warehouse — the same offer, a lane of its own (element 07 §Inputs).
+     *
+     * @param offerId  the offer the provider knows
+     * @param shipsFrom the warehouse and made-to-order flag the offer states
+     * @param units    the count the warehouse reports
+     */
+    void sellsFrom(String offerId, OfferFulfilment shipsFrom, int units) {
+        offers.put(offerId, new Seeded(aDescription(offerId), shipsFrom, OfferObservation.OfferState.onSale,
+                List.of(new OfferObservation.Stock.Quantity(units)), Failure.none, 0));
+    }
+
+    /**
+     * Seeds an offer on sale whose provider names no warehouse — the shipment it belongs to has no date to state
+     * ({@code NO_LEG_DATA}, element 07 RULE-6).
+     *
+     * @param offerId the offer the provider knows
+     * @param units   the count the warehouse reports
+     */
+    void sellsNamingNoWarehouse(String offerId, int units) {
+        sellsFrom(offerId, null, units);
     }
 
     /**
@@ -103,7 +135,7 @@ final class FixtureOfferCatalog implements OfferCatalog {
      * @param offerId the offer the provider knows
      */
     void sellsWithoutStockRead(String offerId) {
-        offers.put(offerId, new Seeded(aDescription(offerId), OfferObservation.OfferState.onSale,
+        offers.put(offerId, new Seeded(aDescription(offerId), SHIPS_FROM, OfferObservation.OfferState.onSale,
                 List.of(OfferObservation.Stock.NotRead.notRead), Failure.none, 0));
     }
 
@@ -113,8 +145,19 @@ final class FixtureOfferCatalog implements OfferCatalog {
      * @param offerId the offer the provider withdrew
      */
     void removed(String offerId) {
-        offers.put(offerId, new Seeded(null, OfferObservation.OfferState.removed,
+        offers.put(offerId, new Seeded(null, SHIPS_FROM, OfferObservation.OfferState.removed,
                 List.of(OfferObservation.Stock.NotRead.notRead), Failure.none, 0));
+    }
+
+    /**
+     * Where one offer ships from, as the last seed states it — a lookup and never a call (element 08 §Port).
+     *
+     * <p>A failed read does not hide the warehouse: the fact is what the provider knows about the offer, and the read that failed is
+     * the one that would have said so again (A4). An offer nobody seeded ships from nowhere, which is the absent answer.
+     */
+    @Override
+    public Optional<OfferFulfilment> fulfilmentOf(String offerId) {
+        return Optional.ofNullable(offers.get(offerId)).map(Seeded::fulfilment).filter(Objects::nonNull);
     }
 
     /**
@@ -165,8 +208,8 @@ final class FixtureOfferCatalog implements OfferCatalog {
     }
 
     private void seed(Offering offering) {
-        Seeded seeded = new Seeded(offering.description(), offering.offerState(), offering.stockAnswers(),
-                offering.fault(), offering.faultAfter());
+        Seeded seeded = new Seeded(offering.description(), offering.fulfilment(), offering.offerState(),
+                offering.stockAnswers(), offering.fault(), offering.faultAfter());
         if (offers.put(offering.offerId(), seeded) != null) {
             throw new IllegalArgumentException("the fixture seeds one offer twice, got " + offering.offerId());
         }
@@ -206,13 +249,14 @@ final class FixtureOfferCatalog implements OfferCatalog {
      *
      * @param offerId      the identity the seed states
      * @param description  what the provider says about the offer, absent when it says nothing about the content
+     * @param fulfilment   where the offer ships from, absent when the provider names no warehouse
      * @param offerState   whether the provider offers the thing or has withdrawn it
      * @param stockAnswers the warehouse answers in order of the reads of this offer, at least one, the last repeating
      * @param fault        what the provider does when this offer is asked about, {@link Failure#none} when it answers
      * @param faultAfter   how many reads of this offer the provider answers before {@code fault} takes hold, {@code 0} for
      *                     "from the first read on"
      */
-    record Offering(String offerId, OfferRecord.OfferDescription description,
+    record Offering(String offerId, OfferRecord.OfferDescription description, OfferFulfilment fulfilment,
             OfferObservation.OfferState offerState, List<OfferObservation.Stock> stockAnswers, Failure fault,
             int faultAfter) {
 
@@ -233,6 +277,7 @@ final class FixtureOfferCatalog implements OfferCatalog {
     private static final class Seeded {
 
         private final OfferRecord.OfferDescription description;
+        private final OfferFulfilment fulfilment;
         private final OfferObservation.OfferState offerState;
         private final List<OfferObservation.Stock> stockAnswers;
         private final Failure fault;
@@ -240,9 +285,11 @@ final class FixtureOfferCatalog implements OfferCatalog {
         private int read;
         private int answered;
 
-        private Seeded(OfferRecord.OfferDescription description, OfferObservation.OfferState offerState,
-                List<OfferObservation.Stock> stockAnswers, Failure fault, int faultAfter) {
+        private Seeded(OfferRecord.OfferDescription description, OfferFulfilment fulfilment,
+                OfferObservation.OfferState offerState, List<OfferObservation.Stock> stockAnswers, Failure fault,
+                int faultAfter) {
             this.description = description;
+            this.fulfilment = fulfilment;
             this.offerState = offerState;
             this.stockAnswers = List.copyOf(stockAnswers);
             this.fault = fault;
@@ -255,6 +302,10 @@ final class FixtureOfferCatalog implements OfferCatalog {
          *
          * @return the fault to answer with
          */
+        private OfferFulfilment fulfilment() {
+            return fulfilment;
+        }
+
         private Failure faultNow() {
             return answered < faultAfter ? Failure.none : fault;
         }

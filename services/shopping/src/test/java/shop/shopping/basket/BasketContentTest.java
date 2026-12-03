@@ -6,7 +6,11 @@ import shop.shopping.JsonAssert;
 import shop.shopping.customer.Channel;
 import shop.shopping.delivery.DeliveryRates;
 
+import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
+import static shop.shopping.basket.BasketFixture.SECOND_OFFER;
+import static shop.shopping.basket.BasketFixture.THIRD_OFFER;
 import static shop.shopping.basket.BasketFixture.aBasketWith;
+import static shop.shopping.basket.BasketFixture.aCatalog;
 import static shop.shopping.basket.BasketFixture.aFirstItem;
 import static shop.shopping.basket.BasketFixture.aSecondItem;
 import static shop.shopping.basket.BasketFixture.aSnapshotOf;
@@ -17,7 +21,8 @@ import static shop.shopping.basket.BasketFixture.anUnavailableItem;
 
 /**
  * The payload of element 07 as {@code prototypes/basket-api.prove.md} fixes it: the four amounts of element 04, the two shipment
- * rules, the estimate element 05 answers, and the rows an unavailable or a deselected item is not part of.
+ * rules, one computed estimate per shipment (element 07 RULE-8), and the rows an unavailable or a deselected item is not part
+ * of.
  *
  * <p>Steps 2 and 3 are asserted literally — every key, every amount — and the later ones by the fields they decide, because the
  * contract ignores {@code items[*].title} and {@code items[*].picture} and no golden prints them. The bodies are steps 2, 3, 12,
@@ -25,6 +30,14 @@ import static shop.shopping.basket.BasketFixture.anUnavailableItem;
  * {@code 99,89 zł}, so a two-row shipment sums two of them.
  */
 class BasketContentTest {
+
+    /**
+     * The one entry the three goldens below share: element 07's answer for {@code UGREEN_POLSKA}'s shipment under the seeded
+     * configuration and the fixture's clock — dispatched the Thursday, arrived the Friday, walked in {@code PL-2026w47}.
+     */
+    private static final String A_DATE = """
+            { "seller": "UGREEN_POLSKA", "eta_date": "2026-11-27", "dispatch_day": "2026-11-26", "transit_days": 1,
+              "calendar": "PL-2026w47", "reason": null, "blocked_items": [] }""";
 
     /** Step 12 of the contract: a deselected row keeps its line total and leaves the shipment and the totals. */
     private static final String STEP_TWELVE = """
@@ -39,9 +52,9 @@ class BasketContentTest {
                 "delivery": { "amount": 9990 },
                 "totalWithDelivery": { "amount": 109880 }
               },
-              "deliveryEstimate": { "from": "2026-11-28", "to": "2026-11-30" }
+              "deliveryEstimates": [ %s ]
             }
-            """;
+            """.formatted(A_DATE);
 
     /** Step 20 of the contract: an unavailable row is rendered, then left out of every sum (D18, D33). */
     private static final String STEP_TWENTY = """
@@ -60,9 +73,9 @@ class BasketContentTest {
                 "delivery": { "amount": 9990 },
                 "totalWithDelivery": { "amount": 109880 }
               },
-              "deliveryEstimate": { "from": "2026-11-28", "to": "2026-11-30" }
+              "deliveryEstimates": [ %s ]
             }
-            """;
+            """.formatted(A_DATE);
 
     /** Step 2 of the contract: an emptied basket answers zero on all four amounts and no estimate at all. */
     private static final String STEP_TWO = """
@@ -79,7 +92,7 @@ class BasketContentTest {
                     "delivery": { "amount": 0, "currency": "PLN", "kind": "charge" },
                     "totalWithDelivery": { "amount": 0, "currency": "PLN", "kind": "charge" }
                   },
-                  "deliveryEstimate": null
+                  "deliveryEstimates": []
                 }
                 """;
 
@@ -118,9 +131,9 @@ class BasketContentTest {
                     "delivery": { "amount": 9990, "currency": "PLN", "kind": "charge" },
                     "totalWithDelivery": { "amount": 109880, "currency": "PLN", "kind": "charge" }
                   },
-                  "deliveryEstimate": { "from": "2026-11-28", "to": "2026-11-30" }
+                  "deliveryEstimates": [ %s ]
                 }
-                """;
+                """.formatted(A_DATE);
 
     @Test
     void rendersAnEmptyBasketAsStepTwoOfTheContractStatesIt() {
@@ -145,14 +158,34 @@ class BasketContentTest {
     }
 
     @Test
-    void answersNoEstimateWhenNothingIsSelected() {
+    void answersNoEstimateWhenNoShipmentIsRendered() {
         JsonAssert.assertThat(contentOf(aSnapshotOf(aBasketWith(aFirstItem().withSelection(false))))).hasFieldsLike("""
-                { "items": [ { "offerId": "OF-1001", "selected": false } ], "shipments": [], "deliveryEstimate": null }
+                { "items": [ { "offerId": "OF-1001", "selected": false } ], "shipments": [], "deliveryEstimates": [] }
                 """);
     }
 
     @Test
-    void groupsTwoSellersIntoTwoShipmentsAndChargesEachOfThem() {
+    void namesTheReasonOfAShipmentWhoseDateCannotExistAndKeepsItsRows() {
+        JsonAssert.assertThat(contentOf(aSnapshotOf(aBasketWith(aFirstItem(), anOutOfStockItem())))).hasFieldsLike("""
+                {
+                  "shipments": [ { "seller": "UGREEN_POLSKA", "items": ["OF-1001", "OF-1002"] } ],
+                  "deliveryEstimates": [
+                    {
+                      "seller": "UGREEN_POLSKA",
+                      "eta_date": null,
+                      "dispatch_day": null,
+                      "transit_days": null,
+                      "calendar": null,
+                      "reason": "OUT_OF_STOCK",
+                      "blocked_items": [ { "offer_number": "OF-1002", "reason": "OUT_OF_STOCK" } ]
+                    }
+                  ]
+                }
+                """);
+    }
+
+    @Test
+    void groupsTwoSellersIntoTwoShipmentsAndOneEstimateEach() {
         JsonAssert.assertThat(contentOf(aSnapshotOf(
                 aBasketWith(aFirstItem(), aSecondItem(), aThirdItemOfAnotherSeller())))).hasFieldsLike("""
                 {
@@ -163,17 +196,32 @@ class BasketContentTest {
                       "productValue": { "amount": 99890 }, "delivery": { "amount": 9990 } }
                   ],
                   "totals": { "productValue": { "amount": 299670 }, "delivery": { "amount": 19980 },
-                              "totalWithDelivery": { "amount": 319650 } }
+                              "totalWithDelivery": { "amount": 319650 } },
+                  "deliveryEstimates": [
+                    { "seller": "UGREEN_POLSKA", "eta_date": "2026-11-27", "transit_days": 1 },
+                    { "seller": "ANKER_STORE", "eta_date": "2026-11-27", "transit_days": 1 }
+                  ]
                 }
                 """);
     }
 
-    /** The payload of one snapshot, priced and dated by the two policies the service holds — no HTTP, no container. */
+    /** The payload of one snapshot, priced and dated by the two calculations the service holds — no HTTP, no container. */
     private static BasketContent contentOf(Basket basket) {
         return BasketContent.of(basket,
                 new BasketPriceCalculation(DeliveryRates.defaultRates()).calculate(basket, Channel.standard),
-                ShipmentEstimates.answeredBy(BasketDeliveryEstimate.defaultEstimate())
-                        .latestTo(basket.items(), Channel.standard, BasketFixture.NOW),
+                estimates().of(basket.items(), null),
                 DeliveryRates.defaultRates().rateFor(Channel.standard, BasketFixture.PLN));
+    }
+
+    /**
+     * Element 07's estimate over the seeded configuration and the clock the fixture reads ({@code 2026-11-26T10:00Z}, a Thursday
+     * before the {@code 18:00} cut-off): dispatch the 26th, one working day to the Friday.
+     */
+    private static ShipmentEstimates estimates() {
+        FixtureOfferCatalog offers = aCatalog();
+        offers.sells(FIRST_OFFER, 9);
+        offers.sells(SECOND_OFFER, 9);
+        offers.sells(THIRD_OFFER, 9);
+        return BasketEstimateFixture.anEstimateOfTheSeededConfiguration(offers, BasketFixture.NOW, false);
     }
 }

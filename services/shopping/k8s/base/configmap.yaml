@@ -21,11 +21,12 @@
 # `${JWT_ISSUER_URI}` and `basket.currency` reads `${SHOPPING_BASKET_CURRENCY:PLN}`, so the cluster
 # states the same name the profile does instead of renaming it twice.
 #
-# The six `basket-*` keys are the kebab-case form: `basket.delivery.*` (element 04 §Parameters) and
-# `basket.estimate.*` (element 05 §Configuration, D36/D43/D58) are the properties the policies read,
-# and their environment names are stated once in base/deployment.yaml. Without them the estimate
-# answers `unknown`, the delivery line hides and DoV5 reads 0 % — a key lost in transit is a
-# delivered feature lost, not a cosmetic omission.
+# The two `basket-*` keys are the kebab-case form of `basket.delivery.*` (element 04 §Parameters), the
+# one rate table the whole service charges, and their environment names are stated once in
+# base/deployment.yaml. A rate lost in transit is a delivered feature lost, not a cosmetic omission.
+#
+# No estimate key is stated here: the estimate is element 07's calculation over the provider's
+# `delivery-time-configuration`, and the configured 2–4 day range retired with it (element 13 change 2/4).
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -38,10 +39,6 @@ data:
   SHOPPING_BASKET_CURRENCY: "PLN"
   basket-delivery-rate: "9990"
   basket-delivery-free-when-smart: "true"
-  basket-estimate-default-days-from: "2"
-  basket-estimate-default-days-to: "4"
-  basket-estimate-zone: "Europe/Warsaw"
-  basket-estimate-fallback: "unknown"
   # Element 12's one blocking call, in the stand-alone shape: a `fulfillment` Service and a `keycloak`
   # Service in this namespace, exactly as `JWT_ISSUER_URI` above names the Keycloak a self-contained
   # deployment would run. Without them the application's own defaults (`http://fulfillment.invalid`)
@@ -65,6 +62,7 @@ data:
             current-price: 99890
             discount: 0
             currency: PLN
+            warehouse: WAW-1
             answers:
               - stock: 9
           - id: OF-1002
@@ -75,6 +73,7 @@ data:
             current-price: 64990
             discount: 0
             currency: PLN
+            warehouse: WAW-1
             answers:
               - stock: 9
                 reads: 9
@@ -87,6 +86,7 @@ data:
             current-price: 129000
             discount: 0
             currency: PLN
+            warehouse: WAW-1
             state: removed
           - id: OF-9001
             seller: UGREEN_POLSKA
@@ -96,6 +96,7 @@ data:
             current-price: 4990
             discount: 0
             currency: EUR
+            warehouse: WAW-1
             answers:
               - stock: 9
           # DoD18 only: the provider refuses the call for this offer, so the row is unavailable and stale
@@ -109,6 +110,7 @@ data:
             current-price: 79900
             discount: 0
             currency: PLN
+            warehouse: WAW-1
             answers:
               - stock: 9
             fault: unreadable

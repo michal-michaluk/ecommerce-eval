@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import shop.shopping.delivery.Estimate;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Money;
 import shop.shopping.money.Totals;
@@ -17,8 +16,8 @@ import shop.shopping.offer.Availability;
 
 /**
  * What the basket hands over to the checkout slice: its identity, the revision the payload was composed at, the selected rows
- * with the prices the basket computed, the four totals of element 04 and the delivery range of element 05 (element 09, D32,
- * D35).
+ * with the prices the basket computed, the four totals of element 04 and one delivery answer per seller shipment (element 09,
+ * D32, D35, element 07 RULE-8).
  *
  * <p>It lives in {@code handover/} because both slices read it and no slice type may cross (element 09 §Recommendations 1,
  * {@code structure.concept-package-value-objects-only}). It is a payload, not a lifecycle: a row is only here because the aggregate already
@@ -29,10 +28,10 @@ import shop.shopping.offer.Availability;
  * <p>The content digest is the handover's identity (D41, HAND-4) and the key a receiver keys a repeat on: it is computed over
  * the concatenation of the payload's own content, so two handovers of the same selection answer the same digest however the
  * basket reached it. Three things are not part of it. The revision and the creation instant are derived from it, and a digest
- * that included them could never be repeated. The delivery estimate is clock-derived — the same untouched basket handed over on
- * either side of a Warsaw midnight answers another range — so including it would make DoD30 and step 19 hold only within one
- * calendar day, while the client never sees the range (D41) and checkout re-prices the handover anyway (D31, HAND-5, D64). What
- * is covered is what a client does see: the rows and the totals, a delivery rate or a discount included.
+ * that included them could never be repeated. The delivery estimates are clock-derived — the same untouched basket handed over on
+ * either side of a Warsaw midnight answers another date — so including them would make DoD30 and step 19 hold only within one
+ * calendar day, while the client never sees them (D41) and checkout re-prices the handover anyway (D31, HAND-5, D64). What is
+ * covered is what a client does see: the rows and the totals, a delivery rate or a discount included.
  *
  * @param handoverId       the handover's identity, which is the basket's (D32)
  * @param basketId         the basket the handover belongs to
@@ -44,7 +43,12 @@ import shop.shopping.offer.Availability;
  * @param contentDigest    the identity of the content below, which a repeat is recognised by (D41)
  * @param selection        the rows that cross, one per selected item
  * @param totals           what the customer pays for that selection, as element 04 computed it (HAND-5)
- * @param deliveryEstimate when the shipment arrives — the latest {@code to} across the seller shipments (element 05)
+ * @param deliveryEstimates when each shipment arrives — one answer per seller shipment, in the order the basket groups them, never
+ *                            a latest day and never a window (element 07 RULE-8, element 13 RULE-3). A stored document written
+ *                            before the payload carried per-shipment answers carries none, and reads as the empty list: the field
+ *                            is state this service wrote for itself, not a claim a client made, so an older row is read as "no
+ *                            answer recorded" instead of failing the whole checkout it belongs to (D12 keeps the wire free of
+ *                            compatibility, D64 already excludes the estimates from the digest)
  */
 public record Handover(
         String handoverId,
@@ -56,7 +60,7 @@ public record Handover(
         String contentDigest,
         List<Line> selection,
         Totals totals,
-        Estimate deliveryEstimate) {
+        List<ShipmentEstimate> deliveryEstimates) {
 
     /**
      * The version of the canonical form the digest is computed over. It moved to v2 when the payload gained the availability
@@ -112,7 +116,7 @@ public record Handover(
         Objects.requireNonNull(createdAt, "createdAt");
         Objects.requireNonNull(contentDigest, "contentDigest");
         Objects.requireNonNull(totals, "totals");
-        Objects.requireNonNull(deliveryEstimate, "deliveryEstimate");
+        deliveryEstimates = deliveryEstimates == null ? List.of() : List.copyOf(deliveryEstimates);
         selection = List.copyOf(selection);
         ensureDigestIdentifiesTheContent(basketId, customerId, contentDigest, selection, totals);
     }

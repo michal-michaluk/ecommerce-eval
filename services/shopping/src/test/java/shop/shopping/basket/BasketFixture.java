@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import shop.shopping.offer.Availability;
@@ -18,6 +19,8 @@ import shop.shopping.customer.Caller;
 import shop.shopping.customer.Channel;
 import shop.shopping.offer.LastKnown;
 import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.offer.OfferFulfilment;
+import shop.shopping.offer.OfferRecord;
 
 /**
  * The basket of element 02 as its tests build it: the two offers of the capture, a third one from another seller, the three
@@ -190,14 +193,16 @@ public class BasketFixture {
     public static BasketService aServiceOf(String currency, Instant now, FakeBasketRepository baskets,
             OfferCatalog offers, CheckoutHandovers checkouts) {
         return new BasketService(baskets, currency, new BasketPriceCalculation(DeliveryRates.defaultRates()),
-                BasketDeliveryEstimate.defaultEstimate(), offers, checkouts, Clock.fixed(now, ZoneOffset.UTC));
+                BasketEstimateFixture.anEstimateWithoutConfiguration(offers, now), offers, checkouts,
+                Clock.fixed(now, ZoneOffset.UTC));
     }
 
     /** The primary port charging a delivery another deployment states — the same rows, another payload. */
     public static BasketService aServiceCharging(DeliveryRates rates, FakeBasketRepository baskets,
             CheckoutHandovers checkouts) {
         return new BasketService(baskets, aBasketCurrency(), new BasketPriceCalculation(rates),
-                BasketDeliveryEstimate.defaultEstimate(), anInertCatalog(), checkouts, Clock.fixed(NOW, ZoneOffset.UTC));
+                BasketEstimateFixture.anEstimateWithoutConfiguration(anInertCatalog(), NOW), anInertCatalog(),
+                checkouts, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     /** The catalog of element 08 as this increment has it, wanting a seed: an id nobody seeds is an offer nobody sells. */
@@ -205,12 +210,19 @@ public class BasketFixture {
         return new FixtureOfferCatalog(Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
-    /**
-     * The catalog a test that is not about the pull wants: it answers nothing about any id — the provider refused the call — so
-     * the pull leaves every row exactly as the test built it (element 08 §Failure mapping).
-     */
     public static OfferCatalog anInertCatalog() {
-        return requested -> List.of();
+        return new OfferCatalog() {
+
+            @Override
+            public List<OfferRecord> read(List<String> offerIds) {
+                return List.of();
+            }
+
+            @Override
+            public Optional<OfferFulfilment> fulfilmentOf(String offerId) {
+                return Optional.empty();
+            }
+        };
     }
 
     /** The caller every unit test acts for: the fixture customer, arriving the ordinary way. */

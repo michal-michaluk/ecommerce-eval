@@ -32,7 +32,7 @@ import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
  * route skipped it, this class would be the only thing that noticed.
  */
 @IntegrationTest
-@Import(FixedClockFixture.class)
+@Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
 class BasketOwnershipControllerTest {
 

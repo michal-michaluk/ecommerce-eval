@@ -13,7 +13,9 @@ import java.util.Locale;
 import java.util.Objects;
 
 import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.delivery.DeliveryTimeConfigurationRead;
 import shop.shopping.money.Money;
+import shop.shopping.offer.OfferFulfilment;
 import shop.shopping.offer.OfferObservation;
 import shop.shopping.offer.OfferRecord;
 
@@ -26,15 +28,21 @@ import shop.shopping.offer.OfferRecord;
  * refuses a code ISO-4217 does not know, so a misconfigured deployment fails while its bean is created instead of on the first
  * basket.
  *
- * <p>The delivery estimate's block, {@code basket.estimate.*}, binds into the same {@code basket} prefix: one prefix, one
- * properties record, one place a reader looks (element 05 §Configuration).
+ * <p><strong>The estimate reads no block of its own.</strong> {@code basket.estimate.*} and its 2–4 day range retired with the
+ * configured range they stated (element 13 change 2/4): the date is element 07's calculation, its numbers are the provider's
+ * {@code delivery-time-configuration}, and the only switch left is the {@code confirm_at} probe every date golden needs (D26).
  *
- * <p>The two pure policies are beans here and nowhere else: element 04's calculation and element 05's estimate read
- * configuration and a caller's instant and hold no state, so this class is the only place that can hand them what they read —
- * and without the beans neither a render nor the handover could price or date anything.
+ * <p><strong>One rate table for the whole service.</strong> {@code basket.delivery.*} is bound once, in
+ * {@code BrowsingConfiguration}, and this class consumes the {@link DeliveryRates} bean it publishes: the basket and the page quote
+ * the same amount, and a second binder could only make them disagree.
+ *
+ * <p>The three pure policies are beans here and nowhere else: element 04's calculation, element 07's estimate through its
+ * configuration port, and the probe both read configuration and a caller's instant and hold no state — and without the beans neither
+ * a render nor the handover could price or date anything.
  */
 @Configuration(proxyBeanMethods = false)
-@EnableConfigurationProperties({BasketConfiguration.Settings.class, BasketConfiguration.OfferFixture.class})
+@EnableConfigurationProperties({BasketConfiguration.Settings.class, BasketConfiguration.OfferFixture.class,
+        BasketConfiguration.ProbeSettings.class})
 class BasketConfiguration {
 
     /**
@@ -85,52 +93,47 @@ class BasketConfiguration {
     /**
      * Element 04's calculation, charging the delivery the deployment states.
      *
-     * <p>An absent {@code basket.delivery} block, or one that states only half of it, answers the two values the capture fixes
-     * ({@code 9,99 zł} a shipment, free on SMART) rather than {@code 0,00} for everything: a rate nobody stated is a stated
-     * default of the specification, and a silent zero would give delivery away for free.
+     * <p>The rate table is the service's one bean ({@code BrowsingConfiguration}), so a page and a basket cannot quote two prices
+     * for one delivery; an absent {@code basket.delivery} block, or one that states only half of it, was already answered key by key
+     * with the capture's {@code 9,99 zł} a shipment and free on SMART (element 04 §Parameters).
      *
-     * @param settings the {@code basket.*} block
+     * @param rates what one seller shipment costs on the given channel
      * @return the calculation the view and the handover price with
      */
     @Bean
-    BasketPriceCalculation basketPriceCalculation(Settings settings) {
-        return new BasketPriceCalculation(deliveryRatesOf(settings));
+    BasketPriceCalculation basketPriceCalculation(DeliveryRates rates) {
+        return new BasketPriceCalculation(rates);
     }
 
     /**
-     * Element 05's estimate, reading {@code basket.estimate.*}.
+     * Element 12 RULE-4's probe switch, as the deployment states it — the key the offer route reads too, so one deployment states
+     * once whether a caller may name the instant both routes quote with.
      *
-     * <p>The block is passed as it binds, {@code null} included: element 05's I5 requires an absent key to answer
-     * {@code unknown}, so no default is applied on the way in (D58).
-     *
-     * @param settings the {@code basket.*} block
-     * @return the policy the handover dates the delivery with
+     * @param clock    the service's one clock, read when the probe is not honoured
+     * @param settings the {@code browsing.estimate.*} block
+     * @return the confirmation instant every basket estimate is computed from
      */
     @Bean
-    BasketDeliveryEstimate basketDeliveryEstimate(Settings settings) {
-        return new BasketDeliveryEstimate(settings.estimate());
+    ConfirmAt confirmAt(Clock clock, ProbeSettings settings) {
+        return new ConfirmAt(clock, settings.confirmAtProbe());
     }
 
     /**
-     * The rate the deployment states, key by key, each absent one answered by the stated default of element 04.
+     * Element 07's estimate as the basket holds it: the calculation through its configuration port, the offers' own warehouses and
+     * the confirmation instant.
      *
-     * <p>Both components are boxed so that "the deployment stated no rate" is observable here instead of arriving as {@code 0}:
-     * a block that names only {@code free-when-smart: false} would otherwise price every shipment at {@code 0,00}, and one that
-     * names only a rate would silently free a SMART delivery it never meant to free. The default is applied per key, never as a
-     * pair, precisely so that a half-stated block cannot flip the other half.
+     * <p>It is a bean for the reason the two calculations are: it holds no state, and a service that built it per render would read
+     * the deployment's switch in a second place.
      *
-     * @param settings the {@code basket.*} block
-     * @return what one shipment costs on the given channel
+     * @param configurations the provider's {@code delivery-time-configuration}, the calculation's only source of numbers
+     * @param offers         the catalog the pull already read, which also answers where an offer ships from
+     * @param confirmAt      the instant the answers are computed from
+     * @return the per-shipment estimate the view and the handover read
      */
-    static DeliveryRates deliveryRatesOf(Settings settings) {
-        Settings.DeliverySettings delivery = settings.delivery();
-        DeliveryRates stated = DeliveryRates.defaultRates();
-        if (delivery == null) {
-            return stated;
-        }
-        return new DeliveryRates(
-                delivery.rate() == null ? stated.ratePerShipment() : delivery.rate(),
-                delivery.freeWhenSmart() == null ? stated.freeWhenSmart() : delivery.freeWhenSmart());
+    @Bean
+    ShipmentEstimates shipmentEstimates(DeliveryTimeConfigurationRead configurations, OfferCatalog offers,
+            ConfirmAt confirmAt) {
+        return new ShipmentEstimates(configurations, offers, confirmAt);
     }
 
     /**
@@ -165,10 +168,13 @@ class BasketConfiguration {
          *                     {@code unavailable} and {@code stale} (A4); {@code none} or absent answers normally
          * @param faultAfter   how many reads of this offer answer before {@code fault} takes hold, absent or {@code 0} for
          *                     "from the first read on"; {@code 2} lets an add store the row and greys it on the next read
+         * @param warehouse    the warehouse the offer ships from, absent when the provider names none — the shipment the row belongs
+         *                     to then answers {@code NO_LEG_DATA} (element 04 {@code fulfilment}, element 07 RULE-6)
+         * @param customOrder  whether the offer is made to order, absent for the standard lane
          */
         record SeededOffer(String id, String seller, String title, String picture, Long listPrice,
                 Long currentPrice, Long discount, String currency, OfferObservation.OfferState state,
-                List<StockAnswer> answers, String fault, Integer faultAfter) {
+                List<StockAnswer> answers, String fault, Integer faultAfter, String warehouse, Boolean customOrder) {
         }
 
         /**
@@ -205,6 +211,7 @@ class BasketConfiguration {
         String offerId = stated(seed.id(), null, "id");
         FixtureOfferCatalog.Failure fault = faultOf(offerId, seed.fault());
         return new FixtureOfferCatalog.Offering(offerId, descriptionOf(offerId, seed),
+                fulfilmentOf(seed),
                 seed.state() == null ? OfferObservation.OfferState.onSale : seed.state(),
                 stockAnswersOf(offerId, seed.answers()), fault, faultAfterOf(offerId, seed.faultAfter(), fault));
     }
@@ -216,6 +223,19 @@ class BasketConfiguration {
                 new Money(stated(seed.listPrice(), offerId, "list-price"), currency),
                 new Money(stated(seed.currentPrice(), offerId, "current-price"), currency),
                 new Money(stated(seed.discount(), offerId, "discount"), currency, Money.Kind.discount));
+    }
+
+    /**
+     * Where the seeded offer ships from — element 04 {@code fulfilment} as the seed states it. A seed naming no warehouse states an
+     * offer whose shipment has no date to state ({@code NO_LEG_DATA}, element 07 RULE-6), which is exactly what the page answers for
+     * the same offer; a blank one stops the pod, because a blank identifier names no warehouse at all ({@link OfferFulfilment}).
+     *
+     * @param seed one seeded offer
+     * @return the fulfilment the seed states, absent when it names no warehouse
+     */
+    private static OfferFulfilment fulfilmentOf(OfferFixture.SeededOffer seed) {
+        return seed.warehouse() == null ? null
+                : new OfferFulfilment(seed.warehouse(), Boolean.TRUE.equals(seed.customOrder()));
     }
 
     private static List<OfferObservation.Stock> stockAnswersOf(String offerId, List<OfferFixture.StockAnswer> answers) {
@@ -317,56 +337,28 @@ class BasketConfiguration {
     }
 
     /**
+     * Element 12 RULE-4's switch as the deployment states it — the same key {@code BrowsingConfiguration} binds for the offer page.
+     *
+     * <p>It is read here because the two slices are closed against each other and the probe is no shared model type: the key is one,
+     * its meaning is one, and a deployment that states {@code true} publishes the clock on both routes at once. It is {@code false} in
+     * the shipped block, so a deployment that loses the key answers the clock rather than an instant a caller chose.
+     *
+     * @param confirmAtProbe whether a caller's {@code confirm_at} names the instant the estimate is computed from
+     */
+    @ConfigurationProperties("browsing.estimate")
+    record ProbeSettings(boolean confirmAtProbe) {
+    }
+
+    /**
      * The {@code basket.*} block. It stays a plain record: the model carries no framework annotation, so the binding lives
      * on this wiring class and the values arrive already typed.
      *
+     * <p>{@code basket.delivery.*} is not here: the rate table is bound once for the whole service, beside the page that quotes it
+     * ({@code BrowsingConfiguration.RateProperties}), and this slice consumes the bean.
+     *
      * @param currency the ISO-4217 code a new basket is opened in
-     * @param estimate the {@code basket.estimate.*} block {@link BasketDeliveryEstimate} reads, absent when the deployment
-     *                 states none
-     * @param delivery the {@code basket.delivery.*} block {@link BasketPriceCalculation} charges, absent when the deployment
-     *                 states none
      */
     @ConfigurationProperties(prefix = "basket")
-    record Settings(String currency, EstimateSettings estimate, DeliverySettings delivery) {
-
-        /**
-         * {@code basket.delivery.*} — what one seller shipment costs and whether the SMART channel frees it (element 04
-         * §Parameters, {@code basket.delivery.rate}, {@code basket.delivery.freeWhenSmart}).
-         *
-         * <p>No {@code @DefaultValue} sits on either component, and both are boxed: an absent key stays <em>absent</em> and is
-         * answered by {@link DeliveryRates#defaultRates()} in the wiring, so a half-stated block is a stated default rather than
-         * a rate of {@code 0,00}.
-         *
-         * @param rate          what one seller shipment costs, in fine units of the basket's currency
-         * @param freeWhenSmart whether the SMART channel frees delivery
-         */
-        record DeliverySettings(Long rate, Boolean freeWhenSmart) {
-        }
-
-        /**
-         * {@code basket.estimate.*} — the three keys element 05 fixes (D36, D43), bound exactly where {@code basket.currency}
-         * binds.
-         *
-         * <p>No {@code @DefaultValue} sits on any component, and that is deliberate: a default filled in here would make an
-         * absent key look like a stated one, while element 05's I5 requires an absent key to answer the fallback instead. The
-         * block is data — {@link BasketDeliveryEstimate} is the only reader, it decides what an absent or unusable value
-         * means, and it answers {@link Estimate#unknown} rather than an exception.
-         *
-         * @param defaultDays the range in calendar days from the customer's today (D36)
-         * @param zone        the zone whose today the range counts from (D43)
-         * @param fallback    what to answer when the configuration cannot produce a range; {@code unknown} is its only
-         *                    specified value (D7)
-         */
-        record EstimateSettings(DefaultDays defaultDays, String zone, String fallback) {
-
-            /**
-             * {@code basket.estimate.default-days} — the two ends of the estimate, in calendar days from today.
-             *
-             * @param from days from today to the first day of the range, inclusive
-             * @param to   days from today to the last day of the range, inclusive
-             */
-            record DefaultDays(int from, int to) {
-            }
-        }
+    record Settings(String currency) {
     }
 }

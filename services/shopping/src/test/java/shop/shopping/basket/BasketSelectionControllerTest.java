@@ -31,7 +31,7 @@ import static shop.shopping.basket.BasketFixture.SECOND_OFFER;
  * which is why the render of one basket reads the write model.
  */
 @IntegrationTest
-@Import(FixedClockFixture.class)
+@Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
 class BasketSelectionControllerTest {
 
@@ -104,7 +104,7 @@ class BasketSelectionControllerTest {
         assertThat(HttpFixture.json(response, "$.items[1].selected")).isEqualTo(false);
         assertThat(HttpFixture.json(response, "$.shipments")).asList().isEmpty();
         assertThat(HttpFixture.json(response, "$.totals.totalWithDelivery.amount")).isEqualTo(0);
-        assertThat(HttpFixture.json(response, "$.deliveryEstimate")).isNull();
+        assertThat(HttpFixture.json(response, "$.deliveryEstimates")).asList().isEmpty();
     }
 
     @Test

@@ -31,7 +31,7 @@ import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
  * {@code 10,00 zł} flattened discount, which no golden prints.
  */
 @IntegrationTest
-@Import(FixedClockFixture.class)
+@Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
 class BasketControllerTest {
 
@@ -96,15 +96,36 @@ class BasketControllerTest {
                     "delivery": { "amount": 9990, "currency": "PLN", "kind": "charge" },
                     "totalWithDelivery": { "amount": 109880, "currency": "PLN", "kind": "charge" }
                   },
-                  "deliveryEstimate": { "from": "2026-11-28", "to": "2026-11-30" }
+                  "deliveryEstimates": [
+                    {
+                      "seller": "FIXTURE_SELLER",
+                      "eta_date": "2026-11-27",
+                      "dispatch_day": "2026-11-26",
+                      "transit_days": 1,
+                      "calendar": "PL-2026w47",
+                      "reason": null,
+                      "blocked_items": []
+                    }
+                  ]
                 }
                 """, basketId);
     }
 
     @Test
-    void answersAnEmptyBasketWithAnExplicitNullEstimate() throws Exception {
-        assertThat(HttpFixture.body(read())).contains("\"deliveryEstimate\":null");
+    void answersAnEmptyBasketWithNoEstimateAtAll() throws Exception {
+        assertThat(HttpFixture.json(read(), "$.deliveryEstimates")).asList().isEmpty();
         assertThat(HttpFixture.json(read(), "$.items")).asList().isEmpty();
+    }
+
+    @Test
+    void ignoresTheProbeWhenTheDeploymentDoesNotHonourIt() throws Exception {
+        setQuantity(1);
+
+        MockHttpServletResponse response = HttpFixture.asCustomer(mvc, customer,
+                get("/baskets/{basketId}", basketId).param("confirm_at", "2026-12-02T17:40"));
+
+        assertThat(HttpFixture.json(response, "$.deliveryEstimates[0].eta_date")).isEqualTo("2026-11-27");
+        assertThat(HttpFixture.json(response, "$.deliveryEstimates[0].dispatch_day")).isEqualTo("2026-11-26");
     }
 
     @Test

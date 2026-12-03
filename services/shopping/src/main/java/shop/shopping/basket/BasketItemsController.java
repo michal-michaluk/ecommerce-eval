@@ -10,6 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import shop.shopping.customer.Caller;
@@ -30,6 +31,10 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * refusal is the aggregate's and reaches the wire through the one advice: {@code 422 QUANTITY_NOT_POSITIVE},
  * {@code 422 CURRENCY_MISMATCH}, {@code 422 OFFER_UNAVAILABLE}, {@code 404 OFFER_NOT_FOUND}, {@code 404 BASKET_NOT_FOUND} — the
  * last one also for a basket owned by another customer (D68).
+ *
+ * <p>Both take the offer route's {@code confirm_at} probe for the reason the read does (element 12 RULE-4, {@link ConfirmAt}): the
+ * body they answer carries one delivery estimate per shipment, and a golden cannot assert a date that moves every midnight (D26). The
+ * flag, not the route, decides whether the stated instant is honoured.
  */
 @RestController
 @RequiredArgsConstructor
@@ -40,15 +45,17 @@ class BasketItemsController {
     @PatchMapping(path = "/baskets/{basketId}/items/{offerId}", consumes = APPLICATION_JSON_VALUE,
             produces = APPLICATION_JSON_VALUE)
     BasketContent setQuantity(@PathVariable String basketId, @PathVariable String offerId,
+            @RequestParam(name = "confirm_at", required = false) String confirmAt,
             @RequestBody @Valid UpdateQuantity update, @AuthenticationPrincipal Jwt caller) {
-        return baskets.setQuantity(new BasketId(basketId), offerId, update.quantity(), callerOf(caller));
+        return baskets.setQuantity(new BasketId(basketId), offerId, update.quantity(), callerOf(caller), confirmAt);
     }
 
     @PatchMapping(path = "/baskets/{basketId}/items", consumes = APPLICATION_JSON_VALUE,
             produces = APPLICATION_JSON_VALUE)
-    BasketContent remove(@PathVariable String basketId, @RequestBody @Valid RemoveItems removal,
-            @AuthenticationPrincipal Jwt caller) {
-        return baskets.remove(new BasketId(basketId), removal.scope(), removal.offerId(), callerOf(caller));
+    BasketContent remove(@PathVariable String basketId,
+            @RequestParam(name = "confirm_at", required = false) String confirmAt,
+            @RequestBody @Valid RemoveItems removal, @AuthenticationPrincipal Jwt caller) {
+        return baskets.remove(new BasketId(basketId), removal.scope(), removal.offerId(), callerOf(caller), confirmAt);
     }
 
     private static Caller callerOf(Jwt caller) {

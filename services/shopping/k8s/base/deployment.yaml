@@ -81,26 +81,6 @@ spec:
                 configMapKeyRef:
                   name: shopping
                   key: basket-delivery-free-when-smart
-            - name: SHOPPING_BASKET_ESTIMATE_FROM
-              valueFrom:
-                configMapKeyRef:
-                  name: shopping
-                  key: basket-estimate-default-days-from
-            - name: SHOPPING_BASKET_ESTIMATE_TO
-              valueFrom:
-                configMapKeyRef:
-                  name: shopping
-                  key: basket-estimate-default-days-to
-            - name: SHOPPING_BASKET_ESTIMATE_ZONE
-              valueFrom:
-                configMapKeyRef:
-                  name: shopping
-                  key: basket-estimate-zone
-            - name: SHOPPING_BASKET_ESTIMATE_FALLBACK
-              valueFrom:
-                configMapKeyRef:
-                  name: shopping
-                  key: basket-estimate-fallback
             - name: SPRING_CONFIG_ADDITIONAL_LOCATION
               value: file:/etc/shopping/offer-fixture.yaml
             - name: SHOPPING_CHECKOUT_FULFILMENT_BASE_URL

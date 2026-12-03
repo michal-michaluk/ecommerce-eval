@@ -1,11 +1,14 @@
 package shop.shopping.basket;
 
 import java.util.List;
+import java.util.Optional;
 
+import shop.shopping.offer.OfferFulfilment;
 import shop.shopping.offer.OfferRecord;
 
 /**
- * Element 08: the secondary port the basket learns an offer through — what it is, what it costs and whether it can be sold.
+ * Element 08: the secondary port the basket learns an offer through — what it is, what it costs, whether it can be sold and where
+ * it ships from.
  *
  * <p>Package-private on purpose (D57): the basket declares it and an adapter in the same slice implements it, so nothing
  * outside {@code shop.shopping.basket} may name it and no other context gains a contract it never signed. It is a secondary
@@ -42,4 +45,21 @@ interface OfferCatalog {
      * @return one record per offered id the provider answered about — empty when it refused the call itself
      */
     List<OfferRecord> read(List<String> offerIds);
+
+    /**
+     * Where one offer ships from — the warehouse and the made-to-order flag element 07 resolves the lane's cut-off and transit days
+     * by (element 07 §Inputs).
+     *
+     * <p><strong>It is a lookup of what {@link #read} learned, never a second call</strong> (element 08 §Port): the pull that answers
+     * a render is the one read of the page, and an estimate that opened a second one per row would double it. The offer page asks
+     * the same fact of its own read ({@code OfferContent.fulfilment()}) and walks it with the same calculation, so a date on the page
+     * and a date in the basket come from one warehouse.
+     *
+     * <p>An offer naming no warehouse is the absent answer, and the shipment then has no date to state — the reason is
+     * {@code NO_LEG_DATA}, exactly as the page answers an offer with no {@code fulfilment} (element 12 RULE-2, element 07 RULE-6).
+     *
+     * @param offerId the offer a row stands for
+     * @return where it ships from, or empty when the offer names no warehouse or nobody read it
+     */
+    Optional<OfferFulfilment> fulfilmentOf(String offerId);
 }

@@ -3,7 +3,8 @@ kind: Kustomization
 
 # The app manifests are the service's own k3d overlay; this kustomization only adds what the
 # service tree cannot carry: the address of the shared Keycloak, the address of the shop-wide
-# Postgres and the address of the simulated provider (`manifests/mock-provider/`, D24). The overlay
+# Postgres, the address of the simulated provider (`manifests/mock-provider/`, D24) and the
+# `confirm_at` probe switch this environment alone publishes. The overlay
 # keeps pointing at the stand-alone `k8s/infra/` objects that this environment does not run — nothing
 # here edits the service's manifests. There is no broker: the service consumes no event channel
 # (plan D39).
@@ -26,6 +27,10 @@ configMapGenerator:
       # `browsing.provider.base-url` (docs/specs/browsing-delivery/09-mock-provider.md): the
       # MockProvider Service, fully qualified so the same value reads from every namespace.
       - BROWSING_PROVIDER_BASE_URL=http://mock-provider.shopping.svc.cluster.local:8090
+      # Element 12 RULE-4's probe switch, `true` here and `false` in the service's shipped default: this is the
+      # environment the prove documents run against, and a golden can only assert a date it names itself (D26).
+      # A production deployment states nothing, and the service answers its own clock.
+      - BROWSING_ESTIMATE_PROBE=true
 
 patches:
   # A ConfigMap key is dead unless a `configMapKeyRef` binds it — the rule
@@ -52,6 +57,11 @@ patches:
                       configMapKeyRef:
                         name: shopping
                         key: BROWSING_PROVIDER_BASE_URL
+                  - name: BROWSING_ESTIMATE_PROBE
+                    valueFrom:
+                      configMapKeyRef:
+                        name: shopping
+                        key: BROWSING_ESTIMATE_PROBE
 
 secretGenerator:
   # Same role and password as the `shopping:shopping:shopping` line in databases.txt; the overlay's

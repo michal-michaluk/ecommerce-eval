@@ -2,22 +2,23 @@ package shop.shopping.basket;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.TestPropertySource;
+
+import java.time.LocalDate;
+import java.util.List;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.delivery.Estimate;
 import shop.shopping.customer.Channel;
-import shop.shopping.offer.OfferObservation;
 import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.delivery.EstimateAnswer;
+import shop.shopping.handover.ShipmentEstimate;
+import shop.shopping.offer.OfferFulfilment;
+import shop.shopping.offer.OfferObservation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.FROM;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.THE_CLOCK;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.TO;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.aRequestOf;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.anEstimatedRange;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.settingsWithDelivery;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.settingsWithoutDelivery;
+import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 import static shop.shopping.basket.BasketFixture.aFirstItem;
 import static shop.shopping.basket.OfferSeedFixture.A_CURRENT_PRICE_IN_PLN;
 import static shop.shopping.basket.OfferSeedFixture.NO_DISCOUNT_IN_PLN;
@@ -29,6 +30,8 @@ import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithABlankTitle;
 import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithoutAnswers;
 import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithoutCurrency;
 import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithoutId;
+import static shop.shopping.basket.OfferSeedFixture.aSeededOfferMadeToOrder;
+import static shop.shopping.basket.OfferSeedFixture.aSeededOfferNamingNoWarehouse;
 import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithAnEmptyAnswerQueue;
 import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithoutListPrice;
 import static shop.shopping.basket.OfferSeedFixture.aSeededOfferWithoutPicture;
@@ -39,16 +42,17 @@ import static shop.shopping.basket.BasketPriceFixture.aPrice;
 import static shop.shopping.basket.BasketPriceFixture.theFirstItem;
 
 /**
- * The two policies of elements 04 and 05 as the deployment wires them: the {@code basket.delivery.*} and
- * {@code basket.estimate.*} blocks reach the beans. That is the difference between a basket whose delivery line shows a range
- * and one whose line is hidden — DoV5 reads 100 % only while these keys arrive (D58).
+ * The policies of elements 04, 05 and 07 as the deployment wires them: the one {@code basket.delivery.*} rate table and the
+ * {@code basket.offer-fixture.*} seed reach the beans, and the estimate walks a shipment the seed describes.
  *
  * <p>The delivery half runs against the integration profile's own rate, deliberately unlike the stated default: with the
  * deployed {@code 9 990} a bean that ignored the block and fell back to {@link DeliveryRates#defaultRates()} would answer the
- * same price and prove nothing. The estimate half runs against the shipped {@code application.yml} block, which the profile
- * does not override.
+ * same price and prove nothing. The estimate half states its own configuration
+ * ({@link BasketEstimateConfiguration}), so a date here is element 07's calculation over a document a test named.
  */
 @IntegrationTest
+@Import(BasketEstimateConfiguration.class)
+@TestPropertySource(properties = "browsing.estimate.confirm-at-probe=true")
 class BasketConfigurationTest {
 
     private static final long THE_PROFILE_RATE = 12340;
@@ -57,7 +61,10 @@ class BasketConfigurationTest {
     BasketPriceCalculation calculation;
 
     @Autowired
-    BasketDeliveryEstimate estimate;
+    ShipmentEstimates estimates;
+
+    @Autowired
+    OfferCatalog offers;
 
     @Test
     void chargesTheDeliveryTheProfileStates() {
@@ -72,28 +79,32 @@ class BasketConfigurationTest {
     }
 
     @Test
-    void answersTheRangeTheDeploymentStates() {
-        Estimate range = estimate.estimate(aRequestOf(THE_CLOCK, aFirstItem()));
+    void answersTheDateTheCalculationProducesForTheShipmentTheSeedDescribes() {
+        FixtureOfferCatalog catalog = (FixtureOfferCatalog) offers;
+        catalog.sells(FIRST_OFFER, 9);
 
-        assertThat(range).isEqualTo(anEstimatedRange(FROM, TO));
+        assertThat(estimates.of(List.of(aFirstItem()), "2026-12-02T17:40")).containsExactly(
+                ShipmentEstimate.of(BasketFixture.UGREEN, EstimateAnswer.dated(LocalDate.of(2026, 12, 2), 1,
+                        "PL-2026w48", LocalDate.of(2026, 12, 3), 1)));
     }
 
     @Test
-    void answersTheStatedRateForABlockThatOmitsTheRate() {
-        assertThat(BasketConfiguration.deliveryRatesOf(settingsWithDelivery(null, false)))
-                .isEqualTo(new DeliveryRates(DeliveryRates.defaultRates().ratePerShipment(), false));
+    void statesNoLegDataForAShipmentWhoseSeedNamesNoWarehouse() {
+        assertThat(BasketConfiguration.offeringsOf(aFixtureOf(aSeededOfferNamingNoWarehouse("OF-1001"))))
+                .singleElement()
+                .satisfies(seeded -> assertThat(seeded.fulfilment()).isNull());
+        assertThat(BasketConfiguration.offeringsOf(aFixtureOf(aSeededOffer("OF-1002", "9", 2))))
+                .singleElement()
+                .satisfies(seeded -> assertThat(seeded.fulfilment()).isEqualTo(
+                        new OfferFulfilment(OfferSeedFixture.SEEDED_WAREHOUSE, false)));
     }
 
     @Test
-    void keepsTheSmartRuleForABlockThatOmitsIt() {
-        assertThat(BasketConfiguration.deliveryRatesOf(settingsWithDelivery(12_340L, null)))
-                .isEqualTo(new DeliveryRates(12_340, DeliveryRates.defaultRates().freeWhenSmart()));
-    }
-
-    @Test
-    void answersTheWholeDefaultForAnAbsentBlock() {
-        assertThat(BasketConfiguration.deliveryRatesOf(settingsWithoutDelivery()))
-                .isEqualTo(DeliveryRates.defaultRates());
+    void convertsAMadeToOrderSeedIntoTheFulfilmentTheCalculationReads() {
+        assertThat(BasketConfiguration.offeringsOf(aFixtureOf(aSeededOfferMadeToOrder("OF-1001"))))
+                .singleElement()
+                .satisfies(seeded -> assertThat(seeded.fulfilment())
+                        .isEqualTo(new OfferFulfilment(OfferSeedFixture.SEEDED_WAREHOUSE, true)));
     }
 
     @Test
