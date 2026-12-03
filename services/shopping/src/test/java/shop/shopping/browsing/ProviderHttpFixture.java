@@ -6,7 +6,10 @@ import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -21,7 +24,10 @@ import com.sun.net.httpserver.HttpServer;
  * <p>It is an HTTP server rather than a mocked bean on purpose: the three routes are tested over the real chain — the real
  * adapters, the real strict mapper, the real security matrix — so a test asserts the golden's status and body and nothing about how
  * the answer was assembled. {@link #reads()} counts the calls that reached it, which is what proves a caller without the scope was
- * refused <em>before</em> any read (element 10 RULE-4).
+ * refused <em>before</em> any read (element 10 RULE-4). {@link #calls()} keeps the verb and the path of each of them, which is what
+ * proves a read stayed a read: the only shape a reservation could travel in is a call that is not a {@code GET} to a path nobody
+ * reads (element 15 RULE-1, mirroring the basket's own {@code noReservationOperations} rule). That ledger is a ring of the
+ * {@value #LEDGER_CAPACITY} newest calls, the bound {@code FixtureOfferCatalog} puts on its own.
  *
  * <p>The bodies are the documents' own, copied whole, so a body a golden stops stating fails here instead of at the page.
  */
@@ -166,9 +172,14 @@ public final class ProviderHttpFixture {
 
     private static final String JSON = "application/json";
 
+    /** How many of the newest calls {@link #calls()} keeps: more than any test's sequence. */
+    private static final int LEDGER_CAPACITY = 32;
+
     private final HttpServer server;
 
     private final AtomicInteger reads = new AtomicInteger();
+
+    private final Deque<Call> calls = new ArrayDeque<>(LEDGER_CAPACITY);
 
     private ProviderHttpFixture(HttpServer server) {
         this.server = server;
@@ -201,9 +212,23 @@ public final class ProviderHttpFixture {
         return reads.get();
     }
 
+    /** The requests that reached the provider, in order — what a read may be, and what nothing on the basket's path may add. */
+    public List<Call> calls() {
+        return List.copyOf(calls);
+    }
+
     /** Forget the requests of the previous test. */
     public void forgetReads() {
         reads.set(0);
+        calls.clear();
+    }
+
+    /** Appends to the ledger, dropping the oldest call when it is full — the bound is the ring's size, never the run's length. */
+    private void remember(Call call) {
+        if (calls.size() == LEDGER_CAPACITY) {
+            calls.removeFirst();
+        }
+        calls.addLast(call);
     }
 
     /** Close the socket the class opened. */
@@ -214,6 +239,7 @@ public final class ProviderHttpFixture {
     private void answer(HttpExchange exchange) throws IOException {
         reads.incrementAndGet();
         String path = exchange.getRequestURI().getPath();
+        remember(new Call(exchange.getRequestMethod(), path));
         Map<String, String> parameters = parametersOf(exchange.getRequestURI().getRawQuery());
         if (path.startsWith(OFFERS)) {
             respond(exchange, offerOf(path.substring(OFFERS.length())));
@@ -280,6 +306,15 @@ public final class ProviderHttpFixture {
         try (OutputStream response = exchange.getResponseBody()) {
             response.write(payload);
         }
+    }
+
+    /**
+     * One request as the provider received it.
+     *
+     * @param method the verb the caller used, {@code GET} for every read this provider serves
+     * @param path   the path the caller asked for, without its query
+     */
+    public record Call(String method, String path) {
     }
 
     /**
