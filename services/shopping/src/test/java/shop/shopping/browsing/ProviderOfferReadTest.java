@@ -98,6 +98,21 @@ class ProviderOfferReadTest {
     }
 
     @Test
+    void mapsTheCatalogueProductNumberTheProviderStates() {
+        expect("/offers/" + OFFER, answered(200, WHOLE_OFFER.replace("\"offer_number\": \"17215270927\",",
+                "\"offer_number\": \"17215270927\", \"product_number\": \"75423\",")));
+
+        assertThat(read(ProviderFault.none).read(OFFER).orElseThrow().identity().productNumber()).isEqualTo("75423");
+    }
+
+    @Test
+    void leavesTheProductNumberAbsentWhenTheProviderStatesNone() {
+        expect("/offers/" + OFFER, answered(200, WHOLE_OFFER));
+
+        assertThat(read(ProviderFault.none).read(OFFER).orElseThrow().identity().productNumber()).isNull();
+    }
+
+    @Test
     void answersASingleVariantOfferWhenTheProviderSendsNoVariantBlock() {
         expect("/offers/OUT-0001", answered(200, OUT_OF_STOCK_OFFER));
 
@@ -269,7 +284,7 @@ class ProviderOfferReadTest {
 
         static OfferContent theWholeOffer() {
             return new OfferContent(
-                    new OfferIdentity(OFFER, "UGREEN Hub Adapter Stacja Revodok USB-C Do 3xUSB USB-C HDMI 4K 30Hz PD 100W",
+                    new OfferIdentity(OFFER, null, "UGREEN Hub Adapter Stacja Revodok USB-C Do 3xUSB USB-C HDMI 4K 30Hz PD 100W",
                             new OfferBrand("UGREEN", false), OfferIdentity.Condition.newCondition,
                             List.of("Allegro", "Elektronika", "Komputery", "Urządzenia sieciowe", "Huby USB")),
                     new OfferVariants(List.of("Kolor/Wzór", "Liczba portów"),
@@ -281,7 +296,7 @@ class ProviderOfferReadTest {
 
         static OfferContent theOutOfStockOffer() {
             return new OfferContent(
-                    new OfferIdentity("OUT-0001", "seeded out-of-stock offer", null, null, List.of()),
+                    new OfferIdentity("OUT-0001", null, "seeded out-of-stock offer", null, null, List.of()),
                     OfferVariants.singleVariant(),
                     new OfferPrice(new Money(19990, "PLN"), null, null), ItemAvailability.outOfStock,
                     new OfferStock(0), new OfferSeller("seeded seller", OfferSeller.AccountType.company, null),

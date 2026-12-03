@@ -21,18 +21,17 @@ import shop.shopping.money.Money;
  * them and blocks nothing. A {@code repriced} line therefore always carries both, because only an answering read can state a price
  * in the handover's currency — the caller's blocked set fails closed should such a line ever arrive without them.
  *
- * <p><strong>{@code productNumber} is the offer's number.</strong> Element 14's port named a separate catalogue identifier (D39) and
- * the shared model carries none — {@code offer/OfferIdentity} states the number, the title, the brand, the condition and the
- * breadcrumb — so the number the read answered about is what fulfilment's line receives, and it equals {@code offerId} on every
- * line. A second member would have to be invented here, and one offer described twice is the drift element 13 RULE-1 removes; the
- * record keeps the member because element 12's order line requires one.
+ * <p><strong>{@code productNumber} is the provider's to state.</strong> The shared model carries the catalogue's
+ * {@code identity.product_number} when the provider states one (element 04) and element 08's re-pricing falls back to the offer
+ * number only when it does not, so a seeded offer's line carries its product number and an offer whose provider stated none still
+ * composes a line. Nothing is invented for a read that did not answer: there both stay absent, which is what blocks the order.
  *
  * <p>{@code productValue} is never derived from these rows (RULE-1): the sum is the sum of the line totals, so a row that reports
  * a discount beside its price is reported and never re-subtracted (element 04 RULE-8, D5).
  *
  * @param offerId       the offer the handover selected — the identity an answer is matched on
- * @param productNumber the read's identity for the offer, which the shared model states as its number and no further; absent when
- *                      the read did not answer
+ * @param productNumber the read's product number when the provider stated one, the offer's number when it stated none; absent
+ *                      when the read did not answer
  * @param name          the catalogue's title, absent when the read did not answer
  * @param seller        the seller the shipment is grouped by, which the handover always states (element 08 §Inputs)
  * @param quantity      how many units the handover selected

@@ -116,7 +116,7 @@ final class ProviderOfferClient implements OfferContentRead {
         if (stated == null) {
             throw new OfferUnreadable(Reason.refused, "the offer answer states no identity");
         }
-        return new OfferIdentity(stated.offerNumber(), stated.title(), brandOf(stated.brand()),
+        return new OfferIdentity(stated.offerNumber(), stated.productNumber(), stated.title(), brandOf(stated.brand()),
                 conditionOf(stated.condition()), stated.breadcrumb());
     }
 
@@ -198,7 +198,7 @@ final class ProviderOfferClient implements OfferContentRead {
     /**
      * One offer as element 09 states it, whole.
      *
-     * @param identity     the offer's number, title, brand, condition and breadcrumb
+     * @param identity     the offer's number, product number, title, brand, condition and breadcrumb
      * @param variants     the dimensions and the provider's selection; absent for a single-variant offer
      * @param price        the current amount, a prior one and a badge; absent when the offer is unpriced
      * @param availability the provider's own spelling of the offer's three states
@@ -210,8 +210,13 @@ final class ProviderOfferClient implements OfferContentRead {
             Stock stock, Seller seller, Fulfilment fulfilment) {
     }
 
-    private record Identity(@JsonProperty("offer_number") String offerNumber, String title, Brand brand,
-            String condition, List<String> breadcrumb) {
+    /**
+     * {@code product_number} travels as stated: the provider either states the catalogue's product identity or it is absent, and
+     * the offer number is never put in its place (element 04 {@code identity.product_number}).
+     */
+    private record Identity(@JsonProperty("offer_number") String offerNumber,
+            @JsonProperty("product_number") String productNumber, String title, Brand brand, String condition,
+            List<String> breadcrumb) {
     }
 
     private record Brand(String name, Boolean verified) {

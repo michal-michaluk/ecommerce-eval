@@ -20,6 +20,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class OfferContentTest {
 
     @Test
+    void keepsTheCatalogueProductNumberOnlyWhenTheProviderStatesOne() {
+        assertThat(OfferContentFixture.anIdentity(OfferContentFixture.OFFER_NUMBER, "75423", OfferContentFixture.TITLE)
+                .productNumber()).isEqualTo("75423");
+        assertThat(OfferContentFixture.anIdentity().productNumber()).isNull();
+        assertThat(OfferContentFixture.anIdentity(OfferContentFixture.OFFER_NUMBER, " ", OfferContentFixture.TITLE)
+                .productNumber()).isNull();
+    }
+
+    @Test
     void refusesAnOfferWithoutANumber() {
         assertThatThrownBy(() -> OfferContentFixture.anIdentity(null, OfferContentFixture.TITLE))
                 .isInstanceOf(IllegalArgumentException.class)

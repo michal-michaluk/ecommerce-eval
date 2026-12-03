@@ -94,6 +94,19 @@ class CheckoutRepricingTest {
     }
 
     @Test
+    void carriesTheProductNumberTheProviderStatesAndTheOfferNumberWhenItStatesNone() {
+        Repricing answer = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.pricedWith(CheckoutRepricingFixture.X_WING, "75423", 99890),
+                        CheckoutRepricingFixture.priced(CheckoutRepricingFixture.FALCON, 64990)));
+
+        assertThat(answer.lines()).extracting(RepricedLine::productNumber)
+                .containsExactly("75423", CheckoutRepricingFixture.FALCON);
+        assertThat(answer.lines()).extracting(RepricedLine::name)
+                .containsExactly("LEGO Star Wars X-Wing", "LEGO Sokół Millennium");
+        assertThat(answer.blocked()).isEmpty();
+    }
+
+    @Test
     void statesARefusedAndAnUnansweredReadAsTheOneFailedLineElement08BNames() {
         Repricing refused = CheckoutRepricingFixture.aHandoverAnsweredBy(
                 List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
@@ -341,26 +354,31 @@ class CheckoutRepricingTest {
         }
 
         static OfferAnswer priced(String offerId, long amount) {
-            return OfferAnswer.answered(offerId, contentOf(offerId, ItemAvailability.available,
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.available,
+                    new OfferPrice(new Money(amount, PLN), null, null)));
+        }
+
+        static OfferAnswer pricedWith(String offerId, String productNumber, long amount) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, productNumber, ItemAvailability.available,
                     new OfferPrice(new Money(amount, PLN), null, null)));
         }
 
         static OfferAnswer pricedInEur(String offerId, long amount) {
-            return OfferAnswer.answered(offerId, contentOf(offerId, ItemAvailability.available,
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.available,
                     new OfferPrice(new Money(amount, "EUR"), null, null)));
         }
 
         static OfferAnswer outOfStock(String offerId, long amount) {
-            return OfferAnswer.answered(offerId, contentOf(offerId, ItemAvailability.outOfStock,
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.outOfStock,
                     new OfferPrice(new Money(amount, PLN), null, null)));
         }
 
         static OfferAnswer unpriced(String offerId) {
-            return OfferAnswer.answered(offerId, contentOf(offerId, ItemAvailability.available, null));
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.available, null));
         }
 
         static OfferAnswer withdrawn(String offerId) {
-            return OfferAnswer.answered(offerId, contentOf(offerId, ItemAvailability.unavailable,
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.unavailable,
                     new OfferPrice(new Money(64990, PLN), null, null)));
         }
 
@@ -376,8 +394,9 @@ class CheckoutRepricingTest {
             return OfferAnswer.absent(offerId);
         }
 
-        private static OfferContent contentOf(String offerId, ItemAvailability availability, OfferPrice price) {
-            return new OfferContent(new OfferIdentity(offerId, nameOf(offerId), null, null, null),
+        private static OfferContent contentOf(String offerId, String productNumber, ItemAvailability availability,
+                OfferPrice price) {
+            return new OfferContent(new OfferIdentity(offerId, productNumber, nameOf(offerId), null, null, null),
                     OfferVariants.singleVariant(), price, availability, null, null, null, List.of(), List.of(), null,
                     null, null, null, null);
         }

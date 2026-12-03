@@ -22,6 +22,13 @@ it at `browsing.provider.base-url`, set per environment (`manifests/shopping/kus
 | `GET /catalog/{categoryId}?page=&sort=` | the offered page: `query`, `total`, `page`, `sort`, `facets[]`, `items[]` | — |
 | `GET /search?q=&<facet>=` | the same shape, `query` echoed; `total: 0` is an answer | — |
 
+**The offer document's `identity` carries the catalogue's `product_number`** as element 04 states it
+(`04-offer-content.md` §Fields, correction C11): optional and provider-stated, never derived from `offer_number`. No step of
+`prototypes/mock-provider.prove.md` names `OF-1001` or `OF-1002` — the two offers the checkout contract reads — so this field is
+pinned by element 04's table and by `browsing/ProviderOfferReadTest`, not by a golden. A real catalog that spells it otherwise
+would pass every gate here and only fail the checkout contract run; closing that gap means a ninth step asserting one of those
+two documents, which is a contract change and is left to the owner (§C11).
+
 ## Gate
 
 | Verb | Result |

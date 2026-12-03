@@ -125,12 +125,17 @@ final class CheckoutRepricing {
     }
 
     /**
-     * The catalogue's identifier for the line, which fulfilment's own line requires — and the offer's number, because that is the
-     * only identity element 04's model states. Element 14's own port named a separate {@code productNumber} (D39); the shared model
-     * carries none, and inventing one here would be a second model of the same offer (element 13 RULE-1).
+     * The catalogue's identifier for the line, which fulfilment's own line requires: the read's product number when the provider
+     * stated one, and the offer's number when it did not (element 14 §Port, D39).
+     *
+     * <p><strong>The fallback is this line's rule, not the model's.</strong> Element 04's {@code identity.product_number} is absent
+     * exactly when the provider said nothing, and it is never filled in from the offer number there; a line still needs an
+     * identifier, so this is the one place the two are set beside each other. The checkout golden's {@code 75423} is therefore
+     * provider data the read states, not a number derived from {@code OF-1001}.
      */
     private static String productNumberOf(OfferContent content) {
-        return content.identity().offerNumber();
+        String stated = content.identity().productNumber();
+        return stated != null ? stated : content.identity().offerNumber();
     }
 
     /**

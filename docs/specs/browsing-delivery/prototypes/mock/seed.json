@@ -120,6 +120,56 @@
         "warehouse": "WAW-1",
         "custom_order": false
       }
+    },
+    "OF-1001": {
+      "identity": {
+        "offer_number": "OF-1001",
+        "product_number": "75423",
+        "title": "LEGO Star Wars X-Wing"
+      },
+      "price": {
+        "current": "99,89",
+        "prior": "109,89",
+        "badge": "SMART"
+      },
+      "availability": "available",
+      "stock": {
+        "units": 9
+      },
+      "seller": {
+        "name": "UGREEN_POLSKA",
+        "account_type": "company",
+        "recommends": null
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
+    },
+    "OF-1002": {
+      "identity": {
+        "offer_number": "OF-1002",
+        "product_number": "75375",
+        "title": "LEGO Sokół Millennium"
+      },
+      "price": {
+        "current": "64,99",
+        "prior": "69,90",
+        "badge": null
+      },
+      "availability": "available",
+      "stock": {
+        "units": 9
+      },
+      "seller": {
+        "name": "UGREEN_POLSKA",
+        "account_type": "company",
+        "recommends": null
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
     }
   },
   "delivery_time_configurations": {

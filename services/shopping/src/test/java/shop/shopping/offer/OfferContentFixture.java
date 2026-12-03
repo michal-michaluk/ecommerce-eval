@@ -52,13 +52,18 @@ public class OfferContentFixture {
     }
 
     public static OfferIdentity anIdentity(String offerNumber, String title) {
-        return new OfferIdentity(offerNumber, title, new OfferBrand("UGREEN", false),
+        return anIdentity(offerNumber, null, title);
+    }
+
+    /** An identity stating the catalogue's product identity beside the offer's (element 04 {@code identity.product_number}). */
+    public static OfferIdentity anIdentity(String offerNumber, String productNumber, String title) {
+        return new OfferIdentity(offerNumber, productNumber, title, new OfferBrand("UGREEN", false),
                 OfferIdentity.Condition.newCondition, breadcrumb());
     }
 
     /** An identity that states nothing beyond what a page cannot exist without (element 04 RULE-1). */
     public static OfferIdentity aSparseIdentity(String offerNumber, String title) {
-        return new OfferIdentity(offerNumber, title, null, null, null);
+        return new OfferIdentity(offerNumber, null, title, null, null, null);
     }
 
     public static OfferVariants twoDimensions() {

@@ -4,8 +4,9 @@
 // seed.json, looked up by route and returned as it stands — no price arithmetic, no calendar logic,
 // no quantile, no page arithmetic (RULE-4), and `page`/`sort` are never rewritten. The goldens of
 // prototypes/mock-provider.prove.md are the contract and seed.json holds those bodies verbatim as
-// documents (the served text is compact JSON); `offers` carries exactly the two offer documents
-// those goldens state.
+// documents (the served text is compact JSON); `offers` carries the two offer documents those goldens
+// state and the two the checkout contract reads (C11) — no golden asserts the latter, so they are
+// answers the seed states beyond the contract.
 
 const http = require('node:http');
 const fs = require('node:fs');

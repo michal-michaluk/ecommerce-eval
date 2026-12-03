@@ -13,7 +13,7 @@ Every literal comes from `docs/raw/UGREEN CM511 15596 Hub USB-C 5w1 3x USB 3.0 H
 `docs/raw/UGREEN Nexode Air szybka ładowarka sieciowa 65W USB + 2x USB-C PD QC szara,
 6941876230426 • Cena • O.png` (offer `15817326864`), read 2026-12-03.
 
-**example object:** the object as the provider states it — one instance, every field named
+**example object:** the object as the provider states it — one instance, every field the case families name
 ```yaml
 identity:
   offer_number: "17215270927"
@@ -41,6 +41,8 @@ fulfilment:
   custom_order: false
 ```
 
+Two of element 04's optional fields carry no case and so are not in that instance: `identity.product_number` is proved by
+`OfferContentTest` and element 09's offer read, and `stock` by element 09 RULE-7 and the basket's decision.
 ## identity — the page exists only for a named offer
 
 **cases of object:** adjustments to identity

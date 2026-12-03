@@ -12,14 +12,20 @@ import java.util.List;
  * <p>{@code breadcrumb} is the provider's category path in its own order and its own words, and an absent path is the same fact
  * as an empty one (element 04 case #5): the path is carried, never recomputed from a taxonomy we would have to invent.
  *
- * @param offerNumber the offer's number, the identity every read and every hand-off is matched on — never blank
- * @param title       the product title, one line on the page — never blank
- * @param brand       the brand the provider states, absent when it states none
- * @param condition   what the provider says the item is, absent when it says nothing
- * @param breadcrumb  the category path in display order, empty when the provider states none
+ * <p>{@code productNumber} is the catalogue's product identity, distinct from the offer's number (element 04
+ * {@code identity.product_number}): the two are two facts, and this model carries what the provider states and derives neither
+ * from the other. It is optional, and an offer whose provider states none renders no product number at all — a blank statement
+ * is that same absence, never an empty string.
+ *
+ * @param offerNumber   the offer's number, the identity every read and every hand-off is matched on — never blank
+ * @param productNumber the catalogue's product identity, distinct from the offer number; absent when the provider states none
+ * @param title         the product title, one line on the page — never blank
+ * @param brand         the brand the provider states, absent when it states none
+ * @param condition     what the provider says the item is, absent when it says nothing
+ * @param breadcrumb    the category path in display order, empty when the provider states none
  */
-public record OfferIdentity(String offerNumber, String title, OfferBrand brand, Condition condition,
-        List<String> breadcrumb) {
+public record OfferIdentity(String offerNumber, String productNumber, String title, OfferBrand brand,
+        Condition condition, List<String> breadcrumb) {
 
     /**
      * What the provider says the item is — the three values of the capture's {@code Stan: Nowy}
@@ -48,6 +54,7 @@ public record OfferIdentity(String offerNumber, String title, OfferBrand brand, 
         if (title == null || title.isBlank()) {
             throw new IllegalArgumentException("the offer " + offerNumber + " states no title");
         }
+        productNumber = productNumber == null || productNumber.isBlank() ? null : productNumber;
         breadcrumb = breadcrumb == null ? List.of() : List.copyOf(breadcrumb);
     }
 }
