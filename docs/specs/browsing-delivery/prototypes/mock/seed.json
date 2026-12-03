@@ -263,6 +263,78 @@
           }
         ]
       }
+    },
+    {
+      "match": {
+        "q": "iPhone charger",
+        "page": "1",
+        "sort": "relevance"
+      },
+      "body": {
+        "query": "iPhone charger",
+        "total": 2000,
+        "page": 1,
+        "sort": "relevance",
+        "facets": [
+          {
+            "group": "Stan",
+            "value": "nowe",
+            "count": 1916
+          },
+          {
+            "group": "Stan",
+            "value": "odnowione",
+            "count": 84
+          }
+        ],
+        "items": [
+          {
+            "offer_number": "17215270927",
+            "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+            "price": "85,67",
+            "availability": "available"
+          },
+          {
+            "offer_number": "15817326864",
+            "title": "UGREEN Nexode Air 65W szara",
+            "price": "97,93",
+            "availability": "available"
+          }
+        ]
+      }
+    },
+    {
+      "match": {
+        "q": "iPhone charger",
+        "stan": "nowe",
+        "page": "1"
+      },
+      "body": {
+        "query": "iPhone charger",
+        "total": 1916,
+        "page": 1,
+        "sort": "relevance",
+        "facets": [
+          {
+            "group": "Stan",
+            "value": "nowe",
+            "count": 1916
+          },
+          {
+            "group": "Stan",
+            "value": "odnowione",
+            "count": 84
+          }
+        ],
+        "items": [
+          {
+            "offer_number": "17215270927",
+            "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+            "price": "85,67",
+            "availability": "available"
+          }
+        ]
+      }
     }
   ],
   "empty_result_set": {
