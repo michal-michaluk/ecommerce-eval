@@ -1,4 +1,4 @@
-# Shopping service — basket and checkout slices
+# Shopping service — basket, checkout and browsing slices
 
 **Stack:** Spring Boot 4 + Java 25 + PostgreSQL + OAuth2/Keycloak
 **Architecture:** Vertical slices — bounded contexts as sub-packages
