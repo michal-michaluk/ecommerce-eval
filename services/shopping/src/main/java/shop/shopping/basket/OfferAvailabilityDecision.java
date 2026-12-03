@@ -2,7 +2,8 @@ package shop.shopping.basket;
 
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
+import shop.shopping.offer.Availability;
+import shop.shopping.offer.OfferObservation;
 
 /**
  * Element 06: one total, pure function from the observation of an offer to what the basket is allowed to say about it.
@@ -22,7 +23,7 @@ import shop.shopping.kernel.Availability;
  * <p>Total: every observation the record admits maps to one of the three statuses — no {@code Optional}, no {@code null}, no
  * exception for any value the types admit, and no default branch, because both switches are exhaustive over the states they
  * cover. An absent component is a programming error and stays an {@link java.util.Objects#requireNonNull}
- * {@link NullPointerException}, as it does in {@link shop.shopping.kernel.Money}. Whether the outcome blocks the handover is a
+ * {@link NullPointerException}, as it does in {@link shop.shopping.money.Money}. Whether the outcome blocks the handover is a
  * property of the {@link Availability} it returns and is not decided a second time here (element 06 §Recommendations 2, D33).
  */
 final class OfferAvailabilityDecision {

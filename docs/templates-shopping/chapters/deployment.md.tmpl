@@ -5,12 +5,14 @@
 {% set image = deployment.image -%}
 {% set profile = container.environment | selectattr("name", "equalto", "SPRING_PROFILES_ACTIVE") | list | first %}
 {% set profile_key = (profile.source.key if profile and profile.source.kind == "configmap" else none) %}
+{% set secrets = container.environment | selectattr("source.kind", "equalto", "secret") | map(attribute="source.name") | unique | list %}
+{% set literals = container.environment | selectattr("source.kind", "equalto", "literal") | list %}
 {{ m.evidence(deployment.evidence | unique | list) }}
 
 The service runs as one container of one Deployment, reached through one Service, configured from one
-ConfigMap and from a Secret the overlays generate, and patched by two overlays. Everything on this page
-is read from those manifests and from the build that produces the image; nothing here is a
-recommendation.
+ConfigMap and from {{ secrets | length }} Secret{{ "s" if secrets | length != 1 }} the overlays generate, and
+patched by two overlays. Everything on this page is read from those manifests and from the build that
+produces the image; nothing here is a recommendation.
 
 | Fact | Value |
 |---|---|
@@ -50,9 +52,10 @@ its own and therefore leaves the base values in place.
 
 {{ m.evidence(container.evidence) }}
 
-The container declares {{ container.environment | length }} environment variables. The connection
-details are read from one Secret, the settings from the ConfigMap, and one value is a literal: the
-path of the mounted seed, which is how the offer fixture reaches the process.
+The container declares {{ container.environment | length }} environment variables: the settings come from the
+ConfigMap, the credentials from Secret{{ "s" if secrets | length != 1 }} {{ secrets | join(" and ") }}, and
+{{ literals | length }} literal value{{ "s" if literals | length != 1 }} — the path of the mounted seed, which
+is how the offer fixture reaches the process.
 
 | Variable | Source | Name | Key or value |
 |---|---|---|---|

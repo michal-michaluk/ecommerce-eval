@@ -1,0 +1,87 @@
+databaseChangeLog:
+
+  # The checkout as one row per basket (element 03, element 15 §Change list): the accepted handover, the chosen delivery, the
+  # recipient and the frozen order as JSONB documents, and the fields the contract reads without opening a document — the state,
+  # the revision, the digest, the order's identity and the amount the payment confirmation answered. No column holds a guard
+  # condition: the guard is recomputed on every read while the checkout is `open` and is never stored (D27, DoD28).
+  - changeSet:
+      id: 0003-checkout-process
+      author: michal.michaluk
+      changes:
+        - createTable:
+            tableName: checkout_process
+            columns:
+              - column:
+                  name: basket_id
+                  type: varchar(64)
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: checkout_process_pkey
+                    nullable: false
+              - column:
+                  name: checkout_id
+                  type: varchar(32)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: checkout_process_checkout_id_key
+              - column:
+                  name: state
+                  type: varchar(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revision
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content_digest
+                  type: varchar(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: handover
+                  type: jsonb
+                  constraints:
+                    nullable: false
+              - column:
+                  name: delivery
+                  type: jsonb
+              - column:
+                  name: recipient
+                  type: jsonb
+              - column:
+                  name: order_body
+                  type: jsonb
+              - column:
+                  name: order_hash
+                  type: varchar(128)
+              - column:
+                  name: placed_at
+                  type: timestamp with time zone
+              - column:
+                  name: paid_total
+                  type: bigint
+              - column:
+                  name: processing_id
+                  type: varchar(64)
+              - column:
+                  name: fulfilment_state
+                  type: varchar(32)
+              - column:
+                  name: created_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: bigint
+                  defaultValueNumeric: 1
+                  constraints:
+                    nullable: false

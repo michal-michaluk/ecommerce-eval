@@ -1,0 +1,44 @@
+{
+  "flows": [
+    {
+      "name": "catalog -> open offer",
+      "start": "catalog-view--default",
+      "steps": [
+        {
+          "click": "#open-offer",
+          "expect": "offer-detail-view--default"
+        }
+      ]
+    },
+    {
+      "name": "catalog -> search",
+      "start": "catalog-view--default",
+      "steps": [
+        {
+          "click": "#open-search",
+          "expect": "search-view--default"
+        }
+      ]
+    },
+    {
+      "name": "search -> open offer",
+      "start": "search-view--default",
+      "steps": [
+        {
+          "click": "#open-offer-1",
+          "expect": "offer-detail-view--default"
+        }
+      ]
+    },
+    {
+      "name": "offer -> back to catalog",
+      "start": "offer-detail-view--default",
+      "steps": [
+        {
+          "click": "#back-to-catalog",
+          "expect": "catalog-view--default"
+        }
+      ]
+    }
+  ]
+}

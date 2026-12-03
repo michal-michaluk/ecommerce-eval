@@ -33,24 +33,24 @@ public class ArchitectureDescription {
             "..mediators.."
     );
 
-    public static ClassesShouldConjunction adaptersDependencies(String aPackage, DescribedPredicate<JavaClass> sharedKernelUsed) {
+    public static ClassesShouldConjunction adaptersDependencies(String aPackage, DescribedPredicate<JavaClass> sharedModelUsed) {
         return classes()
                 .that(adapters).and().resideInAPackage(aPackage)
                 .should()
                 .onlyDependOnClassesThat(or(
-                        sharedKernelUsed,
+                        sharedModelUsed,
                         resideInAnyPackage(aPackage),
                         resideInAnyPackage("shop.shopping.tools.."),
                         resideOutsideOfPackage(parentOf(aPackage) + "..")
                 ));
     }
 
-    public static ClassesShouldConjunction servicesDependencies(String aPackage, DescribedPredicate<JavaClass> sharedKernelUsed) {
+    public static ClassesShouldConjunction servicesDependencies(String aPackage, DescribedPredicate<JavaClass> sharedModelUsed) {
         return classes()
                 .that(services).and().resideInAPackage(aPackage)
                 .should()
                 .onlyDependOnClassesThat(or(
-                        sharedKernelUsed,
+                        sharedModelUsed,
                         resideInAnyPackage(aPackage, "java..", "lombok.."),
                         resideInAnyPackage("org.springframework.stereotype",
                                 "org.springframework.transaction.annotation",
@@ -58,14 +58,14 @@ public class ArchitectureDescription {
                 ));
     }
 
-    public static ClassesShouldConjunction modelDependencies(String aPackage, DescribedPredicate<JavaClass> sharedKernelUsed) {
+    public static ClassesShouldConjunction modelDependencies(String aPackage, DescribedPredicate<JavaClass> sharedModelUsed) {
         return classes()
                 .that(model).and().resideInAPackage(aPackage)
                 .and().areTopLevelClasses()
                 .should()
                 .onlyDependOnClassesThat(or(
                         model,
-                        sharedKernelUsed,
+                        sharedModelUsed,
                         resideInAnyPackage("java..", "lombok.."),
                         resideInAnyPackage("jakarta.validation.."),
                         resideInAnyPackage("com.fasterxml.jackson..")
@@ -108,10 +108,10 @@ public class ArchitectureDescription {
                 .allowEmptyShould(true);
     }
 
-    public static ClassesShouldConjunction modelIsolation(String aPackage, DescribedPredicate<JavaClass> sharedKernelExposed) {
+    public static ClassesShouldConjunction modelIsolation(String aPackage, DescribedPredicate<JavaClass> sharedModelExposed) {
         return classes()
                 .that(model).and().resideInAPackage(aPackage)
-                .and(not(sharedKernelExposed))
+                .and(not(sharedModelExposed))
                 .should()
                 .onlyBeAccessed().byClassesThat(
                         resideInAnyPackage(aPackage, aPackage + "..")

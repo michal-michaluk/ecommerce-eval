@@ -4,7 +4,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import shop.shopping.IntegrationTest;
-import shop.shopping.kernel.Estimate;
+import shop.shopping.delivery.Estimate;
+import shop.shopping.customer.Channel;
+import shop.shopping.offer.OfferObservation;
+import shop.shopping.delivery.DeliveryRates;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

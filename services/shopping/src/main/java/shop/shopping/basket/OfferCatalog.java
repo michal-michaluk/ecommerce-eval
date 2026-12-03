@@ -2,6 +2,8 @@ package shop.shopping.basket;
 
 import java.util.List;
 
+import shop.shopping.offer.OfferRecord;
+
 /**
  * Element 08: the secondary port the basket learns an offer through — what it is, what it costs and whether it can be sold.
  *

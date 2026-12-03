@@ -4,14 +4,15 @@
 # else. prove resolves a variable in four tiers — capture > `--var` > the document's own `**vars:**` block > this file's
 # `env.<name>.vars` — so a value written in checkout-api.prove.md **beats** the value written here. Every
 # environment-derived value therefore has to travel as `--var` from whoever runs the scenario (base_url: the cluster's port;
-# customer_token and service_token: minted per run by `run-apps auth`), which is why this increment ships no runner script:
-# no `prove run` is part of it (element 11 §Spec artifact), and the basket's `prototypes/prove-local.sh` is not copied here
-# until one is. The document's defaults stay inert placeholders.
+# customer_token and service_token: minted per run by `run-apps auth`), which is what `prototypes/prove-local.sh` does — every
+# value it is handed arrives as `--var`, and it asserts on each run that `--var` still outranks this file and the document.
+# The document's defaults stay inert placeholders.
 #
 # The base_url below is the documentation of the intended target, not a value that wins: the document carries the same key,
-# so it is unreachable while that key exists, and a dropped `--var` shows up as requests against the document's own port
-# rather than as a silent config fallback. Shopping listens on 8082 (the same service the basket contract targets), so this
-# file and the document agree on the number instead of documenting a second one.
+# so it is unreachable while that key exists. Shopping listens on 8082 (the same service the basket contract targets), so this
+# file and the document agree on the number instead of documenting a second one — which also means a dropped
+# `--var base_url` is not diagnosable here, because the document would send the same port. The diagnostic value sits in the two
+# token vars: their document placeholders make a dropped `--var` a visible 401 instead of a silent pass.
 #
 # This file sits beside the scenario, so the invocation is `--config prototypes/prove.yaml` from docs/specs/checkout; prove
 # resolves it relative to the working directory, and an absolute path works from anywhere.

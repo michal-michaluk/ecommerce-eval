@@ -7,7 +7,8 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import shop.shopping.kernel.Estimate;
+import shop.shopping.customer.Channel;
+import shop.shopping.delivery.Estimate;
 
 /**
  * Element 05 §Granularity: the one range the basket publishes — the latest {@code to} across the seller shipments of the rows

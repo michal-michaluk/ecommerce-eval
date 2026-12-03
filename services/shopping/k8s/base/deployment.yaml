@@ -103,6 +103,26 @@ spec:
                   key: basket-estimate-fallback
             - name: SPRING_CONFIG_ADDITIONAL_LOCATION
               value: file:/etc/shopping/offer-fixture.yaml
+            - name: SHOPPING_CHECKOUT_FULFILMENT_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: shopping
+                  key: fulfilment-base-url
+            - name: SHOPPING_CHECKOUT_FULFILMENT_TOKEN_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: shopping
+                  key: fulfilment-auth-endpoint
+            - name: SHOPPING_CHECKOUT_FULFILMENT_CLIENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: shopping
+                  key: fulfilment-client-id
+            - name: SHOPPING_CHECKOUT_FULFILMENT_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: shopping-fulfilment
+                  key: client-secret
             - name: SPRING_DATASOURCE_URL
               valueFrom:
                 secretKeyRef:

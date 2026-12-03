@@ -2,6 +2,8 @@ package shop.shopping.basket;
 
 import java.util.Optional;
 
+import shop.shopping.customer.CustomerId;
+
 /**
  * The one secondary port of the basket: the adapter rehydrates a {@link BasketEditor} and saves it back, whichever storage
  * shape it uses ({@code persistence-adapters.md}).

@@ -66,6 +66,16 @@ configurations {
 test {
     useJUnitPlatform()
     finalizedBy jacocoTestReport
+    // `ReadyForDeliveryDecisionTest` reads its cases from docs/scenarios/ through `prove cases`, taken from PATH like hurl
+    // and npm. `-Pprove=…` only forwards an override to a host that installs the binary elsewhere.
+    if (findProperty("prove") != null) {
+        systemProperty "fulfillment.prove.binary", findProperty("prove").toString()
+    }
+    // The specification is an input of this task: `ReadyForDeliveryDecisionTest` reads docs/scenarios/, so a table edited
+    // without touching a .java file must still run the suite instead of leaving it up-to-date.
+    inputs.dir(layout.projectDirectory.dir("docs/scenarios"))
+            .withPropertyName("scenarios")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     // The HTTP contract is its own task: the e2e suite boots the application and runs the whole prototype of element 11,
     // which costs minutes and needs hurl — `./gradlew build` stays the second-scale gate.
     exclude "**/e2e/**"

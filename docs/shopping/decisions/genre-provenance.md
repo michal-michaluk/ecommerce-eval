@@ -11,16 +11,19 @@ The shopping docset is the second configuration of the pipeline that renders the
 keeps that docset's three documents and adds the fourth the pipeline's default asks for, because this
 service has facts an operator needs and fulfillment's does not: three probes with thresholds, resource
 requests and limits, a telemetry exporter that only one overlay declares, a seeded fixture that must be
-changed by redeploy and not by rebuild, and a set of recorded failure modes with wire signals. The
-judgement is recorded as operator answer 11 in `docs/decisions/operator-input.md`, which also states what
-the manual must **not** invent: no alert, no dashboard, no objective, no rotation.
+changed by redeploy and not by rebuild, and a set of recorded failure modes with wire signals. The checkout
+increment left that shape unchanged — the four documents were re-derived from the finished code and the
+checkout's facts were folded into the chapters that already existed rather than given documents of their
+own, because one slice more is not one audience more. The judgement is recorded as operator answer 11 in
+`docs/decisions/operator-input.md`, which also states what the manual must **not** invent: no alert, no
+dashboard, no objective, no rotation.
 
 | Default home | Here | Why |
 | --- | --- | --- |
 | operations manual → deployment view | operations manual, chapter 2 | the 03:00 reader needs probes, limits and env sources in one place |
 | operations manual → telemetry surface | operations manual, chapter 5 | the collector and the agent are operational facts, and the chapter names the four capabilities that do not exist |
 | operations manual → revision history | operations manual, chapter 11 | the manual is the document an operator re-reads after a change |
-| operations manual → failure modes | operations manual, chapter 6 | the service has seven distinguishable failures with wire signals, so a bounded sequence per failure is honest here |
+| operations manual → failure modes | operations manual, chapter 6 | the service has eleven distinguishable failures with wire signals, so a bounded sequence per failure is honest here |
 | business guide → business impact | business guide, chapter 5, with `GAP-B1` | no criticality number exists in any material |
 | system documentation → deployment | shortened to a pointer | the deployment view is generated once, into the document whose reader needs it |
 
@@ -41,7 +44,9 @@ the manual must **not** invent: no alert, no dashboard, no objective, no rotatio
 | operations manual — revision history | `product-user-docs/release-notes-and-changelog` §7.3 | history quoted from version control, with the classification's own uncertainty printed |
 | business guide (whole) | `business-operations/business-domain-overview` §7.3 | actors, capabilities and where responsibility ends, before any rule |
 | business guide — glossary | `requirements/glossary-ubiquitous-language` §7.3 | one definition per term, synonyms rejected explicitly, each term citing its code |
-| business guide — rules | `business-operations/business-rules-and-decision-tables` §7.3 | four labelled parts per rule: Inputs, Output, Configuration, Internal data fetched |
+| business guide — rules | `business-operations/business-rules-and-decision-tables` §7.3 | four labelled parts per rule: Inputs, Output, Configuration, Internal data fetched — twelve basket rules and eight checkout rules, in one table set because they are one process |
+| integrator guide — checkout bodies | `architecture/integration-catalogue-and-interface-specs` §7.3 | the checkout's whole-page answer and its confirmation stated field by field, including the two fields that are explicitly `null` |
+| integrator guide — two contracts | `systems-services/api-and-integration-documentation` §7.3 | one chapter covering both executable contracts, and naming which refusals each of them cannot reach |
 | business guide — process maps | `business-operations/end-to-end-process-maps` §7.3 | steps name real route ids; the maps say they are not BPMN |
 | business guide — impact | `risk-resilience/business-impact-analysis` §7.3 | MTPD/RTO/RPO as a gap, never an estimate |
 | all documents — gaps appendix | `operations-support/runbook` §7.6 | an absent capability is a numbered gap, never advice |
@@ -71,3 +76,8 @@ Three facts about how this docset was produced that a later reader will otherwis
 3. **The offer seed is the only catalogue.** `request_response_blocks` counts the three healthcheck requests
    and nothing else; that count is pinned in `expected_counts` because it is the true one, not because it is
    the useful one.
+4. **The generated chapter numbers are a property of the renderer.** Ten operations are numbered 5–14 from
+   `api_chapters.first_operation`, so the authored integrator chapters that follow them are numbered from 15.
+   Inserting a route therefore renumbers every authored integrator chapter after it, and the authored
+   chapters cite each other by number — so a route added to the matrix is a renumbering pass over this
+   docset, not only a new include.

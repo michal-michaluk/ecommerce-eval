@@ -1,0 +1,80 @@
+# Checkout — the routes of the slice, recorded from the contract's own steps.
+#
+# One chapter per acceptance scenario (demo/checkout/scenarios.md). The recorded requests are the requests of
+# docs/specs/checkout/prototypes/checkout-api.prove.md, unedited: steps 6 and 12–19 of its 24 (steps 7–11, 20–24 are
+# the other refusals of the same contract and are proven in docs/specs/checkout/prove-of-done.md, not here). They are
+# `curl` against the cluster's 127.0.0.1:8082 bridge, addressed by `$BASE` / `$BASKET` / `$REVISION` and authorized by
+# `$CUSTOMER` — values the recorder exports from demo/checkout/run/state.env and the run-apps-minted token, so no secret
+# is typed or shown (demo/checkout/scripts/record.sh).
+#
+# Every answer is read with its status: `-w '\n{"http":%{http_code}}'` appends the status as a second JSON document and
+# `jq -s` keeps both, so a `200` or a `422` on camera is the response's own, never an assumption.
+version: "1"
+
+timing:
+  command: "3s"
+  narration: "2s"
+  scenario: "3s"
+  closing: "6s"
+
+intro:
+  - narration: "The checkout slice of the shop: the routes the page calls, on the local k3s cluster."
+  - narration: "Every request below is a step of docs/specs/checkout/prototypes/checkout-api.prove.md."
+  - pause: "1s"
+
+scenarios:
+  - title: "1. Read the open checkout"
+    actions:
+      - narration: "One GET renders the whole page — state, totals, order, guard, each answer with its status."
+      - command: >-
+          curl -s -w '\n{"http":%{http_code}}' -H "Authorization: Bearer $CUSTOMER" "$BASE/checkouts/$BASKET" | jq -s '{http: .[-1].http, state: .[0].state, revision: .[0].revision, order: .[0].order, paidTotal: .[0].paidTotal, repricedTotals: (.[0].repricedTotals | with_entries(.value = .value.amount)), guard: .[0].guard}'
+      - narration: "1648,80 zł of products and 99,90 zł delivery give 1748,70 zł; the guard is not ready."
+      - command: >-
+          curl -s -w '\n{"http":%{http_code}}' -H "Authorization: Bearer $CUSTOMER" "$BASE/checkouts/$BASKET" | jq -s '{http: .[-1].http, lines: [.[0].lines[] | {offerId, handoverPrice: .handoverPrice.amount, currentPrice: .currentPrice.amount}], deliveryOptions: [.[0].deliveryOptions[] | "\(.methodCode) price \(.price.amount) listPrice \(.listPrice.amount // "-")"]}'
+      - narration: "Both lines re-price at the handover's 998,90 zł and 649,90 zł; the one-box row is 0 against a struck 104,90 zł list price."
+
+  - title: "2. Choose the one-box delivery"
+    actions:
+      - narration: "Choosing the point replaces the handover's 99,90 zł delivery price — the total follows."
+      - command: >-
+          curl -s -w '\n{"http":%{http_code}}' -X PATCH -H "Authorization: Bearer $CUSTOMER" -H 'Content-Type: application/json' -d '{"methodCode":"ALLEGRO_ONE_BOX","location":{"kind":"PICKUP_POINT","pointId":"POINT-WRO-001"}}' "$BASE/checkouts/$BASKET/delivery" | jq -s '{http: .[-1].http, delivery: (.[0].delivery | {methodCode, price: .price.amount, location}), difference: (.[0].difference | with_entries(.value = {direction: .value.direction, amount: .value.amount.amount})), totalWithDelivery: .[0].repricedTotals.totalWithDelivery.amount, deliveryOptions: [.[0].deliveryOptions[] | "\(.methodCode) price \(.price.amount) listPrice \(.listPrice.amount // "-")"], guard: .[0].guard}'
+      - narration: "200, delivery 0, total 1648,80 zł — 99,90 zł cheaper, and DELIVERY_NOT_CHOSEN left the guard."
+
+  - title: "3. Save the recipient — the guard turns ready"
+    actions:
+      - narration: "An invoice asked for without a NIP is refused at the write, naming the blank component."
+      - command: >-
+          curl -s -w ' HTTP %{http_code}\n' -X PATCH -H "Authorization: Bearer $CUSTOMER" -H 'Content-Type: application/json' -d '{"name":"Celina Klient","phone":"+48504773082","address":{"street":"Żwirki i Wigury 7/9","city":"Wrocław","postalCode":"54-621","country":"PL"},"invoice":{"needed":true,"buyerName":"Bottega sp. z o.o."}}' "$BASE/checkouts/$BASKET/recipient"
+      - narration: "422, one reason, one blank component. A recipient with no phone is refused by the framework:"
+      - command: >-
+          curl -s -w ' HTTP %{http_code}\n' -X PATCH -H "Authorization: Bearer $CUSTOMER" -H 'Content-Type: application/json' -d '{"name":"Celina Klient","address":{"street":"Żwirki i Wigury 7/9","city":"Wrocław","postalCode":"54-621","country":"PL"},"invoice":{"needed":false}}' "$BASE/checkouts/$BASKET/recipient"
+      - narration: "400 on the field. Phone and NIP together are accepted, and the guard is satisfied."
+      - command: >-
+          curl -s -w '\n{"http":%{http_code}}' -X PATCH -H "Authorization: Bearer $CUSTOMER" -H 'Content-Type: application/json' -d '{"name":"Celina Klient","phone":"+48504773082","address":{"street":"Żwirki i Wigury 7/9","city":"Wrocław","postalCode":"54-621","country":"PL"},"invoice":{"needed":true,"buyerName":"Bottega sp. z o.o.","nip":"8992740123"}}' "$BASE/checkouts/$BASKET/recipient" | jq -s '{http: .[-1].http, delivery: (.[0].delivery | {methodCode, price: .price.amount}), recipient: .[0].recipient, guard: .[0].guard}'
+
+  - title: "4. Confirm the order"
+    actions:
+      - narration: "The confirm posts the revision the page was rendered from — the page it belongs to."
+      - command: >-
+          curl -s -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer $CUSTOMER" -H 'Content-Type: application/json' -d "{\"revision\": $REVISION}" "$BASE/checkouts/$BASKET/confirmation"
+      - narration: "201, and one order reference — OP-2026-…, still pending at fulfilment."
+
+  - title: "5. Confirm again — never a second order"
+    actions:
+      - narration: "The same confirm again is not a second order: it replays the one fulfilment accepted."
+      - command: >-
+          curl -s -w '\nHTTP %{http_code}\n' -X POST -H "Authorization: Bearer $CUSTOMER" -H 'Content-Type: application/json' -d "{\"revision\": $REVISION}" "$BASE/checkouts/$BASKET/confirmation"
+      - narration: "200, duplicate true, the same hash and reference — and fulfilment's own store:"
+      - command: order-rows.sh
+
+  - title: "6. The receipt, and the basket it archived"
+    actions:
+      - narration: "After the order the same page is a receipt: ordered, paid, one order, the options read-only."
+      - command: >-
+          curl -s -w '\n{"http":%{http_code}}' -H "Authorization: Bearer $CUSTOMER" "$BASE/checkouts/$BASKET" | jq -s '{http: .[-1].http, state: .[0].state, paidTotal: .[0].paidTotal.amount, delivery: (.[0].delivery | {methodCode, price: .price.amount, location}), order: {orderHash: .[0].order.orderHash, processingId: .[0].order.fulfilment.processingId, state: .[0].order.fulfilment.state}, deliveryOptions: [.[0].deliveryOptions[] | {methodCode, price: .price.amount}], guard: .[0].guard}'
+      - narration: "And the basket the checkout consumed answers archived — ordered archived it through the kernel port."
+      - command: >-
+          curl -s -w '\n{"http":%{http_code}}' -H "Authorization: Bearer $CUSTOMER" "$BASE/baskets/$BASKET" | jq -s '{http: .[-1].http, basketId: .[0].basketId, state: .[0].state}'
+
+outro:
+  - narration: "Two fixtures, one checkout, one order: steps 6 and 12 to 19 of the contract, green on this cluster."

@@ -14,9 +14,12 @@ npm run shots                            # one .png per story into ../shots/
 
 `node_modules` holds its own install here (`package-lock.json` present); versions are the basket prototype's, pinned
 exactly. The gate of record is `verify-storybook.frames.cjs`, copied from the basket gallery with the port changed and
-six further deltas, all documented in its header: frame-scoped root read, `index.json` as the story list, a step that
+eight further deltas, all documented in its header: frame-scoped root read, `index.json` as the story list, a step that
 waits for its selector and destination (8 s ceilings) instead of sleeping 700 ms, hard failures on an empty gallery or a
-missing flows file, the per-anchor coverage check described below, and a flow that stops at its first missing selector.
+missing flows file, the per-anchor coverage check described below, a flow that stops at its first missing selector, one
+retry of a `net::ERR_*` transport failure (the static server resets a request under load, a content failure is never
+retried), and a preview frame identified by the story id in its own URL, so the outgoing story can never answer for the
+incoming one.
 
 ### Running the gates here
 

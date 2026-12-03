@@ -290,7 +290,7 @@
       "publicClient": false,
       "secret": "secret",
       "directAccessGrantsEnabled": true,
-      "serviceAccountsEnabled": false,
+      "serviceAccountsEnabled": true,
       "standardFlowEnabled": false,
       "protocol": "openid-connect",
       "attributes": {

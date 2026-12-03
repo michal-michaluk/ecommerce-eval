@@ -2,9 +2,9 @@
 <!-- evidence: services/shopping/k8s/base/deployment.yaml:2, services/shopping/k8s/base/service.yaml:2 -->
 
 The service runs as one container of one Deployment, reached through one Service, configured from one
-ConfigMap and from a Secret the overlays generate, and patched by two overlays. Everything on this page
-is read from those manifests and from the build that produces the image; nothing here is a
-recommendation.
+ConfigMap and from 2 Secrets the overlays generate, and
+patched by two overlays. Everything on this page is read from those manifests and from the build that
+produces the image; nothing here is a recommendation.
 
 | Fact | Value |
 |---|---|
@@ -25,7 +25,7 @@ the process runs as a non-root user, privilege escalation is disabled, all capab
 and an empty `tmp` volume is the only writable path. The base manifest declares those settings and
 both overlays repeat them, so a strategic-merge patch is read by a scanner as the pod it merges into.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:145, services/shopping/k8s/overlays/dev/deployment-patch.yaml:16, services/shopping/k8s/overlays/dev/deployment-patch.yaml:30, services/shopping/k8s/overlays/k3d/deployment-patch.yaml:18 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:165, services/shopping/k8s/overlays/dev/deployment-patch.yaml:16, services/shopping/k8s/overlays/dev/deployment-patch.yaml:30, services/shopping/k8s/overlays/k3d/deployment-patch.yaml:18 -->
 
 | Resource | Request | Limit |
 |---|---|---|
@@ -41,11 +41,12 @@ its own and therefore leaves the base values in place.
 
 ### 2.1 Environment variables and where they come from
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:145 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:165 -->
 
-The container declares 13 environment variables. The connection
-details are read from one Secret, the settings from the ConfigMap, and one value is a literal: the
-path of the mounted seed, which is how the offer fixture reaches the process.
+The container declares 17 environment variables: the settings come from the
+ConfigMap, the credentials from Secrets shopping-fulfilment and shopping-db, and
+1 literal value — the path of the mounted seed, which
+is how the offer fixture reaches the process.
 
 | Variable | Source | Name | Key or value |
 |---|---|---|---|
@@ -59,6 +60,10 @@ path of the mounted seed, which is how the offer fixture reaches the process.
 | `SHOPPING_BASKET_ESTIMATE_ZONE` | ConfigMap | `shopping` | key `basket-estimate-zone` |
 | `SHOPPING_BASKET_ESTIMATE_FALLBACK` | ConfigMap | `shopping` | key `basket-estimate-fallback` |
 | `SPRING_CONFIG_ADDITIONAL_LOCATION` | literal | — | `file:/etc/shopping/offer-fixture.yaml` |
+| `SHOPPING_CHECKOUT_FULFILMENT_BASE_URL` | ConfigMap | `shopping` | key `fulfilment-base-url` |
+| `SHOPPING_CHECKOUT_FULFILMENT_TOKEN_URI` | ConfigMap | `shopping` | key `fulfilment-auth-endpoint` |
+| `SHOPPING_CHECKOUT_FULFILMENT_CLIENT_ID` | ConfigMap | `shopping` | key `fulfilment-client-id` |
+| `SHOPPING_CHECKOUT_FULFILMENT_CLIENT_SECRET` | Secret | `shopping-fulfilment` | key `client-secret` |
 | `SPRING_DATASOURCE_URL` | Secret | `shopping-db` | key `jdbc-url` |
 | `SPRING_DATASOURCE_USERNAME` | Secret | `shopping-db` | key `username` |
 | `SPRING_DATASOURCE_PASSWORD` | Secret | `shopping-db` | key `password` |
@@ -66,17 +71,17 @@ path of the mounted seed, which is how the offer fixture reaches the process.
 : Environment variables of the container, with the object each one is read from.
 
 
-The base ConfigMap declares the keys `JWT_ISSUER_URI`, `SHOPPING_BASKET_CURRENCY`, `basket-delivery-free-when-smart`, `basket-delivery-rate`, `basket-estimate-default-days-from`, `basket-estimate-default-days-to`, `basket-estimate-fallback`, `basket-estimate-zone`, `offer-fixture.yaml`, `spring-profile-active`. Every key the container
+The base ConfigMap declares the keys `JWT_ISSUER_URI`, `SHOPPING_BASKET_CURRENCY`, `basket-delivery-free-when-smart`, `basket-delivery-rate`, `basket-estimate-default-days-from`, `basket-estimate-default-days-to`, `basket-estimate-fallback`, `basket-estimate-zone`, `fulfilment-auth-endpoint`, `fulfilment-base-url`, `fulfilment-client-id`, `offer-fixture.yaml`, `spring-profile-active`. Every key the container
 reads through a `configMapKeyRef` is one of them; the key that holds a document rather than a value,
 `offer-fixture.yaml`, is not an environment variable at all — it is mounted as a file and named by
 `SPRING_CONFIG_ADDITIONAL_LOCATION` instead. A key added to the ConfigMap without a matching reference
 in the Deployment is dead, and a reference to a key the ConfigMap does not carry stops the pod at
 admission.
-<!-- evidence: services/shopping/k8s/base/configmap.yaml:37, services/shopping/k8s/base/configmap.yaml:38, services/shopping/k8s/base/configmap.yaml:40, services/shopping/k8s/base/configmap.yaml:39, services/shopping/k8s/base/configmap.yaml:41, services/shopping/k8s/base/configmap.yaml:42, services/shopping/k8s/base/configmap.yaml:44, services/shopping/k8s/base/configmap.yaml:43, services/shopping/k8s/base/configmap.yaml:45, services/shopping/k8s/base/configmap.yaml:36 -->
+<!-- evidence: services/shopping/k8s/base/configmap.yaml:37, services/shopping/k8s/base/configmap.yaml:38, services/shopping/k8s/base/configmap.yaml:40, services/shopping/k8s/base/configmap.yaml:39, services/shopping/k8s/base/configmap.yaml:41, services/shopping/k8s/base/configmap.yaml:42, services/shopping/k8s/base/configmap.yaml:44, services/shopping/k8s/base/configmap.yaml:43, services/shopping/k8s/base/configmap.yaml:54, services/shopping/k8s/base/configmap.yaml:53, services/shopping/k8s/base/configmap.yaml:55, services/shopping/k8s/base/configmap.yaml:56, services/shopping/k8s/base/configmap.yaml:36 -->
 
 ### 2.2 Probes
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:131, services/shopping/k8s/base/deployment.yaml:138, services/shopping/k8s/base/deployment.yaml:124 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:151, services/shopping/k8s/base/deployment.yaml:158, services/shopping/k8s/base/deployment.yaml:144 -->
 
 | Probe | Declared by | Path | Port | Initial delay | Period | Timeout | Failure threshold |
 |---|---|---|---|---|---|---|---|
@@ -102,12 +107,12 @@ it out of the Service. No overlay adds a probe.
 : Spring profiles the manifests activate.
 
 
-<!-- evidence: services/shopping/k8s/overlays/dev/kustomization.yaml:4, services/shopping/k8s/overlays/k3d/kustomization.yaml:15 -->
+<!-- evidence: services/shopping/k8s/overlays/dev/kustomization.yaml:4, services/shopping/k8s/overlays/k3d/kustomization.yaml:19 -->
 
 | Overlay | Namespace | Name prefix | Pull policy | Requests | Limits | ConfigMap keys | Secret keys |
 |---|---|---|---|---|---|---|---|
-| `dev` | `shopping-dev` | `dev-` | `Always` | cpu 100m, memory 256Mi | cpu 500m, memory 512Mi | `spring-profile-active`, `JWT_ISSUER_URI` | `jdbc-url`, `password`, `username` |
-| `k3d` | `shopping` | none | — | — | — | `spring-profile-active`, `JWT_ISSUER_URI` | `jdbc-url`, `password`, `username` |
+| `dev` | `shopping-dev` | `dev-` | `Always` | cpu 100m, memory 256Mi | cpu 500m, memory 512Mi | `spring-profile-active` | `jdbc-url`, `password`, `username` |
+| `k3d` | `shopping` | none | — | — | — | `spring-profile-active`, `JWT_ISSUER_URI`, `fulfilment-base-url`, `fulfilment-auth-endpoint`, `fulfilment-client-id` | `client-secret`, `jdbc-url`, `password`, `username` |
 
 : Overlays, the namespace they deploy into and what each one patches.
 
@@ -136,7 +141,7 @@ replaces the issuer address the base states with the one Keycloak the shop clust
 
 ### 2.4 Manifests the facts come from
 
-<!-- evidence: services/shopping/k8s/overlays/dev/kustomization.yaml:4, services/shopping/k8s/overlays/k3d/kustomization.yaml:15 -->
+<!-- evidence: services/shopping/k8s/overlays/dev/kustomization.yaml:4, services/shopping/k8s/overlays/k3d/kustomization.yaml:19 -->
 
 | Manifest | Declares |
 |---|---|

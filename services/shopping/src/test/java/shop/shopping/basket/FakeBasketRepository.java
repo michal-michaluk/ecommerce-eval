@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.customer.CustomerId;
 
 /**
  * The {@link BasketRepository} port backed by maps: the same find-or-create lifecycle the adapter has, without a database,

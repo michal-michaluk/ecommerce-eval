@@ -8,6 +8,8 @@ import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import shop.shopping.IntegrationTest;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.handover.HandoverAnswer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketFixture.FIRST_OFFER;

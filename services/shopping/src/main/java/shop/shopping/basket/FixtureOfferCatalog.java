@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
+import shop.shopping.offer.OfferObservation;
+import shop.shopping.offer.OfferRecord;
 
 /**
  * Element 08's {@link OfferCatalog} as this increment has it (D38): the stand-in for a provider that publishes no shop-facing

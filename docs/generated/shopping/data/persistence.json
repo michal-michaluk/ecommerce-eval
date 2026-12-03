@@ -2,18 +2,30 @@
   "adapter_tables": [
     "basket",
     "basket_summary",
-    "features_configuration"
+    "checkout_process",
+    "features_configuration",
+    "last_recipient"
   ],
   "adapters": [
     {
-      "line": 83,
+      "line": 91,
       "path": "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java",
       "table": "basket_summary"
     },
     {
-      "line": 129,
+      "line": 130,
       "path": "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java",
       "table": "basket"
+    },
+    {
+      "line": 88,
+      "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java",
+      "table": "checkout_process"
+    },
+    {
+      "line": 54,
+      "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java",
+      "table": "last_recipient"
     },
     {
       "line": 63,
@@ -74,6 +86,32 @@
       "tables": [
         "basket_summary"
       ]
+    },
+    {
+      "author": "michal.michaluk",
+      "column_count": 17,
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:8"
+      ],
+      "id": "0003-checkout-process",
+      "line": 8,
+      "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "tables": [
+        "checkout_process"
+      ]
+    },
+    {
+      "author": "michal.michaluk",
+      "column_count": 3,
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml:7"
+      ],
+      "id": "0004-last-recipient",
+      "line": 7,
+      "path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml",
+      "tables": [
+        "last_recipient"
+      ]
     }
   ],
   "dropped_columns": [],
@@ -109,13 +147,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 142,
+          "line": 143,
           "path": "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0001-basket.yaml:36",
-        "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:142"
+        "services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:143"
       ],
       "field": "snapshot",
       "field_type": "Basket",
@@ -132,19 +170,134 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 96,
+          "line": 104,
           "path": "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java"
         }
       ],
       "evidence": [
         "services/shopping/src/main/resources/db/changelog/0002-basket-summary.yaml:36",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java:96"
+        "services/shopping/src/main/java/shop/shopping/basket/BasketsProjection.java:104"
       ],
       "field": "summary",
       "field_type": "BasketSummary",
       "line": 36,
       "path": "services/shopping/src/main/resources/db/changelog/0002-basket-summary.yaml",
       "table": "basket_summary",
+      "type": "jsonb"
+    },
+    {
+      "changelog_line": 44,
+      "changelog_path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "changeset": "0003-checkout-process",
+      "column": "handover",
+      "column_source": "field",
+      "entity_paths": [
+        {
+          "line": 102,
+          "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:44",
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:102"
+      ],
+      "field": "handover",
+      "field_type": "Handover",
+      "line": 44,
+      "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "table": "checkout_process",
+      "type": "jsonb"
+    },
+    {
+      "changelog_line": 49,
+      "changelog_path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "changeset": "0003-checkout-process",
+      "column": "delivery",
+      "column_source": "field",
+      "entity_paths": [
+        {
+          "line": 104,
+          "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:49",
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:104"
+      ],
+      "field": "delivery",
+      "field_type": "DeliveryChoice",
+      "line": 49,
+      "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "table": "checkout_process",
+      "type": "jsonb"
+    },
+    {
+      "changelog_line": 52,
+      "changelog_path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "changeset": "0003-checkout-process",
+      "column": "recipient",
+      "column_source": "field",
+      "entity_paths": [
+        {
+          "line": 106,
+          "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:52",
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:106"
+      ],
+      "field": "recipient",
+      "field_type": "Recipient",
+      "line": 52,
+      "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "table": "checkout_process",
+      "type": "jsonb"
+    },
+    {
+      "changelog_line": 55,
+      "changelog_path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "changeset": "0003-checkout-process",
+      "column": "order_body",
+      "column_source": "annotation",
+      "entity_paths": [
+        {
+          "line": 109,
+          "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java"
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:55",
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:109"
+      ],
+      "field": "orderBody",
+      "field_type": "JsonNode",
+      "line": 55,
+      "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+      "table": "checkout_process",
+      "type": "jsonb"
+    },
+    {
+      "changelog_line": 21,
+      "changelog_path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml",
+      "changeset": "0004-last-recipient",
+      "column": "recipient",
+      "column_source": "field",
+      "entity_paths": [
+        {
+          "line": 61,
+          "path": "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java"
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml:21",
+        "services/shopping/src/main/java/shop/shopping/checkout/DocumentLastRecipientRepository.java:61"
+      ],
+      "field": "recipient",
+      "field_type": "Recipient",
+      "line": 21,
+      "path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml",
+      "table": "last_recipient",
       "type": "jsonb"
     }
   ],
@@ -344,6 +497,291 @@
       "line": 10,
       "name": "basket_summary",
       "path": "services/shopping/src/main/resources/db/changelog/0002-basket-summary.yaml"
+    },
+    {
+      "changeset": "0003-checkout-process",
+      "columns": [
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 15,
+          "name": "basket_id",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": true,
+          "type": "varchar(64)",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 22,
+          "name": "checkout_id",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "varchar(32)",
+          "unique": true
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 29,
+          "name": "state",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "varchar(16)",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 34,
+          "name": "revision",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "bigint",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 39,
+          "name": "content_digest",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "varchar(128)",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": true,
+          "line": 44,
+          "name": "handover",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "jsonb",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": true,
+          "line": 49,
+          "name": "delivery",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "jsonb",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": true,
+          "line": 52,
+          "name": "recipient",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "jsonb",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": true,
+          "line": 55,
+          "name": "order_body",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "jsonb",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 58,
+          "name": "order_hash",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "varchar(128)",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 61,
+          "name": "placed_at",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "timestamp with time zone",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 64,
+          "name": "paid_total",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "bigint",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 67,
+          "name": "processing_id",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "varchar(64)",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 70,
+          "name": "fulfilment_state",
+          "nullable": null,
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "varchar(32)",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 73,
+          "name": "created_at",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "timestamp with time zone",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 78,
+          "name": "updated_at",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "timestamp with time zone",
+          "unique": false
+        },
+        {
+          "changeset": "0003-checkout-process",
+          "default": {
+            "kind": "numeric",
+            "value": "1"
+          },
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 83,
+          "name": "version",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml",
+          "primary_key": false,
+          "type": "bigint",
+          "unique": false
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:12"
+      ],
+      "line": 12,
+      "name": "checkout_process",
+      "path": "services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml"
+    },
+    {
+      "changeset": "0004-last-recipient",
+      "columns": [
+        {
+          "changeset": "0004-last-recipient",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 14,
+          "name": "customer_id",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml",
+          "primary_key": true,
+          "type": "varchar(64)",
+          "unique": false
+        },
+        {
+          "changeset": "0004-last-recipient",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": true,
+          "line": 21,
+          "name": "recipient",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml",
+          "primary_key": false,
+          "type": "jsonb",
+          "unique": false
+        },
+        {
+          "changeset": "0004-last-recipient",
+          "default": null,
+          "foreign_key": null,
+          "jsonb": false,
+          "line": 26,
+          "name": "updated_at",
+          "nullable": "false",
+          "path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml",
+          "primary_key": false,
+          "type": "timestamp with time zone",
+          "unique": false
+        }
+      ],
+      "evidence": [
+        "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml:11"
+      ],
+      "line": 11,
+      "name": "last_recipient",
+      "path": "services/shopping/src/main/resources/db/changelog/0004-last-recipient.yaml"
     }
   ]
 }

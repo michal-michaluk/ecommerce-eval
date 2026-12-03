@@ -18,7 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.error.ShoppingException;
 
 /**
  * The {@link BasketRepository} document-snapshot adapter: one JSONB row per basket holding the aggregate's own snapshot, plus

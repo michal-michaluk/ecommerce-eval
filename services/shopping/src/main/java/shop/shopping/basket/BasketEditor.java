@@ -9,11 +9,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.HandoverRefusal;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverDraft;
+import shop.shopping.handover.HandoverRefusal;
+import shop.shopping.handover.LastHandover;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Totals;
 
 /**
  * The customer's basket as the only object allowed to change it (element 02): an editor aggregate, always editable, with no
@@ -153,7 +157,7 @@ class BasketEditor {
      * @param totals what the selection is worth, as element 04 computed it
      * @return the rows that cross, the identity of this content and whether it had already crossed
      */
-    HandoverDraft handOver(Instant now, Handover.Totals totals) {
+    HandoverDraft handOver(Instant now, Totals totals) {
         Objects.requireNonNull(now, "now");
         Objects.requireNonNull(totals, "totals");
         ensureBasketIsActive();
@@ -161,7 +165,7 @@ class BasketEditor {
         return draftOf(handoverLines(), totals, now);
     }
 
-    private HandoverDraft draftOf(List<Handover.Line> selection, Handover.Totals totals, Instant now) {
+    private HandoverDraft draftOf(List<Handover.Line> selection, Totals totals, Instant now) {
         String digest = Handover.contentDigestOf(basketId.value(), customerId.value(), selection, totals);
         boolean repeated = isAlreadyRecorded(digest);
         return new HandoverDraft(selection, repeated ? lastHandover : recordHandover(digest, now), repeated);
@@ -194,6 +198,24 @@ class BasketEditor {
         return storedItem(command.offerId())
                 .map(item -> replaceIfObservedAs(item, command))
                 .orElse(false);
+    }
+
+    /**
+     * Closes the basket — the terminal state an accepted order leaves behind (element 03 RULE-11, D23).
+     *
+     * <p>Archiving is the one command that does not refuse a terminal basket: the order that closes the basket is committed
+     * before this write, so a retry reaches an {@code archived} basket and is answered {@code false} instead of
+     * {@code BASKET_INACTIVE} — the state is the answer, not a refusal (Q-03-2, Q-03-5). No fact is recorded: what happened is
+     * the order, the customer did nothing, and element 02's event vocabulary is what the customer did.
+     *
+     * @return {@code true} when this call archived it, {@code false} when it already was archived
+     */
+    boolean archive() {
+        if (state != BasketState.active) {
+            return false;
+        }
+        state = BasketState.archived;
+        return true;
     }
 
     /**

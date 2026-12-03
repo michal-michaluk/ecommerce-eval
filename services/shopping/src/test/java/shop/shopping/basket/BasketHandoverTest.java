@@ -6,10 +6,12 @@ import java.time.Instant;
 import java.util.List;
 
 import shop.shopping.JsonAssert;
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.handover.Handover;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.handover.HandoverAnswer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -43,10 +45,10 @@ import static shop.shopping.basket.BasketFixture.anItemPricedIn;
 import static shop.shopping.basket.BasketFixture.anItemReadAsStale;
 import static shop.shopping.basket.BasketFixture.anOutOfStockItem;
 import static shop.shopping.basket.BasketFixture.selectionOf;
-import static shop.shopping.kernel.HandoverFixture.aRefusal;
-import static shop.shopping.kernel.HandoverFixture.theTotalsOfOneItem;
-import static shop.shopping.kernel.HandoverFixture.totalsIn;
-import static shop.shopping.kernel.HandoverFixture.totalsOf;
+import static shop.shopping.handover.HandoverFixture.aRefusal;
+import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
+import static shop.shopping.handover.HandoverFixture.totalsIn;
+import static shop.shopping.handover.HandoverFixture.totalsOf;
 
 /**
  * Element 09 rule by rule through the primary port: only handable rows cross and a refusal leaves the basket untouched (HAND-1),
@@ -279,7 +281,7 @@ class BasketHandoverTest {
     @Test
     void pricesABasketInItsOwnCurrencyEndToEnd() {
         FakeBasketRepository euroBaskets = new FakeBasketRepository();
-        BasketService euro = aServiceOf(new BasketCurrency(EUR), euroBaskets, checkout);
+        BasketService euro = aServiceOf(EUR, euroBaskets, checkout);
         BasketId basketId = euro.basketOf(CUSTOMER_ID).basketId();
         euro.addToBasket(basketId, anItemPricedIn(FIRST_OFFER, EUR));
 

@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.source.MapConfigurationProper
 
 import shop.shopping.basket.BasketConfiguration.Settings;
 import shop.shopping.basket.BasketConfiguration.Settings.EstimateSettings.DefaultDays;
-import shop.shopping.kernel.Estimate;
+import shop.shopping.delivery.Estimate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketDeliveryEstimateFixture.AFTER_MIDNIGHT_IN_WARSAW;

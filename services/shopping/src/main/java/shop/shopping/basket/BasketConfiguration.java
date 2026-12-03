@@ -9,16 +9,22 @@ import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.money.Money;
+import shop.shopping.offer.OfferObservation;
+import shop.shopping.offer.OfferRecord;
 
 /**
  * The basket's own configuration, in one place and one style for the {@code basket} prefix.
  *
  * <p>The currency an empty basket is opened in. Nothing in the specification says what a basket with no item is priced in,
  * while the API reports a currency on exactly that basket (element 07, {@code basket} step 2), so the deployment states it —
- * {@code SHOPPING_BASKET_CURRENCY} in the cluster, {@code basket.currency} in a profile — and {@link BasketCurrency} refuses a
- * code ISO-4217 does not know, so a misconfigured deployment fails while its bean is created instead of on the first basket.
+ * {@code SHOPPING_BASKET_CURRENCY} in the cluster, {@code basket.currency} in a profile — and {@link #currencyCode(String)}
+ * refuses a code ISO-4217 does not know, so a misconfigured deployment fails while its bean is created instead of on the first
+ * basket.
  *
  * <p>The delivery estimate's block, {@code basket.estimate.*}, binds into the same {@code basket} prefix: one prefix, one
  * properties record, one place a reader looks (element 05 §Configuration).
@@ -31,9 +37,29 @@ import shop.shopping.kernel.Money;
 @EnableConfigurationProperties({BasketConfiguration.Settings.class, BasketConfiguration.OfferFixture.class})
 class BasketConfiguration {
 
+    /**
+     * The currency a basket is opened in, as the configuration states it — a {@code String} of one ISO-4217 code, because that
+     * is what {@link Money} carries and what the aggregate stores.
+     *
+     * @param settings the {@code basket.*} block
+     * @return the code every basket this deployment opens is priced in
+     */
     @Bean
-    BasketCurrency basketCurrency(Settings settings) {
-        return new BasketCurrency(settings.currency());
+    String basketCurrency(Settings settings) {
+        return currencyCode(settings.currency());
+    }
+
+    /**
+     * The one currency a basket holds, normalised once: ISO-4217 codes are case-insensitive, so {@code pln} and {@code PLN}
+     * name the same currency, and a basket opened in {@code "pln"} would refuse every {@code PLN} amount it was offered. The
+     * normalised code is what {@link Money#zero(String)} accepts and what the basket stores.
+     *
+     * @param code the ISO-4217 code a new basket is opened in, in its canonical upper-case form
+     * @return the normalised code, refused when ISO-4217 gives it no decimal scale
+     */
+    static String currencyCode(String code) {
+        String requested = Objects.requireNonNull(code, "code").trim().toUpperCase(Locale.ROOT);
+        return Money.zero(requested).currency();
     }
 
     /**
@@ -162,8 +188,8 @@ class BasketConfiguration {
      * client's request, so a missing title or an unknown currency must stop the pod the way a bad {@code basket.currency}
      * does — an offer that answers {@code 200} and describes nothing would surface as {@code OFFER_READ_UNAVAILABLE} on the
      * first add (element 07 §Error contract), which is the wrong complaint about the wrong file. An absent field is an
-     * {@link IllegalArgumentException}; the currency is normalised and refused by {@link BasketCurrency}, the one type that
-     * already owns that judgement.
+     * {@link IllegalArgumentException}; the currency is normalised and refused by {@link #currencyCode(String)}, the one place
+     * that already owns that judgement.
      *
      * @param fixture the {@code basket.offer-fixture.*} block, absent when the deployment seeds nothing
      * @return one offering per seeded offer, in the order the deployment states them
@@ -184,7 +210,7 @@ class BasketConfiguration {
     }
 
     private static OfferRecord.OfferDescription descriptionOf(String offerId, OfferFixture.SeededOffer seed) {
-        String currency = new BasketCurrency(stated(seed.currency(), offerId, "currency")).code();
+        String currency = currencyCode(stated(seed.currency(), offerId, "currency"));
         return new OfferRecord.OfferDescription(stated(seed.seller(), offerId, "seller"),
                 stated(seed.title(), offerId, "title"), stated(seed.picture(), offerId, "picture"),
                 new Money(stated(seed.listPrice(), offerId, "list-price"), currency),

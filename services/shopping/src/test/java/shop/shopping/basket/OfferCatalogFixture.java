@@ -6,7 +6,10 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
+import shop.shopping.offer.OfferRecord;
+import shop.shopping.offer.OfferObservation;
+import shop.shopping.offer.LastKnown;
 
 /**
  * Element 08's read record as tests build it: the offer the capture holds, the same offer read again an hour later, the two
@@ -213,8 +216,8 @@ public class OfferCatalogFixture {
                 described.price(), currentPrice, described.discount());
     }
 
-    public static BasketItem.LastKnown aSnapshotOfTheAnswer() {
-        return new BasketItem.LastKnown("UGREEN Nexode 65W", "img-1001", A_CHARGED_PRICE, A_DISCOUNTED_AMOUNT);
+    public static LastKnown aSnapshotOfTheAnswer() {
+        return new LastKnown("UGREEN Nexode 65W", "img-1001", A_CHARGED_PRICE, A_DISCOUNTED_AMOUNT);
     }
 
     public static List<String> anOfferIdPerRow() {

@@ -1,0 +1,154 @@
+{
+  "note": "Zero example: the shape every screenshot transcription must fill. Every value below is empty on purpose — a transcription that leaves a key null must say why in `derivedChecks.notPresent`. Conventions are those of docs/raw/materials/offer-lego.json (offer page) and docs/raw/materials/basket.json (page with derivedChecks / notPresent).",
+
+  "source": null,
+  "sourceKind": null,
+  "capturedUi": null,
+
+  "surface": {
+    "kind": null,
+    "query": null,
+    "offerNumber": null,
+    "categoryPath": [],
+    "resultCount": null,
+    "page": { "current": null, "of": null },
+    "sort": { "label": null, "selected": null },
+    "signedInAs": null
+  },
+
+  "identity": {
+    "title": null,
+    "titleAlternatives": [],
+    "brand": { "name": null, "verified": null },
+    "condition": null,
+    "conditionVerified": null,
+    "identifiers": { "offerNumber": null, "productNumber": null, "eanGtin": null, "bdo": null }
+  },
+
+  "variants": {
+    "showVariantsFromOtherSellers": null,
+    "dimensions": [
+      {
+        "uiLabel": null,
+        "control": null,
+        "type": null,
+        "options": [],
+        "selected": null,
+        "overflow": { "shown": null, "moreCount": null }
+      }
+    ]
+  },
+
+  "media": { "gallery": { "main": null, "thumbnails": [], "count": null, "videoCount": null }, "descriptionMedia": null },
+
+  "pricing": {
+    "price": { "amount": null, "currency": null },
+    "priceBadges": [],
+    "previousPrice": null,
+    "lowestPriceLast30Days": null,
+    "priceGuarantee": null,
+    "cashback": null,
+    "deferredPayment": { "provider": null, "label": null, "available": null }
+  },
+
+  "availability": {
+    "inStock": null,
+    "quantityLabel": null,
+    "availableQuantity": null,
+    "quantityStepper": { "min": null, "max": null, "maxKnown": null }
+  },
+
+  "delivery": {
+    "sectionLabel": null,
+    "promise": {
+      "occasion": null,
+      "relativeDay": null,
+      "cutoffLabel": null,
+      "cutoffTime": null,
+      "cost": { "amount": null, "currency": null },
+      "costIsZeroWhen": null
+    },
+    "alreadyInBasket": null,
+    "freeDeliveryProgress": { "label": null, "state": null },
+    "returns": { "days": null, "free": null, "programs": [] }
+  },
+
+  "seller": {
+    "login": null,
+    "accountType": null,
+    "superSeller": null,
+    "recommendationPercent": null,
+    "brandOfSeller": null,
+    "links": []
+  },
+
+  "ratings": {
+    "average": null,
+    "scale": null,
+    "ratingsCount": null,
+    "reviewsCount": null,
+    "distribution": null,
+    "allConfirmedByPurchase": null,
+    "mostHelpfulReview": { "stars": null, "date": null, "author": null, "body": null, "pros": [], "cons": [] }
+  },
+
+  "socialProof": { "boughtRecently": null, "boughtThisOffer": null },
+
+  "otherSellers": {
+    "offerCount": null,
+    "cheapest": { "new": { "amount": null }, "outlet": { "amount": null }, "joinedBy": null },
+    "fastest": { "amount": null, "promise": null, "badge": null }
+  },
+
+  "bundle": {
+    "title": null,
+    "items": [{ "title": null, "badge": null, "selected": null }],
+    "totalPrice": { "amount": null, "currency": null },
+    "actions": [],
+    "arithmeticVerifiable": null
+  },
+
+  "facets": [
+    {
+      "group": null,
+      "control": null,
+      "values": [{ "label": null, "count": null, "selected": null }],
+      "freeText": null,
+      "overflow": { "shown": null, "moreCount": null }
+    }
+  ],
+
+  "resultItems": [
+    {
+      "position": null,
+      "title": null,
+      "rating": { "average": null, "count": null },
+      "boughtLabel": null,
+      "attributes": [],
+      "variantHint": { "label": null, "otherOffersCount": null },
+      "price": { "amount": null, "currency": null },
+      "previousPrice": null,
+      "deliveryCostLabel": null,
+      "payment": null,
+      "sellerBadges": [],
+      "deliveryPromise": null,
+      "actions": [],
+      "promoted": null
+    }
+  ],
+
+  "parameters": [{ "uiLabel": null, "key": null, "value": null, "type": null, "unit": null }],
+
+  "pageFurniture": {
+    "header": { "search": { "placeholder": null, "query": null, "scope": null }, "icons": [], "account": null, "notices": [] },
+    "carousels": [{ "title": null, "sponsored": null, "filterTabs": [] }],
+    "ads": [],
+    "floatingWidgets": [],
+    "footer": { "legal": [], "groupServices": [] },
+    "loadingStates": []
+  },
+
+  "derivedChecks": { "arithmetic": [], "ambiguities": [] },
+
+  "notPresent": []
+}

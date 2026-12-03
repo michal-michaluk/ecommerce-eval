@@ -18,6 +18,12 @@ configMapGenerator:
     behavior: merge
     literals:
       - spring-profile-active=dev
+
+secretGenerator:
+  - name: shopping-fulfilment
+    literals:
+      # The realm's dev placeholder, the same value the realm documents carry; the k3d overlay repeats it.
+      - client-secret=secret
       - JWT_ISSUER_URI=http://localhost:8080/realms/shopping
 
 secretGenerator:

@@ -3,9 +3,10 @@ package shop.shopping.basket;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.offer.LastKnown;
+import shop.shopping.money.Money;
+import shop.shopping.error.ShoppingException;
 
 /**
  * One offer in a basket: which offer, whose shipment it belongs to, how many, whether the customer selected it, what
@@ -39,33 +40,6 @@ record BasketItem(
         Availability availability,
         LastKnown lastKnown,
         Instant readAt) {
-
-    /**
-     * The offer as it was last read: what the row renders when the offer itself can no longer be read, and the prices the
-     * handover crosses (RULE-8, HAND-5).
-     *
-     * @param title        the product title, one line in the row
-     * @param picture      the one picture the row shows
-     * @param currentPrice the offer's current price, one unit
-     * @param discount     the offer's flattened discount of kind {@code discount}, zero when it carries none (D22)
-     */
-    record LastKnown(String title, String picture, Money currentPrice, Money discount) {
-
-        LastKnown {
-            Objects.requireNonNull(title, "title");
-            Objects.requireNonNull(picture, "picture");
-            Objects.requireNonNull(currentPrice, "currentPrice");
-            Objects.requireNonNull(discount, "discount");
-            ensurePricesAreInOneCurrency(currentPrice, discount);
-        }
-
-        private static void ensurePricesAreInOneCurrency(Money currentPrice, Money discount) {
-            if (!currentPrice.currency().equals(discount.currency())) {
-                throw new ShoppingException(ShoppingException.Error.CURRENCY_MISMATCH,
-                        discount.currency(), currentPrice.currency());
-            }
-        }
-    }
 
     BasketItem {
         Objects.requireNonNull(offerId, "offerId");

@@ -9,10 +9,20 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.CheckoutHandovers;
-import shop.shopping.kernel.Estimate;
-import shop.shopping.kernel.Handover;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.customer.Caller;
+import shop.shopping.customer.Channel;
+import shop.shopping.customer.CustomerId;
+import shop.shopping.handover.CheckoutHandovers;
+import shop.shopping.delivery.Estimate;
+import shop.shopping.handover.Handover;
+import shop.shopping.handover.HandoverAnswer;
+import shop.shopping.handover.HandoverDraft;
+import shop.shopping.handover.LastHandover;
+import shop.shopping.error.ShoppingException;
+import shop.shopping.money.Totals;
+import shop.shopping.offer.LastKnown;
+import shop.shopping.offer.OfferObservation;
+import shop.shopping.offer.OfferRecord;
 
 /**
  * The basket's primary port: one method per operation of element 02, each loading the aggregate by its identity, letting the
@@ -45,14 +55,14 @@ import shop.shopping.kernel.ShoppingException;
 class BasketService {
 
     private final BasketRepository baskets;
-    private final BasketCurrency currency;
+    private final String currency;
     private final BasketPriceCalculation calculation;
     private final ShipmentEstimates estimates;
     private final OfferCatalog offers;
     private final CheckoutHandovers checkouts;
     private final Clock clock;
 
-    BasketService(BasketRepository baskets, BasketCurrency currency, BasketPriceCalculation calculation,
+    BasketService(BasketRepository baskets, String currency, BasketPriceCalculation calculation,
             BasketDeliveryEstimate deliveryEstimate, OfferCatalog offers, CheckoutHandovers checkouts, Clock clock) {
         this.baskets = baskets;
         this.currency = currency;
@@ -213,7 +223,7 @@ class BasketService {
     /**
      * Hands the selection over (HAND-1…HAND-6) and answers the projection element 09 §Shape of record fixes: the payload is
      * composed here — the rows the aggregate refuses nothing about any more, the totals of element 04, the range of element 05
-     * — and checkout receives it through the kernel port, which is the only crossing between the two slices.
+     * — and checkout receives it through the {@code handover} port, which is the only crossing between the two slices.
      *
      * <p>The refusals happen before the port: nothing selected, a blocked row and an inactive basket are the aggregate's own
      * answers, so a refused handover reaches no port and writes nothing. The totals and the range are computed beforehand only
@@ -241,7 +251,7 @@ class BasketService {
     private Handover recordedFor(BasketEditor basket, Channel channel) {
         Instant now = Instant.now(clock);
         Basket snapshot = basket.toSnapshot();
-        Handover.Totals totals = totalsOf(calculation.calculate(snapshot, channel));
+        Totals totals = calculation.calculate(snapshot, channel);
         HandoverDraft draft = basket.handOver(now, totals);
         Estimate estimate = estimates.latestTo(snapshot.items(), channel, now);
         return sentUnlessRepeated(draft, handoverOf(snapshot, draft, totals, estimate));
@@ -254,7 +264,7 @@ class BasketService {
         return handover;
     }
 
-    private static Handover handoverOf(Basket snapshot, HandoverDraft draft, Handover.Totals totals, Estimate estimate) {
+    private static Handover handoverOf(Basket snapshot, HandoverDraft draft, Totals totals, Estimate estimate) {
         LastHandover identity = draft.identity();
         return new Handover(identity.handoverId(), snapshot.basketId().value(), snapshot.customerId().value(),
                 snapshot.currency(), identity.revision(), identity.createdAt(), identity.contentDigest(),
@@ -337,19 +347,14 @@ class BasketService {
                 : new ShoppingException(ShoppingException.Error.OFFER_NOT_FOUND, record.offerId());
     }
 
-    private static BasketItem.LastKnown describedBy(OfferObservationCommand.OfferSnapshot snapshot, String offerId) {
+    private static LastKnown describedBy(OfferObservationCommand.OfferSnapshot snapshot, String offerId) {
         boolean describesNothing = snapshot.title() == null || snapshot.pictureUrl() == null
                 || snapshot.currentPrice() == null || snapshot.discount() == null;
         if (describesNothing) {
             throw new ShoppingException(ShoppingException.Error.OFFER_READ_UNAVAILABLE, offerId);
         }
-        return new BasketItem.LastKnown(snapshot.title(), snapshot.pictureUrl(), snapshot.currentPrice(),
+        return new LastKnown(snapshot.title(), snapshot.pictureUrl(), snapshot.currentPrice(),
                 snapshot.discount());
-    }
-
-    private static Handover.Totals totalsOf(BasketPrice price) {
-        return new Handover.Totals(price.productValue(), price.discountValue(), price.deliveryValue(),
-                price.totalWithDelivery());
     }
 
     private BasketEditor basketFor(CustomerId customerId) {
@@ -357,7 +362,7 @@ class BasketService {
     }
 
     private BasketEditor open(CustomerId customerId) {
-        BasketEditor opened = BasketEditor.openBasketFor(BasketId.minted(), customerId, currency.code());
+        BasketEditor opened = BasketEditor.openBasketFor(BasketId.minted(), customerId, currency);
         try {
             baskets.save(opened);
             return opened;

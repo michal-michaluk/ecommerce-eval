@@ -8,6 +8,7 @@ import jakarta.persistence.PersistenceContext;
 
 import shop.shopping.IntegrationTest;
 import shop.shopping.JsonAssert;
+import shop.shopping.customer.CustomerId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketFixture.aFreshCustomer;
@@ -74,8 +75,9 @@ class BasketsProjectionTest {
 
     /**
      * The row a read has to correct: a basket whose stored row contradicts it is rewritten, and the rewrite is what bumps
-     * {@code version}. Nothing archives a basket in this increment (HAND-3, D4), so the contradiction is planted in the row
-     * itself — which is also the only way to tell a version apart from the constant zero a broken accessor would answer.
+     * {@code version}. The contradiction is planted in the row itself — which is also the only way to tell a version apart from
+     * the constant zero a broken accessor would answer — because the one write that closes a basket refreshes this row in the
+     * same transaction and cannot leave it contradicting the aggregate (element 03 RULE-11, D23).
      */
     @Test
     void rewritesARowThatContradictsTheBasketAndBumpsItsVersion() {

@@ -3,7 +3,10 @@ package shop.shopping.basket;
 import java.time.Instant;
 import java.util.Objects;
 
-import shop.shopping.kernel.Money;
+import shop.shopping.money.Money;
+import shop.shopping.offer.LastKnown;
+import shop.shopping.offer.OfferObservation;
+import shop.shopping.offer.OfferRecord;
 
 /**
  * Element 10's application path as one value: a single observation of a single offer, ready to be applied to its row (D39 —
@@ -190,10 +193,10 @@ sealed interface OfferObservationCommand
          * @param lastKnown the snapshot the row already holds, never absent
          * @return what the row holds after this answer
          */
-        BasketItem.LastKnown filledWith(BasketItem.LastKnown lastKnown) {
+        LastKnown filledWith(LastKnown lastKnown) {
             Objects.requireNonNull(lastKnown, "lastKnown");
             boolean keepsItsPrices = pricedInAnotherCurrencyThan(lastKnown);
-            return new BasketItem.LastKnown(
+            return new LastKnown(
                     title == null ? lastKnown.title() : title,
                     pictureUrl == null ? lastKnown.picture() : pictureUrl,
                     currentPrice == null || keepsItsPrices ? lastKnown.currentPrice() : asCharge(currentPrice),
@@ -211,11 +214,11 @@ sealed interface OfferObservationCommand
          * @param lastKnown the snapshot the row already holds, whose currency it is priced in
          * @return true when either price names a currency other than the row's
          */
-        boolean pricedInAnotherCurrencyThan(BasketItem.LastKnown lastKnown) {
+        boolean pricedInAnotherCurrencyThan(LastKnown lastKnown) {
             return namesAnotherCurrency(currentPrice, lastKnown) || namesAnotherCurrency(discount, lastKnown);
         }
 
-        private static boolean namesAnotherCurrency(Money amount, BasketItem.LastKnown lastKnown) {
+        private static boolean namesAnotherCurrency(Money amount, LastKnown lastKnown) {
             return amount != null && !amount.currency().equals(lastKnown.currentPrice().currency());
         }
 

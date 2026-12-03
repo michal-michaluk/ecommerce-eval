@@ -1,37 +1,54 @@
 package shop.catalog;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-import com.tngtech.archunit.core.domain.JavaClasses;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 
-import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleName;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static com.tngtech.archunit.library.Architectures.onionArchitecture;
-
-@AnalyzeClasses(packages = "shop.catalog")
+/**
+ * The dependency rules of the catalog context, executable — the six shared rule factories instantiated once for the context.
+ *
+ * <p>The context is one root package with no slice yet: {@code shop.catalog} holds the application wiring and {@code tools}
+ * is the shared kernel the factories already allow. The rules are declared now so the first slice that lands is gated from
+ * its own commit instead of from the commit that remembers to write the test; a layer that selects no class of the current
+ * scaffold says so with {@code allowEmptyShould} rather than by deleting its rule.
+ *
+ * <p>Both allow-lists are empty: catalog imports no foreign type, so {@code sharedKernelUsed} names nothing, and it exports
+ * none, so {@code sharedKernelExposed} names nothing either — the model rules select the wiring and pass.
+ */
+@AnalyzeClasses(packages = "shop.catalog", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
-    @ArchTest
-    static final ArchRule ONION_ARCHITECTURE = onionArchitecture()
-            .domainModels("..tools..")
-            .domainServices("..tools..")
-            .applicationServices("..")
-            .adapter("mediators", "..mediators..")
-            .adapter("tools", "..tools..")
-            .withOptionalLayers(true)
-            .ignoreDependency(simpleName("JsonAssert"), simpleName("JsonConfiguration"))
-            .because("Clean onion architecture with tools as shared kernel and mediators for cross-context orchestration");
+    public static final String PACKAGE = "shop.catalog";
+
+    public static final DescribedPredicate<JavaClass> sharedKernelExposed = belongToAnyOf();
+    public static final DescribedPredicate<JavaClass> sharedKernelUsed = belongToAnyOf();
 
     @ArchTest
-    static final ArchRule NO_CYCLES_BETWEEN_TOOLS = noClasses()
-            .that()
-            .resideOutsideOfPackage("..mediators..")
-            .should()
-            .onlyDependOnClassesThat()
-            .resideInAnyPackage("..", "java..", "lombok..", "org.springframework..", "jakarta..", "javax..", "..tools..")
-            .because("Bounded contexts should only communicate through mediators");
+    public static final ArchRule adaptersDependencies =
+            ArchitectureDescription.adaptersDependencies(PACKAGE, sharedKernelUsed).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule servicesDependencies =
+            ArchitectureDescription.servicesDependencies(PACKAGE, sharedKernelUsed).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule modelDependencies =
+            ArchitectureDescription.modelDependencies(PACKAGE, sharedKernelUsed);
+
+    @ArchTest
+    public static final ArchRule adaptersIsolation =
+            ArchitectureDescription.adaptersIsolation(PACKAGE).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule servicesIsolation =
+            ArchitectureDescription.servicesIsolation(PACKAGE, ArchitectureDescription.mediators).allowEmptyShould(true);
+
+    @ArchTest
+    public static final ArchRule modelIsolation =
+            ArchitectureDescription.modelIsolation(PACKAGE, sharedKernelExposed);
 }

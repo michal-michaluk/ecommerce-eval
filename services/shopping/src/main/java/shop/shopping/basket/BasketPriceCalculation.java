@@ -3,8 +3,11 @@ package shop.shopping.basket;
 import java.util.List;
 import java.util.Objects;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.Money;
+import shop.shopping.customer.Channel;
+import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.offer.Availability;
+import shop.shopping.money.Money;
+import shop.shopping.money.Totals;
 
 /**
  * Element 04: what the customer pays for what is <em>selected</em>, in one pure calculation.
@@ -43,7 +46,7 @@ record BasketPriceCalculation(DeliveryRates delivery) {
      * @param channel how the customer arrives, which decides whether delivery is free
      * @return the four amounts of element 04
      */
-    BasketPrice calculate(Basket basket, Channel channel) {
+    Totals calculate(Basket basket, Channel channel) {
         List<BasketItem> counted = countedItems(basket);
         Money productValue = counted.stream()
                 .map(item -> item.lastKnown().currentPrice().times(item.quantity()))
@@ -52,7 +55,7 @@ record BasketPriceCalculation(DeliveryRates delivery) {
                 .map(item -> item.lastKnown().discount().times(item.quantity()))
                 .reduce(Money.zero(basket.currency(), Money.Kind.discount), Money::plus);
         Money deliveryValue = deliveryValueOf(counted, basket, channel);
-        return new BasketPrice(productValue, discountValue, deliveryValue, productValue.plus(deliveryValue));
+        return new Totals(productValue, discountValue, deliveryValue, productValue.plus(deliveryValue));
     }
 
     private Money deliveryValueOf(List<BasketItem> counted, Basket basket, Channel channel) {

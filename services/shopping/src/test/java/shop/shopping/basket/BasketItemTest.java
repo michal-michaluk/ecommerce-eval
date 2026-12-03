@@ -2,8 +2,8 @@ package shop.shopping.basket;
 
 import org.junit.jupiter.api.Test;
 
-import shop.shopping.kernel.Availability;
-import shop.shopping.kernel.ShoppingException;
+import shop.shopping.offer.Availability;
+import shop.shopping.error.ShoppingException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
