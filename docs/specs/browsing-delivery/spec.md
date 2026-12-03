@@ -114,6 +114,12 @@ charger capture carries a `Zamów zestaw w jednej przesyłce` block; it is named
 | D21 | Out-of-stock travels **per shipment as the reason**; the item view may annotate the blocked line as the cause | Q11 |
 | D22 | The estimate is **per shipment**; there is no basket-level max or min | Q12 |
 | D23 | The **delivery-time-configuration is modelled in scope** — cut-off per warehouse × carrier × service, transit per lane, working-day calendar. **Populating it from authoritative sources is out of scope**; the elements ship seeded example data (`prototypes/leg-data.prove.md`) | Q13, Q14 |
+| D24 | The simulated provider is **one logic-free container** — `prototypes/mock/mock.js`, the goldens' bodies verbatim, on `8090` — deployed beside shopping as Deployment+Service `mock-provider` through `run-apps`' manifests. No Gradle module, no `services/*` entry, no jib image (Q1) | plan Q1 |
+| D25 | The provider also answers **`GET /catalog/{categoryId}` and `GET /search`**, because elements 05/10/11 render result sets nothing produced; its offer object carries `stock{units}` so the one offer read still feeds basket's availability decision. D9 stays intact: no count crosses the PDP wire. Result-set answers carry `total`, `facets[]`, `items[]` only — `page_size` and `pages` are ours (Q2) | plan Q2 |
+| D26 | `confirm_at` is a **probe parameter on the offer and basket reads**, honoured only behind `browsing.estimate.confirm-at-probe`; element 07 already takes the confirmation instant as an input, so no business rule is added and every date golden becomes deterministic (Q3) | plan Q3 |
+| D27 | The PDP quotes the configuration's `default_lane`, which is seeded as **`{DPD, smart}`** (cut-off 18:00) — matching `kup do 18:00` and `free_when: SMART` in the capture and in the offer golden. Element 07's cases name `standard` explicitly and are unchanged (Q4) | plan Q4 |
+| D28 | The offer route **never creates a basket implicitly**: the cold add-to-basket is `GET /baskets` then `PATCH /baskets/{id}/items/{offerId}`, and the basket's D29 auto-create stays the only basket origin (Q5) | plan Q5 |
+| D29 | Open issue [#157](https://github.com/michal-michaluk/ecommerce-eval/issues/157) (`refactor wave 2`) is **absorbed by element 13's nodes** — adapters land next to their value-object packages in the same change, and #157 closes with this plan rather than being done twice (Q6) | plan Q6 |
 
 **D12 unlocks exactly three things** — and costs these, by name: one shared offer model instead of two drifted read shapes (`basket/OfferRecord` vs `offer/OfferSnapshot`); one estimate type that all three slices may name, instead of the estimate calculation trapped inside `basket/`; one HTTP read replacing two fixtures. The bill: `BasketDeliveryEstimateTest` (23 tests), `BasketConfigurationTest:76`, `BasketHandoverTest:233,320`, `BasketContentTest:42,63,121`, `BasketControllerTest:99,106`, 13 `deliveryEstimate` goldens in `docs/specs/basket/prototypes/basket-api.prove.md`, `prove-local.sh:234-235`, and the ArchUnit slice rules that today keep the estimate inside `basket` — `services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:63-140`.
 
@@ -298,10 +304,10 @@ Every row is executable; nothing here is checked by reading.
 | DoD3 | `prove validate prototypes/quoted-eta.prove.md` exits 0 and prints 15 cases; no case shows a line without a date | element 06 |
 | DoD4 | `prove validate prototypes/delivery-estimate.prove.md` exits 0 and prints 20 cases; every absent date carries one of the five reasons | element 07 |
 | DoD5 | `prove explain prototypes/{catalog,search,offer}-api.prove.md --config prototypes/prove.yaml --env local` resolves **5 / 4 / 4** steps with the statuses the element files list | elements 10–12 |
-| DoD6 | `prove explain prototypes/mock-provider.prove.md …` resolves **5** steps, including the out-of-stock offer and the unconfigured country | element 09 |
+| DoD6 | `prove explain prototypes/mock-provider.prove.md …` resolves **8** steps, including the out-of-stock offer, the unconfigured country and the empty query | element 09 |
 | DoD7 | `node verify-storybook.frames.cjs http://localhost:6014 --flow flows.json` prints `QUALITY GATE PASSED` over 9 stories and 4 flows | elements 01–03 |
 | DoD8 | `prove run` against a live service answers every step of DoD4–DoD6 green — **not yet possible**: no mock listens on `8090` until implementation | elements 07, 09–12 |
-| DoD9 | The basket's 13 `deliveryEstimate` goldens are rewritten in the same change that replaces `today+2 … today+4` | element 13 |
+| DoD9 | The basket's 13 `deliveryEstimate` goldens are rewritten in the same change that replaces `today+2 … today+4`, and the basket route accepts the same `confirm_at` probe as the offer route (D26) | element 13 |
 
 DoD8 is the row that keeps this spec honest: the prove documents are authored and statically clean, but
 nothing has executed against a running service yet.
@@ -338,3 +344,26 @@ a decision · the set block deferred to its own spec (Q15) · L2 deferred to the
 basket's 13 `deliveryEstimate` goldens must be rewritten in the same change that replaces the configured
 range (DoD9) · the capture's `1 z 6` and its 1945+47+8+1 = 2001 subcategory sum are recorded as session
 artefacts, not rules.
+
+## Spec Corrections Applied during Plan — 2026-12-03
+
+Answers to the plan session's Q1–Q6 landed as decisions D24–D29; the artifacts that own each fact were
+corrected here, not in `plan.md`.
+
+| # | Correction | Owning artifact | Why |
+| --- | --- | --- | --- |
+| C1 | `items` in the catalog golden is a count, `item_count`; `items[]` stays the result-item array (element 05) | `prototypes/catalog-api.prove.md` step 1 | F1 — one name per fact |
+| C2 | `default_lane` and `default_delivery_zone` added to the configuration's declared shape (they were served by the mock and read by element 07 without being declared) | `08-leg-data.md` §Shape | F2 |
+| C3 | Seeded `default_lane` is `{DPD, smart}` in both the data document and the provider golden | `prototypes/leg-data.prove.md`, `prototypes/mock-provider.prove.md` step 4 | D27 |
+| C4 | Provider gains `GET /catalog/{categoryId}` and `GET /search`, gains `stock{units}` on the offer object, and its gate is 8 steps | `09-mock-provider.md`, `prototypes/mock-provider.prove.md` steps 1–2 and 6–8, DoD6 | D25 |
+| C5 | Provider ownership and runtime stated: one logic-free container on `8090`, deployed as `mock-provider` | `09-mock-provider.md` §"Runtime and owner" | D24 |
+| C6 | `confirm_at` probe parameter on the offer route, with its configuration flag and why a moving golden is not a proof | `12-offer-api.md` step 1 + RULE-4, `prototypes/offer-api.prove.md` step 1 | D26 |
+| C7 | The basket route takes the same probe; DoD9 names it | DoD9 row | D26 |
+| C8 | Implicit basket creation refused by decision, not left open to `plan` | `15-basket-handoff.md` §"The one behaviour a PDP must know" | D28 |
+
+**Recorded, not corrected (harness facts the plan must obey):** `prove validate prototypes/*.prove.md` exits 3
+through `leg-data.prove.md` (`scenario.no_steps`, by design — gates name the eight documents);
+a document's own `**vars:**` outranks `prove.yaml`, so `prove.yaml`'s `8090` is dead for the three route
+documents and the runner must pass `--var base_url` per target; the estimate's fixed range is pinned in
+four places (code, `application.yml:44-47`, `k8s/base/configmap.yaml:41-44`, `prove-local.sh:234-235`),
+not only in the goldens DoD9 names.

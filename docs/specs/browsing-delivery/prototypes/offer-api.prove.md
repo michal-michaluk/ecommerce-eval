@@ -9,7 +9,7 @@ sentence (element 06). One request paints the whole page — no second call for 
 
 ## 1. An offer is answered with its content and its delivery sentence
 
-**HTTP request: GET {{base_url}}/offers/17215270927**
+**HTTP request: GET {{base_url}}/offers/17215270927?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 
 **response:**

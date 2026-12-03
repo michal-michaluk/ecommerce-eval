@@ -36,6 +36,7 @@ Status: 200
   },
   "price": { "current": "85,67", "prior": null, "badge": "SMART" },
   "availability": "available",
+  "stock": { "units": 9 },
   "seller": { "name": "Oficjalny sklep UGREEN", "account_type": "company", "recommends": "99,5" },
   "fulfilment": { "warehouse": "WAW-1", "custom_order": false }
 }
@@ -53,6 +54,7 @@ Status: 200
   "identity": { "offer_number": "OUT-0001", "title": "seeded out-of-stock offer" },
   "price": { "current": "19,99", "prior": null, "badge": null },
   "availability": "outOfStock",
+  "stock": { "units": 0 },
   "seller": { "name": "seeded seller", "account_type": "company", "recommends": null },
   "fulfilment": { "warehouse": "WAW-1", "custom_order": false }
 }
@@ -86,7 +88,7 @@ Status: 200
   "cap": "none",
   "weekend_days": ["SAT", "SUN"],
   "holidays": ["2026-11-11", "2026-12-24", "2026-12-25", "2026-12-26"],
-  "default_lane": { "carrier": "DPD", "service": "standard" },
+  "default_lane": { "carrier": "DPD", "service": "smart" },
   "default_delivery_zone": "PL-domestic",
   "cutoffs": [
     { "warehouse": "WAW-1", "carrier": "DPD", "service": "standard", "time": "17:50" },
@@ -111,4 +113,69 @@ Status: 404
 
 ```json response
 { "code": "NO_CONFIGURATION", "country": "XX" }
+```
+
+## 6. A category is answered as a set the listing renders
+
+**HTTP request: GET {{base_url}}/catalog/elektronika?page=1&sort=relevance**
+
+**response:**
+Status: 200
+
+```json response
+{
+  "query": null,
+  "total": 2000,
+  "page": 1,
+  "sort": "relevance",
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
+  "items": [
+    { "offer_number": "17215270927", "title": "UGREEN Hub Adapter Stacja Revodok USB-C", "price": "85,67", "availability": "available" },
+    { "offer_number": "15817326864", "title": "UGREEN Nexode Air 65W szara", "price": "97,93", "availability": "available" }
+  ]
+}
+```
+
+## 7. A query is answered as a set and echoes the query
+
+**HTTP request: GET {{base_url}}/search?q=iPhone+charger&stan=nowe**
+
+**response:**
+Status: 200
+
+```json response
+{
+  "query": "iPhone charger",
+  "total": 1916,
+  "page": 1,
+  "sort": "relevance",
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
+  "items": [
+    { "offer_number": "17215270927", "title": "UGREEN Hub Adapter Stacja Revodok USB-C", "price": "85,67", "availability": "available" }
+  ]
+}
+```
+
+## 8. A query with no result is an answer, not a refusal
+
+**HTTP request: GET {{base_url}}/search?q=iPhone+charger&stan=odnowione**
+
+**response:**
+Status: 200
+
+```json response
+{
+  "query": "iPhone charger",
+  "total": 0,
+  "page": 1,
+  "sort": "relevance",
+  "facets": [],
+  "items": []
+}
 ```
