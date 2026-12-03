@@ -316,3 +316,25 @@ No material states a baseline, so every target is a hypothesis with "baseline ab
 | DoV2 | Every absent date names a reason, so support stops guessing | baseline absent |
 | DoV3 | The PDP shows price and delivery from one read, not two | baseline absent |
 | DoV4 | Promise accuracy becomes measurable (`on-time rate per promise offset`, `inputs-and-data-sources.md:57`) once real orders exist | not measurable in this increment |
+
+## Session concluded — 2026-12-03
+
+**Accepted.** The specification is complete and closed; nothing in it is implemented.
+
+| Exit state | |
+| --- | --- |
+| Session ticket | [#167](https://github.com/michal-michaluk/ecommerce-eval/issues/167) closed **done** |
+| Element issues | #168–#182, one per element, parent #167 |
+| Estimate implementation | [#71](https://github.com/michal-michaluk/ecommerce-eval/issues/71) stays open — it is the code, not this spec |
+| Folder | committed `aec276b` on `feat/browsing-delivery-spec`; PR [#183](https://github.com/michal-michaluk/ecommerce-eval/pull/183) → `main` |
+| Servers | board (4479) and gallery (6014) stopped at close; board file flushed with 48 elements |
+
+**What is proven, and how:** DoD1–DoD7 are commands and they pass. **DoD8 does not pass and cannot yet** —
+`prove run` has never executed against a running service, because no mock listens on `8090` until
+implementation. **DoV1–DoV4 carry no baseline**, so no value claim is made.
+
+**Carried into implementation, stated rather than forgotten:** D17 assumed as **p50** because "cool" is not
+a decision · the set block deferred to its own spec (Q15) · L2 deferred to the order slices (D14) · the
+basket's 13 `deliveryEstimate` goldens must be rewritten in the same change that replaces the configured
+range (DoD9) · the capture's `1 z 6` and its 1945+47+8+1 = 2001 subcategory sum are recorded as session
+artefacts, not rules.
