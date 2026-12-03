@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * absent instead of becoming a fabricated value (RULE-6 is the record itself).
  *
  * <p>{@link OfferContent} is built by the provider's adapter, never by a client, so a forbidden combination is refused with
- * {@link IllegalArgumentException} — the same choice {@link OfferSnapshot} and {@link OfferRecord} make — and never with the
+ * {@link IllegalArgumentException} — the same choice {@link OfferRecord} makes — and never with the
  * service's {@code ShoppingException}, which exists for values a caller supplied (Money D48).
  */
 class OfferContentTest {

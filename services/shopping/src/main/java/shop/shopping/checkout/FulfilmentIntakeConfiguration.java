@@ -8,8 +8,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Element 12's wiring, in the shape {@link PaymentConfirmationConfiguration} and {@link OfferSnapshotReadConfiguration} already
- * have: the deployment's {@code checkout.fulfilment.*} block binds into a {@code @ConfigurationProperties} record and the adapter
+ * Element 12's wiring, in the shape {@link PaymentConfirmationConfiguration} already has: the deployment's {@code checkout.fulfilment.*} block binds into a {@code @ConfigurationProperties} record and the adapter
  * reads it, so no model type of this slice carries a framework annotation (D3, D46).
  *
  * <p>There is no {@code @Bean} here on purpose. A wiring class is model to the executable architecture, so a bean method naming

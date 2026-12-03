@@ -21,11 +21,18 @@ import shop.shopping.money.Money;
  * them and blocks nothing. A {@code repriced} line therefore always carries both, because only an answering read can state a price
  * in the handover's currency — the caller's blocked set fails closed should such a line ever arrive without them.
  *
+ * <p><strong>{@code productNumber} is the offer's number.</strong> Element 14's port named a separate catalogue identifier (D39) and
+ * the shared model carries none — {@code offer/OfferIdentity} states the number, the title, the brand, the condition and the
+ * breadcrumb — so the number the read answered about is what fulfilment's line receives, and it equals {@code offerId} on every
+ * line. A second member would have to be invented here, and one offer described twice is the drift element 13 RULE-1 removes; the
+ * record keeps the member because element 12's order line requires one.
+ *
  * <p>{@code productValue} is never derived from these rows (RULE-1): the sum is the sum of the line totals, so a row that reports
  * a discount beside its price is reported and never re-subtracted (element 04 RULE-8, D5).
  *
- * @param offerId       the offer the handover selected — the identity a snapshot is matched on
- * @param productNumber the catalogue's product identifier, absent when the read did not answer (D39)
+ * @param offerId       the offer the handover selected — the identity an answer is matched on
+ * @param productNumber the read's identity for the offer, which the shared model states as its number and no further; absent when
+ *                      the read did not answer
  * @param name          the catalogue's title, absent when the read did not answer
  * @param seller        the seller the shipment is grouped by, which the handover always states (element 08 §Inputs)
  * @param quantity      how many units the handover selected
@@ -64,10 +71,10 @@ record RepricedLine(
      * RULE-8).
      *
      * <p>Three states and no fourth (element 08 B-1…B-4, RULE-2): {@link #repriced} is the read that answered in the handover's
-     * currency, so the snapshot's pair replaced the handover's; {@link #stale} is the answer that could not be used — a failed read
-     * ({@code currentPrice}, {@code discount} and {@code readAt} absent together, D52) or an answer in another currency — so the
-     * handover's pair is kept and nothing moves; {@link #unavailable} is the offer that is not for sale, an explicit removal or an
-     * id a successful answer omitted (element 14 §Port), so the line contributes {@code 0} and blocks the order (RULE-4).
+     * currency, so the read's price replaced the handover's; {@link #stale} is the answer that could not be used — a read that
+     * obtained nothing usable (element 08 B-2, D52) or a price in another currency (B-3) — so the handover's pair is kept and
+     * nothing moves; {@link #unavailable} is the offer that is not for sale, an explicit removal or an id nothing answered about
+     * (B-4), so the line contributes {@code 0} and blocks the order (RULE-4).
      *
      * <p>The state carries the staleness, the blocked set carries the consequence: a {@code stale} line blocks only when the read
      * left no {@code productNumber}/{@code name} to compose an order line from (RULE-3), which an answer in another currency did

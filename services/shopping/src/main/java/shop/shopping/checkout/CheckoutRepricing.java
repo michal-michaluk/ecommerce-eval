@@ -6,11 +6,12 @@ import java.util.Map;
 import java.util.Objects;
 
 import shop.shopping.delivery.DeliveryMethod;
-import shop.shopping.offer.Availability;
 import shop.shopping.handover.Handover;
 import shop.shopping.money.Money;
 import shop.shopping.money.Totals;
-import shop.shopping.offer.OfferSnapshot;
+import shop.shopping.offer.ItemAvailability;
+import shop.shopping.offer.OfferContent;
+import shop.shopping.offer.OfferUnreadable;
 
 /**
  * Element 08: the re-pricing of an accepted handover against the offer read — a pure, stateless calculation that stores nothing,
@@ -23,12 +24,19 @@ import shop.shopping.offer.OfferSnapshot;
  * reserved.
  *
  * <p><strong>The three answers per line, and no fourth.</strong> A read stating a price in the handover's currency is
- * {@link RepricedLine.State#repriced} and its pair replaces the handover's (B-1); a read that states no price — which is what a
- * failed read does, D52 — or states one in another currency is {@link RepricedLine.State#stale} and the handover's pair is kept,
- * so a price that could not be read is never reported as a change and nothing is converted (B-2, B-3, RULE-3); an offer that is not
- * for sale — an explicit {@code removed} answer or an id the answer omitted — is {@link RepricedLine.State#unavailable}, contributes
- * {@code 0} and blocks the order (B-4, RULE-4). An {@code outOfStock} answer still states a price, so that row is re-priced and the
- * stock stays element 09's question.
+ * {@link RepricedLine.State#repriced} and its price replaces the handover's (B-1); a read that states no usable price — an
+ * unpriced offer, an amount in another currency, or a read that failed for any reason — is {@link RepricedLine.State#stale} and
+ * the handover's pair is kept, so a price that could not be read is never reported as a change and nothing is converted (B-2,
+ * B-3, RULE-3); an offer that is not for sale — an explicit {@code unavailable} content or an id the read answered nothing about —
+ * is {@link RepricedLine.State#unavailable}, contributes {@code 0} and blocks the order (B-4, RULE-4). An {@code outOfStock}
+ * answer still states a price, so that row is re-priced and the stock stays element 09's question.
+ *
+ * <p><strong>Two failures, one line.</strong> The shared read's {@link OfferUnreadable} keeps its two reasons for the operator, and
+ * both land on the same line state, because element 08 draws the boundary on what the customer may do next and not on which side
+ * failed: a read that obtained nothing usable is B-2 — timeout, {@code 5xx}, {@code 401}/{@code 403}, an unreadable body — so the
+ * handover's pair stands, nothing moves, and the absent identifiers block the order (D52, element 14 §Failure, DoD31). Only
+ * {@code removed} — an id nothing answered about, or a content stating {@code unavailable} — is {@code unavailable}, which is
+ * B-4.
  *
  * <p><strong>The money.</strong> Every amount is a {@link Money} in the handover's one currency and every step is integer
  * arithmetic in fine units: {@code productValue} is the sum of the line totals and is never re-derived from a price minus a
@@ -38,10 +46,10 @@ import shop.shopping.offer.OfferSnapshot;
  * is drawn last as {@code round(total) − round(productValue)} (RULE-7) — so the three amounts are exposed exactly as computed.
  *
  * <p><strong>The blocked set.</strong> {@link Repricing#blocked()} carries the offer ids of the {@code unavailable} lines and of
- * the lines the read left without a {@code productNumber}/{@code name} — in practice the {@code stale} row of a failed read — which
- * is the one guard condition element 10 C5 raises to {@code OFFER_DETAILS_MISSING} (RULE-3, RULE-4, Recommendation 2). A
- * {@code repriced} row always states both identifiers, because only an answering read can state a price in the handover's currency
- * (element 14 §Port), so that branch cannot block; it is checked anyway rather than assumed, so an uncomposable line never passes.
+ * the lines the read left without an identifier — in practice the {@code stale} row of a failed read — which is the one guard
+ * condition element 10 C5 raises to {@code OFFER_DETAILS_MISSING} (RULE-3, RULE-4, Recommendation 2). A {@code repriced} row always
+ * states both identifiers, because only an answering read can state a price in the handover's currency (element 14 §Port), so that
+ * branch cannot block; it is checked anyway rather than assumed, so an uncomposable line never passes.
  */
 final class CheckoutRepricing {
 
@@ -52,13 +60,13 @@ final class CheckoutRepricing {
      * Re-prices one handover.
      *
      * @param handover     the accepted payload — its rows, its totals and its one currency (RULE-1)
-     * @param offerReads   one answer per offer the read answered about; an id left out of it is {@code removed} (element 14 §Port)
+     * @param offerReads   one answer per offer that was read; an id left out of it is {@code removed} (element 14 §Port)
      * @param chosenMethod the method the customer chose, absent while none is chosen — then the handover's delivery rate stands
      * @return the per-line answers, the four repriced totals, the three differences and the ids that block the order
      */
-    static Repricing reprice(Handover handover, List<OfferSnapshot> offerReads, DeliveryMethod chosenMethod) {
+    static Repricing reprice(Handover handover, List<OfferAnswer> offerReads, DeliveryMethod chosenMethod) {
         Objects.requireNonNull(handover, "handover");
-        Map<String, OfferSnapshot> reads = byOffer(offerReads);
+        Map<String, OfferAnswer> reads = byOffer(offerReads);
         List<RepricedLine> lines = handover.selection().stream()
                 .map(line -> repricedLineOf(line, reads.get(line.offerId()), handover.currency()))
                 .toList();
@@ -66,36 +74,72 @@ final class CheckoutRepricing {
         return new Repricing(lines, totals, differenceOf(totals, handover.totals()), blockedOf(lines));
     }
 
-    private static RepricedLine repricedLineOf(Handover.Line line, OfferSnapshot read, String currency) {
-        if (read == null || read.availability().reason() == Availability.Reason.removedFromOffer) {
+    private static RepricedLine repricedLineOf(Handover.Line line, OfferAnswer read, String currency) {
+        if (read == null || read.absent()) {
             return unavailable(line, currency);
         }
-        if (isNotUsable(read, currency)) {
-            return stale(line, read);
+        if (read.failed()) {
+            return stale(line);
         }
-        return repriced(line, read);
+        return lineOf(line, read.content(), currency);
     }
 
-    /** A failed read states no price (D52) and an answer in another currency is never converted, so neither may be used. */
-    private static boolean isNotUsable(OfferSnapshot read, String currency) {
-        return read.currentPrice() == null || !read.currentPrice().currency().equals(currency);
+    private static RepricedLine lineOf(Handover.Line line, OfferContent content, String currency) {
+        if (content.availability() == ItemAvailability.unavailable) {
+            return unavailable(line, currency);
+        }
+        return isNotUsable(content, currency) ? stale(line, content) : repriced(line, content);
     }
 
-    private static RepricedLine repriced(Handover.Line line, OfferSnapshot read) {
-        return new RepricedLine(line.offerId(), read.productNumber(), read.name(), line.seller(), line.quantity(),
-                line.currentPrice(), read.currentPrice(), read.discount(), read.currentPrice().times(line.quantity()),
-                RepricedLine.State.repriced);
+    /** An unpriced offer states no amount (element 04) and an answer in another currency is never converted — neither is usable. */
+    private static boolean isNotUsable(OfferContent content, String currency) {
+        return content.price() == null
+                || content.price().current() == null
+                || !content.price().current().currency().equals(currency);
     }
 
-    private static RepricedLine stale(Handover.Line line, OfferSnapshot read) {
-        return new RepricedLine(line.offerId(), read.productNumber(), read.name(), line.seller(), line.quantity(),
-                line.currentPrice(), line.currentPrice(), line.discount(), line.lineTotal(), RepricedLine.State.stale);
+    private static RepricedLine repriced(Handover.Line line, OfferContent content) {
+        Money current = content.price().current();
+        return new RepricedLine(line.offerId(), productNumberOf(content), content.identity().title(), line.seller(),
+                line.quantity(), line.currentPrice(), current, noDiscount(current.currency()),
+                current.times(line.quantity()), RepricedLine.State.repriced);
+    }
+
+    /** The read answered so the identifiers are stated, but its price cannot be used: the handover's pair stands. */
+    private static RepricedLine stale(Handover.Line line, OfferContent content) {
+        return new RepricedLine(line.offerId(), productNumberOf(content), content.identity().title(), line.seller(),
+                line.quantity(), line.currentPrice(), line.currentPrice(), line.discount(), line.lineTotal(),
+                RepricedLine.State.stale);
+    }
+
+    /** A read that failed states no identifier and no price, so the line keeps the handover's pair and blocks the order. */
+    private static RepricedLine stale(Handover.Line line) {
+        return new RepricedLine(line.offerId(), null, null, line.seller(), line.quantity(), line.currentPrice(),
+                line.currentPrice(), line.discount(), line.lineTotal(), RepricedLine.State.stale);
     }
 
     private static RepricedLine unavailable(Handover.Line line, String currency) {
         return new RepricedLine(line.offerId(), null, null, line.seller(), line.quantity(),
                 line.currentPrice(), line.currentPrice(), line.discount(), Money.zero(currency),
                 RepricedLine.State.unavailable);
+    }
+
+    /**
+     * The catalogue's identifier for the line, which fulfilment's own line requires — and the offer's number, because that is the
+     * only identity element 04's model states. Element 14's own port named a separate {@code productNumber} (D39); the shared model
+     * carries none, and inventing one here would be a second model of the same offer (element 13 RULE-1).
+     */
+    private static String productNumberOf(OfferContent content) {
+        return content.identity().offerNumber();
+    }
+
+    /**
+     * The discount reported beside a read price. Element 04's {@code price} states a current amount, a prior one and a badge and no
+     * flattened discount, so an answered read reports none: {@code 0,00 zł} of kind {@code discount} is what element 08's discount
+     * line says when the provider states no discount, and {@code discountValue} still passes the handover's own through (D5).
+     */
+    private static Money noDiscount(String currency) {
+        return Money.zero(currency, Money.Kind.discount);
     }
 
     private static Totals totalsOf(Handover handover, List<RepricedLine> lines, DeliveryMethod chosenMethod) {
@@ -123,9 +167,9 @@ final class CheckoutRepricing {
                 || line.name() == null;
     }
 
-    private static Map<String, OfferSnapshot> byOffer(List<OfferSnapshot> offerReads) {
-        Map<String, OfferSnapshot> reads = new LinkedHashMap<>();
-        for (OfferSnapshot read : Objects.requireNonNull(offerReads, "offerReads")) {
+    private static Map<String, OfferAnswer> byOffer(List<OfferAnswer> offerReads) {
+        Map<String, OfferAnswer> reads = new LinkedHashMap<>();
+        for (OfferAnswer read : Objects.requireNonNull(offerReads, "offerReads")) {
             if (read == null) {
                 throw new IllegalArgumentException("a read answers about an offer that is absent");
             }

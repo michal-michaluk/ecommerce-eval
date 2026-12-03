@@ -8,8 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Element 09's wiring, in the shape {@link PaymentConfirmationConfiguration} and {@link OfferSnapshotReadConfiguration} already
- * have: the deployment's block binds into a {@code @ConfigurationProperties} record and the policy is built from it here, so no
+ * Element 09's wiring, in the shape {@link PaymentConfirmationConfiguration} already has: the deployment's block binds into a {@code @ConfigurationProperties} record and the policy is built from it here, so no
  * model type of this slice carries a framework annotation (D3, D4).
  *
  * <p>What it decides is only whether a method is excluded and nothing else: the rules are {@link FixtureDeliveryMethodsPolicy}'s,

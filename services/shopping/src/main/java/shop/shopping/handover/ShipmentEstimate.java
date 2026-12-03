@@ -22,7 +22,7 @@ import shop.shopping.delivery.EstimateReason;
  * JSON beside the checkout, where a sealed component is neither read nor written. {@link #of} is the one translation from the
  * calculation's answer into that shape, so no caller flattens it a second way.
  *
- * <p>It lives in {@code handover/} for the reason {@link shop.shopping.delivery.Estimate} did: it is part of the payload the basket
+ * <p>It lives in {@code handover/} for the reason element 05's estimate did: it is part of the payload the basket
  * composes and the checkout slice may read, so it must live in a shared model package and no slice type may cross
  * ({@code structure.concept-package-value-objects-only}). The basket renders it and the handover carries it — one shape for both, so a
  * date the screen shows cannot disagree with a date the checkout receives.

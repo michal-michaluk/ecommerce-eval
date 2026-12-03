@@ -7,8 +7,8 @@ import shop.shopping.order.Order;
  * Element 12 §Port: the handover of the finished order to fulfilment — the crossing that makes the purchase a company
  * obligation, declared here and answered by {@link FulfilmentOrderIntakeClient} beside it.
  *
- * <p>It is this slice's own secondary port, package-private for the same reason {@link OfferSnapshotRead} and
- * {@link PaymentConfirmations} are (D57): the checkout declares what it needs and this slice provides it, so nothing outside
+ * <p>It is this slice's own secondary port, package-private for the same reason {@link PaymentConfirmations} and
+ * {@link CustomerData} are (D57): the checkout declares what it needs and this slice provides it, so nothing outside
  * {@code shop.shopping.checkout} may name it and no other context gains a contract it never signed. The far side is real and
  * deployed, so this increment builds the port <strong>and</strong> its HTTP adapter (element 12 §Increment).
  *

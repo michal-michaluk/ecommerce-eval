@@ -22,6 +22,11 @@ package shop.shopping.browsing;
  * body travels on it: the status is named in the message as the number an operator reads in a log, and {@link #reason()} is the
  * only value a caller matches.
  *
+ * <p><strong>It stops at this package's edge.</strong> It is the transport's failure and the two reads that are this slice's own
+ * throw it; the offer read does not, because its port is shared: {@link ProviderOfferClient} translates both reasons into
+ * {@link shop.shopping.offer.OfferUnreadable}, which is the failure {@code offer/OfferContentRead} declares and the one a consumer
+ * of another slice catches without naming {@code browsing} (element 13 RULE-2).
+ *
  * <p>It is unchecked because it is not a recovery point: no adapter catches it, and no read re-tries inside the request.
  */
 class ProviderUnreadable extends RuntimeException {

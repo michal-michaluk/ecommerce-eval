@@ -71,10 +71,8 @@ checkout:
   payment:
     method-code: "${SHOPPING_CHECKOUT_PAYMENT_METHOD_CODE:PAY_DEFERRED}"
     fault: "${SHOPPING_CHECKOUT_PAYMENT_FAULT:none}"
-  # Element 14's fixture read (D46): `none`, `price-changed` (a re-read that moves the total, i.e. the input `422 PRICE_CHANGED`
-  # is decided on) or `unavailable` (a failed read: every requested id unavailable, no exception leaving the adapter).
-  catalogue:
-    fault: "${SHOPPING_CHECKOUT_CATALOGUE_FAULT:none}"
+  # Element 14's read is the shared `offer/OfferContentRead`, answered by `browsing`'s provider adapter, so this slice states no
+  # catalogue block of its own: every fault profile lives in `browsing.provider.fault` (element 09 §Contract, element 13 change 3).
   # Element 13's fixture (D46): `none` or `unavailable`, the latter answering `CRM_UNAVAILABLE` on all three operations. The CRM
   # holds no veto — every failure is a log line and a degraded display (D11, D14).
   crm:

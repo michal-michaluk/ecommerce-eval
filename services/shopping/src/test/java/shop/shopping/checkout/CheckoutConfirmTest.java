@@ -129,7 +129,7 @@ class CheckoutConfirmTest {
             assertThat(reported.orderHash()).isEqualTo(orderHash);
             assertThat(reported.total().amount()).isEqualTo(114880);
             assertThat(reported.lines()).singleElement()
-                    .satisfies(line -> assertThat(line.productNumber()).isEqualTo("75423"));
+                    .satisfies(line -> assertThat(line.productNumber()).isEqualTo(FIRST_OFFER));
         });
         assertThat(payments.requests()).singleElement()
                 .satisfies(request -> assertThat(request.amount()).isEqualTo(114880));

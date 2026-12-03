@@ -9,7 +9,7 @@ import shop.shopping.order.OrderedOrder;
  * order to — three operations and no fourth, the names fixed by the board and nothing else about them (D11).
  *
  * <p>Package-private on purpose, the same shape and the same reasoning as {@link PaymentConfirmations} and
- * {@link OfferSnapshotRead}: this slice declares the port and an adapter in this slice implements it, so nothing outside
+ * {@link OrderIntake}: this slice declares the port and an adapter in this slice implements it, so nothing outside
  * {@code shop.shopping.checkout} may name it and no other context gains a contract it never signed. It is a <em>secondary
  * port</em>, not a contract port — the {@link FixtureCustomerData} behind it is replaced by a CRM client without this interface
  * moving, which is the whole point of the port (D11).

@@ -6,7 +6,8 @@ import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.stereotype.Component;
 
-import shop.shopping.browsing.ProviderUnreadable.Reason;
+import shop.shopping.offer.OfferUnreadable;
+import shop.shopping.offer.OfferUnreadable.Reason;
 import shop.shopping.money.Money;
 import shop.shopping.offer.ItemAvailability;
 import shop.shopping.offer.OfferBrand;
@@ -35,8 +36,10 @@ import shop.shopping.offer.OfferVariants;
  *
  * <p><strong>Two refusals, two answers.</strong> An offer the provider does not hold is {@code 404 OFFER_NOT_FOUND} and becomes an
  * empty {@link Optional}, which is the absence the port declares; anything the adapter cannot read — another status, another code,
- * a property element 04 does not model, a body with no identity or no availability — becomes {@link ProviderUnreadable}. A failed
- * read is never an empty answer, because absence is a claim the provider did not make.
+ * a property element 04 does not model, a body with no identity or no availability — becomes {@link OfferUnreadable}. A failed
+ * read is never an empty answer, because absence is a claim the provider did not make. This adapter is the one place the
+ * transport's own {@link ProviderUnreadable} is translated into the failure the port declares, so a consumer of
+ * {@link OfferContentRead} catches one type and names no slice.
  *
  * <p><strong>What is not mapped.</strong> Element 04 names five further provider sections — {@code media}, {@code parameters},
  * {@code ratings}, {@code other_sellers}, {@code returns} — and the two bought counters, and no golden in element 09 states a
@@ -63,6 +66,12 @@ final class ProviderOfferClient implements OfferContentRead {
     /**
      * The amount {@link ProviderFault#priceChanged} answers for every offer it reads: {@code 101,89 zł} against the
      * {@code 85,67 zł} of the golden, which is the move checkout's {@code 422 PRICE_CHANGED} is decided on (checkout D46).
+     *
+     * <p><strong>One amount, every offer</strong> — this profile cannot express a per-offer move, and checkout's DoD42 observes one
+     * ({@code OF-1001} up by {@code 2000}, everything else unchanged). A second offer therefore moves by whatever the gap between
+     * its own amount and this one is, which the run that applies the profile must state: either the fault gains a per-offer target
+     * or DoD42's difference is restated. Recorded by element 13 change 3, which moved the profile here from the retired checkout
+     * fixture; this adapter owns the fault and its owner decides.
      */
     static final String MOVED_PRICE = "101,89";
 
@@ -81,8 +90,20 @@ final class ProviderOfferClient implements OfferContentRead {
             throw new IllegalArgumentException("a read names no offer, got " + offerNumber);
         }
         String route = OFFERS + ProviderHttpClient.encoded(offerNumber);
-        return provider.answered(route, OFFER_NOT_FOUND)
-                .map(body -> contentOf(provider.mapped(body, Answer.class)));
+        try {
+            return provider.answered(route, OFFER_NOT_FOUND)
+                    .map(body -> contentOf(provider.mapped(body, Answer.class)));
+        } catch (ProviderUnreadable unreadable) {
+            throw new OfferUnreadable(reasonOf(unreadable.reason()), unreadable.getMessage(), unreadable);
+        }
+    }
+
+    /** The transport's two reasons said in the shared failure's words — the port answers its own type, never a slice's. */
+    private static Reason reasonOf(ProviderUnreadable.Reason reason) {
+        return switch (reason) {
+            case refused -> Reason.refused;
+            case unanswered -> Reason.unanswered;
+        };
     }
 
     private OfferContent contentOf(Answer answer) {
@@ -93,7 +114,7 @@ final class ProviderOfferClient implements OfferContentRead {
 
     private static OfferIdentity identityOf(Identity stated) {
         if (stated == null) {
-            throw new ProviderUnreadable(Reason.refused, "the offer answer states no identity");
+            throw new OfferUnreadable(Reason.refused, "the offer answer states no identity");
         }
         return new OfferIdentity(stated.offerNumber(), stated.title(), brandOf(stated.brand()),
                 conditionOf(stated.condition()), stated.breadcrumb());
@@ -110,7 +131,7 @@ final class ProviderOfferClient implements OfferContentRead {
             case NEW -> OfferIdentity.Condition.newCondition;
             case USED -> OfferIdentity.Condition.usedCondition;
             case REFURBISHED -> OfferIdentity.Condition.refurbishedCondition;
-            default -> throw new ProviderUnreadable(Reason.refused, "the provider states the condition " + stated
+            default -> throw new OfferUnreadable(Reason.refused, "the provider states the condition " + stated
                     + ", which is none of new, used, refurbished");
         };
     }
@@ -144,14 +165,14 @@ final class ProviderOfferClient implements OfferContentRead {
 
     /** RULE-1 and RULE-4: no state, no page and no hand-off decision, so an offer without one is a body this read does not model. */
     private static ItemAvailability availabilityOf(ItemAvailability stated) {
-        return ProviderUnreadable.required(stated, "availability");
+        return OfferUnreadable.required(stated, "availability");
     }
 
     private static OfferStock stockOf(Stock stated) {
         if (stated == null) {
             return null;
         }
-        return new OfferStock(ProviderUnreadable.required(stated.units(), "stock units"));
+        return new OfferStock(OfferUnreadable.required(stated.units(), "stock units"));
     }
 
     private static OfferSeller sellerOf(Seller stated) {
@@ -164,7 +185,7 @@ final class ProviderOfferClient implements OfferContentRead {
             case "" -> null;
             case COMPANY -> OfferSeller.AccountType.company;
             case PRIVATE -> OfferSeller.AccountType.privateSeller;
-            default -> throw new ProviderUnreadable(Reason.refused, "the provider states the seller account type " + stated
+            default -> throw new OfferUnreadable(Reason.refused, "the provider states the seller account type " + stated
                     + ", which is neither company nor private");
         };
     }

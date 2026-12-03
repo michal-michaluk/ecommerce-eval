@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,13 @@ import shop.shopping.customer.CustomerProfile;
 import shop.shopping.delivery.MethodRequest;
 import shop.shopping.delivery.MethodVerdicts;
 import shop.shopping.offer.Availability;
-import shop.shopping.offer.OfferSnapshot;
+import shop.shopping.offer.ItemAvailability;
+import shop.shopping.offer.OfferContentFixture;
+import shop.shopping.offer.OfferContent;
+import shop.shopping.offer.OfferContentRead;
+import shop.shopping.offer.OfferPrice;
+import shop.shopping.offer.OfferUnreadable;
+import shop.shopping.offer.OfferVariants;
 import shop.shopping.order.ArchivedBasket;
 import shop.shopping.order.BasketArchive;
 import shop.shopping.handover.Handover;
@@ -164,63 +171,46 @@ public class CheckoutApiFixture {
             crm().forget();
         }
 
-        /** Element 14's read: the two shipped offers, each at a price a test can move (D31, element 08 B-1). */
-        static class Offers implements OfferSnapshotRead {
+        /** The shared offer read: the two shipped offers, each at a price a test can move (D31, element 08 B-1). */
+        static class Offers implements OfferContentRead {
 
             private final Map<String, Long> prices = new LinkedHashMap<>(Map.of(FIRST_OFFER, 99890L, SECOND_OFFER, 64990L));
 
             private final Map<String, String> names = Map.of(FIRST_OFFER, "LEGO Star Wars X-Wing", SECOND_OFFER,
                     "LEGO Sokół Millennium");
 
-            private final Map<String, String> productNumbers = Map.of(FIRST_OFFER, "75423", SECOND_OFFER, "75375");
-
-            private final List<List<String>> reads = new CopyOnWriteArrayList<>();
-
             private volatile boolean failing;
 
             @Override
-            public List<OfferSnapshot> read(List<String> offerIds) {
-                reads.add(List.copyOf(offerIds));
-                return failing ? unreadable(offerIds) : answered(offerIds);
+            public Optional<OfferContent> read(String offerNumber) {
+                if (failing) {
+                    throw new OfferUnreadable(OfferUnreadable.Reason.unanswered,
+                            "the provider never answers GET /offers/" + offerNumber);
+                }
+                return Optional.ofNullable(prices.get(offerNumber)).map(price -> contentOf(offerNumber, price));
             }
 
             void sells(String offerId, long price) {
                 prices.put(offerId, price);
             }
 
-            /** A read that failed: every requested offer {@code unreadable}, no price, no identifiers (element 14 §Failure, D52). */
+            /** A read that failed: the provider never answers, so no price and no identifier reach the line (D52). */
             void doesNotAnswer() {
                 failing = true;
             }
 
-            /** The shipped seeds, an answering read and no recorded call — the state every test starts from. */
+            /** The shipped seeds and an answering read — the state every test starts from. */
             void forget() {
                 prices.put(FIRST_OFFER, 99890L);
                 prices.put(SECOND_OFFER, 64990L);
                 failing = false;
-                reads.clear();
             }
 
-            private List<OfferSnapshot> answered(List<String> offerIds) {
-                return offerIds.stream().filter(prices::containsKey).map(this::snapshotOf).toList();
-            }
-
-            private static List<OfferSnapshot> unreadable(List<String> offerIds) {
-                return offerIds.stream()
-                        .map(offerId -> new OfferSnapshot(offerId, null, null, null, null,
-                                Availability.unreadable(), null))
-                        .toList();
-            }
-
-            List<List<String>> reads() {
-                return List.copyOf(reads);
-            }
-
-            private OfferSnapshot snapshotOf(String offerId) {
-                long price = prices.get(offerId);
-                return new OfferSnapshot(offerId, productNumbers.get(offerId), names.get(offerId),
-                        new Money(price, MoneyFixture.PLN), Money.zero(MoneyFixture.PLN, Money.Kind.discount),
-                        Availability.available(), READ_AT);
+            private OfferContent contentOf(String offerNumber, long price) {
+                return new OfferContent(OfferContentFixture.aSparseIdentity(offerNumber, names.get(offerNumber)),
+                        OfferVariants.singleVariant(), new OfferPrice(new Money(price, MoneyFixture.PLN), null, null),
+                        ItemAvailability.available, null, null, null, List.of(), List.of(), null, null, null, null,
+                        null);
             }
         }
 

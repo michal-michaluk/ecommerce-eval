@@ -31,5 +31,5 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           env:
-            - name: SHOPPING_CHECKOUT_CATALOGUE_FAULT
+            - name: BROWSING_PROVIDER_FAULT
               value: unavailable

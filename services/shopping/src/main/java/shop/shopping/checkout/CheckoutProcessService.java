@@ -29,6 +29,8 @@ import shop.shopping.order.Order;
 import shop.shopping.order.OrderLocation;
 import shop.shopping.order.OrderedLine;
 import shop.shopping.order.OrderedOrder;
+import shop.shopping.offer.OfferContentRead;
+import shop.shopping.offer.OfferUnreadable;
 import shop.shopping.payment.PaymentConfirmation;
 import shop.shopping.payment.PaymentRequest;
 
@@ -40,8 +42,8 @@ import shop.shopping.payment.PaymentRequest;
  * handover's, taken from the basket aggregate (D68); a mismatch answers {@code 404 CHECKOUT_NOT_FOUND} carrying the
  * {@code basketId} and never a {@code 403}, which would confirm that the basket exists (element 11 §Ownership).
  *
- * <p><strong>The read re-prices nothing it can store.</strong> Element 14 is asked once per answer and element 08 replaces the
- * handover's prices, so the four totals are the checkout's own and the difference is reported beside them (D31, D16). Element 10's
+ * <p><strong>The read re-prices nothing it can store.</strong> Element 14 is asked once per selected offer and element 08 replaces
+ * the handover's prices, so the four totals are the checkout's own and the difference is reported beside them (D31, D16). Element 10's
  * verdict is recomputed on every read while {@code open} and is never stored (D27, DoD28); once an order exists the read answers
  * {@code ready: true} with both lists empty because the guard already let that content freeze, and re-consulting it could only
  * invent a refusal about an order that exists (element 11 §1, D27). {@code deliveryOptions[]} and the read-only delivery render
@@ -80,7 +82,7 @@ import shop.shopping.payment.PaymentRequest;
 class CheckoutProcessService {
 
     private final CheckoutProcessRepository checkouts;
-    private final OfferSnapshotRead offers;
+    private final OfferContentRead offers;
     private final DeliveryMethods deliveryMethods;
     private final DeliveryMethodsPolicy policies;
     private final PaymentConfirmations payments;
@@ -90,7 +92,7 @@ class CheckoutProcessService {
     private final LastRecipientStore lastRecipients;
     private final Clock clock;
 
-    CheckoutProcessService(CheckoutProcessRepository checkouts, OfferSnapshotRead offers,
+    CheckoutProcessService(CheckoutProcessRepository checkouts, OfferContentRead offers,
             DeliveryMethods deliveryMethods, DeliveryMethodsPolicy policies, PaymentConfirmations payments,
             OrderIntake fulfilment, BasketArchive baskets, CustomerData customers, LastRecipientStore lastRecipients,
             Clock clock) {
@@ -239,10 +241,36 @@ class CheckoutProcessService {
 
     private Repriced repriced(CheckoutProcess checkout) {
         Handover handover = checkout.handover();
-        Repricing repricing = CheckoutRepricing.reprice(handover, offers.read(offerIdsOf(handover)),
+        Repricing repricing = CheckoutRepricing.reprice(handover, answersOf(handover),
                 chargedFor(checkout.delivery()));
         return new Repriced(repricing, policies.decide(
                 MethodRequest.of(deliveryMethods.methods(), handover, requestedOf(checkout.delivery()))));
+    }
+
+    /**
+     * Element 14's read, one call per selected offer: the shared port answers one offer at a time, so a batch is as many calls as
+     * it has rows (element 14 §Port).
+     *
+     * @param handover the accepted payload, whose rows name the offers
+     * @return one answer per row, in the handover's order
+     */
+    private List<OfferAnswer> answersOf(Handover handover) {
+        return handover.selection().stream().map(line -> answerOf(line.offerId())).toList();
+    }
+
+    /**
+     * One read, and the one place this slice catches its failure: the port declares {@link OfferUnreadable}, so what a failed read
+     * means is decided here and not by a type a slice owns (element 13 RULE-2) — element 08 then turns the reason into the line's
+     * own state.
+     */
+    private OfferAnswer answerOf(String offerId) {
+        try {
+            return offers.read(offerId)
+                    .map(content -> OfferAnswer.answered(offerId, content))
+                    .orElseGet(() -> OfferAnswer.absent(offerId));
+        } catch (OfferUnreadable unreadable) {
+            return OfferAnswer.unreadable(offerId, unreadable.reason());
+        }
     }
 
     /**
@@ -409,9 +437,6 @@ class CheckoutProcessService {
 
     private static OrderLocation.Kind kindOf(DeliveryChoice choice) {
         return choice.goesToAPoint() ? OrderLocation.Kind.PICKUP_POINT : OrderLocation.Kind.ADDRESS;
-    }
-    private static List<String> offerIdsOf(Handover handover) {
-        return handover.selection().stream().map(Handover.Line::offerId).toList();
     }
 
     /**

@@ -11,9 +11,11 @@ package shop.shopping.browsing;
  *
  * <p><strong>Every profile is reachable without a provider that fails on demand</strong>, and the first two tell themselves apart
  * where a caller can see it: a refused call is
- * {@link ProviderUnreadable.Reason#refused} and an unanswered one {@link ProviderUnreadable.Reason#unanswered}, because a dead
- * provider and a refusing one are two observations an operator must be able to separate. A fault nobody implemented is refused
- * where it binds, so a deployment that states {@code timeout} fails while the context starts.
+ * {@link shop.shopping.offer.OfferUnreadable.Reason#refused} and an unanswered one
+ * {@link shop.shopping.offer.OfferUnreadable.Reason#unanswered} on the offer read (the transport's own
+ * {@link ProviderUnreadable} is translated there), because a dead provider and a refusing one are two observations an operator must
+ * be able to separate. A fault nobody implemented is refused where it binds, so a deployment that states {@code timeout} fails
+ * while the context starts.
  */
 enum ProviderFault {
 
@@ -22,7 +24,7 @@ enum ProviderFault {
 
     /**
      * The provider refuses the call: an answer this slice cannot read, surfaced as
-     * {@link ProviderUnreadable.Reason#refused} (element 06 A4, D26).
+     * {@link shop.shopping.offer.OfferUnreadable.Reason#refused} (element 06 A4, D26).
      */
     unreadable,
 
@@ -35,7 +37,7 @@ enum ProviderFault {
 
     /**
      * The provider answers nothing — a timeout, a dead socket, a failed read — surfaced as
-     * {@link ProviderUnreadable.Reason#unanswered} (checkout D46, basket 08 §Failure mapping).
+     * {@link shop.shopping.offer.OfferUnreadable.Reason#unanswered} (checkout D46, basket 08 §Failure mapping).
      */
     unavailable
 }

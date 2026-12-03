@@ -19,6 +19,7 @@ import shop.shopping.offer.OfferIdentity;
 import shop.shopping.offer.OfferPrice;
 import shop.shopping.offer.OfferSeller;
 import shop.shopping.offer.OfferStock;
+import shop.shopping.offer.OfferUnreadable;
 import shop.shopping.offer.OfferVariants;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -134,7 +135,7 @@ class ProviderOfferReadTest {
                         { "bought_product": 160,""")));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read(OFFER))
-                .isInstanceOf(ProviderUnreadable.class)
+                .isInstanceOf(OfferUnreadable.class)
                 .hasMessageContaining("bought_product");
     }
 
@@ -143,7 +144,7 @@ class ProviderOfferReadTest {
         expect("/offers/OUT-0001", answered(200, OUT_OF_STOCK_OFFER.replace("\"availability\": \"outOfStock\",", "")));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read("OUT-0001"))
-                .isInstanceOf(ProviderUnreadable.class)
+                .isInstanceOf(OfferUnreadable.class)
                 .hasMessageContaining("availability");
     }
 
@@ -170,8 +171,8 @@ class ProviderOfferReadTest {
     @Test
     void answersAReadFailedWhenTheFaultRefusesTheCall() {
         assertThatThrownBy(() -> read(ProviderFault.unreadable).read(OFFER))
-                .isInstanceOfSatisfying(ProviderUnreadable.class, failed -> {
-                    assertThat(failed.reason()).isEqualTo(ProviderUnreadable.Reason.refused);
+                .isInstanceOfSatisfying(OfferUnreadable.class, failed -> {
+                    assertThat(failed.reason()).isEqualTo(OfferUnreadable.Reason.refused);
                     assertThat(failed).hasMessageContaining("refuses the call");
                 });
         provider.verify();
@@ -180,8 +181,8 @@ class ProviderOfferReadTest {
     @Test
     void answersAReadFailedWhenTheFaultNeverAnswers() {
         assertThatThrownBy(() -> read(ProviderFault.unavailable).read(OFFER))
-                .isInstanceOfSatisfying(ProviderUnreadable.class, failed -> {
-                    assertThat(failed.reason()).isEqualTo(ProviderUnreadable.Reason.unanswered);
+                .isInstanceOfSatisfying(OfferUnreadable.class, failed -> {
+                    assertThat(failed.reason()).isEqualTo(OfferUnreadable.Reason.unanswered);
                     assertThat(failed).hasMessageContaining("never answers");
                 });
         provider.verify();
@@ -193,8 +194,8 @@ class ProviderOfferReadTest {
                 "\"seeded\": true, \"title\"")));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read(OFFER))
-                .isInstanceOfSatisfying(ProviderUnreadable.class, failed -> {
-                    assertThat(failed.reason()).isEqualTo(ProviderUnreadable.Reason.refused);
+                .isInstanceOfSatisfying(OfferUnreadable.class, failed -> {
+                    assertThat(failed.reason()).isEqualTo(OfferUnreadable.Reason.refused);
                     assertThat(failed).hasMessageContaining("seeded");
                 });
     }
@@ -205,7 +206,7 @@ class ProviderOfferReadTest {
                 "\"current\": \"osiemdziesiąt\"")));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read(OFFER))
-                .isInstanceOfSatisfying(ProviderUnreadable.class,
+                .isInstanceOfSatisfying(OfferUnreadable.class,
                         failed -> assertThat(failed).hasMessageContaining("osiemdziesiąt"));
     }
 
@@ -214,7 +215,7 @@ class ProviderOfferReadTest {
         expect("/offers/" + OFFER, answered(200, "not a body at all"));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read(OFFER))
-                .isInstanceOf(ProviderUnreadable.class)
+                .isInstanceOf(OfferUnreadable.class)
                 .hasMessageContaining("does not model");
     }
 
@@ -224,7 +225,7 @@ class ProviderOfferReadTest {
                 { "message": "seeded failure" }"""));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read(OFFER))
-                .isInstanceOf(ProviderUnreadable.class)
+                .isInstanceOf(OfferUnreadable.class)
                 .hasMessageContaining("500");
     }
 
@@ -234,7 +235,7 @@ class ProviderOfferReadTest {
                 { "code": "NO_CONFIGURATION", "country": "PL" }"""));
 
         assertThatThrownBy(() -> read(ProviderFault.none).read(OFFER))
-                .isInstanceOf(ProviderUnreadable.class)
+                .isInstanceOf(OfferUnreadable.class)
                 .hasMessageContaining("404");
     }
 

@@ -14,7 +14,7 @@ import shop.shopping.delivery.DeliveryRates;
 /**
  * Element 09 §Runtime and owner as this slice reads it: the blocks of the deployment this slice answers from, bound into one
  * properties record each — the {@code browsing.provider.*} block, element 12 RULE-4's probe switch and the delivery rate table — in
- * the shape {@code FulfilmentIntakeConfiguration} and {@code OfferSnapshotReadConfiguration} already have.
+ * the shape {@code FulfilmentIntakeConfiguration} already has.
  *
  * <p>Three things are bound here and nowhere else: the {@code browsing.provider.*} block the three adapters read, element 12
  * RULE-4's probe switch, and the deployment's one delivery rate table. A wiring class is model to the executable architecture, so

@@ -89,7 +89,7 @@ class CheckoutControllerTest {
                   "currency": "PLN",
                   "lines": [
                     {
-                      "offerId": "OF-1001", "productNumber": "75423", "name": "LEGO Star Wars X-Wing",
+                      "offerId": "OF-1001", "productNumber": "OF-1001", "name": "LEGO Star Wars X-Wing",
                       "seller": "UGREEN_POLSKA", "quantity": 1,
                       "handoverPrice": { "amount": 99890, "currency": "PLN", "kind": "charge" },
                       "currentPrice": { "amount": 99890, "currency": "PLN", "kind": "charge" },

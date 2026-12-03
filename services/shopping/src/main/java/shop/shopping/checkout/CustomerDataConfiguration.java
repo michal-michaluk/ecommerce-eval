@@ -6,8 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Element 13's wiring, in the shape {@link PaymentConfirmationConfiguration} and {@link OfferSnapshotReadConfiguration} already
- * have: the deployment's {@code checkout.crm.*} block binds into a {@code @ConfigurationProperties} record and the port is built
+ * Element 13's wiring, in the shape {@link PaymentConfirmationConfiguration} already has: the deployment's {@code checkout.crm.*} block binds into a {@code @ConfigurationProperties} record and the port is built
  * from it here, so no model type of this slice carries a framework annotation (D3, D46).
  *
  * <p>What it decides is only how the fixture answers. The fault arrives from configuration, never from a runtime fault endpoint,
