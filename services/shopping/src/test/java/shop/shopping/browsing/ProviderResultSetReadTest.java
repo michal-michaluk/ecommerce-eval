@@ -88,12 +88,12 @@ class ProviderResultSetReadTest {
     void echoesTheQueryAndTheFacetsTheRequestApplied() {
         expect("/search?q=iPhone+charger&stan=nowe", answered(200, SEARCH_PAGE));
 
-        ProviderResultSetClient.Page page = read(ProviderFault.none)
+        ListedPage page = read(ProviderFault.none)
                 .readSearch("iPhone charger", null, null, Map.of("stan", "nowe"));
 
         assertThat(page.query()).isEqualTo("iPhone charger");
         assertThat(page.total()).isEqualTo(1916);
-        assertThat(page.items()).hasSize(1);
+        assertThat(page.offers()).hasSize(1);
         provider.verify();
     }
 
@@ -119,12 +119,12 @@ class ProviderResultSetReadTest {
     void statesASearchThatMatchedNothingAsAnAnswerAndNotAsAFailure() {
         expect("/search?q=iPhone+charger&stan=odnowione", answered(200, EMPTY_SEARCH_PAGE));
 
-        ProviderResultSetClient.Page page = read(ProviderFault.none)
+        ListedPage page = read(ProviderFault.none)
                 .readSearch("iPhone charger", null, null, Map.of("stan", "odnowione"));
 
         assertThat(page.total()).isZero();
         assertThat(page.facets()).isEmpty();
-        assertThat(page.items()).isEmpty();
+        assertThat(page.offers()).isEmpty();
     }
 
     @Test
@@ -132,7 +132,7 @@ class ProviderResultSetReadTest {
         expect("/catalog/elektronika?page=7&sort=relevance",
                 answered(200, CATALOG_PAGE.replace("\"page\": 1", "\"page\": 7")));
 
-        ProviderResultSetClient.Page page = read(ProviderFault.none).readCatalog("elektronika", 7, "relevance");
+        ListedPage page = read(ProviderFault.none).readCatalog("elektronika", 7, "relevance");
 
         assertThat(page.page()).isEqualTo(7);
         assertThat(page.total()).isEqualTo(2000);
@@ -236,20 +236,20 @@ class ProviderResultSetReadTest {
         return withStatus(HttpStatusCode.valueOf(status)).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 
-    /** Element 09's sixth golden as the facts this slice carries: two facets and two offers, no derived count. */
+    /** Element 09's sixth golden as element 05's own facts: two facets and two offers, and no derived count. */
     public static final class ProviderResultSetFixture {
 
         private ProviderResultSetFixture() {
         }
 
-        static ProviderResultSetClient.Page theCategoryPage() {
-            return new ProviderResultSetClient.Page(null, 2000, 1, "relevance",
-                    List.of(new ProviderResultSetClient.Facet("Stan", "nowe", 1916),
-                            new ProviderResultSetClient.Facet("Stan", "odnowione", 84)),
-                    List.of(new ProviderResultSetClient.Item("17215270927",
+        static ListedPage theCategoryPage() {
+            return new ListedPage(null, 2000, 1, "relevance",
+                    List.of(new Facet("Stan", "nowe", 1916),
+                            new Facet("Stan", "odnowione", 84)),
+                    List.of(new ListedPage.Offer("17215270927",
                                     "UGREEN Hub Adapter Stacja Revodok USB-C", new Money(85670, "PLN"),
                                     ItemAvailability.available),
-                            new ProviderResultSetClient.Item("15817326864", "UGREEN Nexode Air 65W szara",
+                            new ListedPage.Offer("15817326864", "UGREEN Nexode Air 65W szara",
                                     new Money(97930, "PLN"), ItemAvailability.available)));
         }
     }

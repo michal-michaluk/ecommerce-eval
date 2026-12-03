@@ -28,11 +28,15 @@ import shop.shopping.offer.ItemAvailability;
  * {@code facets: []} and {@code items: []} is the provider stating that the query matched nothing, and element 05 turns that into
  * {@code error_no_results}. Neither route's contract names a {@code 404}, so no answer of these two is an absence here.
  *
- * <p><strong>Only what the goldens state is mapped.</strong> An item carries its offer number, its title, its amount and its
+ * <p><strong>Only what the goldens state is mapped.</strong> An offer carries its offer number, its title, its amount and its
  * availability — the four keys goldens 6–8 send — and each facet its group, value and count. Element 05's {@code photo},
  * {@code ratings}, {@code position} and {@code other_options} are not mapped, for the same reason element 04's {@code media} and
  * {@code parameters} are not: no golden states a value of any of them, so their wire shape would be invented here (RULE-5, and
  * {@code ProviderOfferClient} says the same for the offer's sections).
+ *
+ * <p><strong>The facts are handed over in element 05's own words.</strong> What this adapter returns is a {@link ListedPage} — the six
+ * facts of one answer, stated as element 05 names them — and not a record of its own: the composition that derives the answer is model
+ * code, so a page nested here would have made it name an adapter. The wire and its strict mapping stay this class's.
  *
  * <p>{@link ProviderFault#priceChanged} moves an <em>offer</em> read and nothing here: a listing's amount is a display fact no
  * reprice compares, so the fault that exists for checkout's {@code 422 PRICE_CHANGED} leaves a page's prices alone.
@@ -62,9 +66,9 @@ final class ProviderResultSetClient {
      * @param categoryId the category the listing renders, its own path segment
      * @param page       the page asked for, sent only when the caller states one
      * @param sort       the sort key the request states, sent as stated even when it is not one this slice knows
-     * @return the page the provider answered
+     * @return the page the provider answered, in element 05's own {@link ListedPage}
      */
-    Page readCatalog(String categoryId, Integer page, String sort) {
+    ListedPage readCatalog(String categoryId, Integer page, String sort) {
         Map<String, String> parameters = new LinkedHashMap<>();
         stated(parameters, PAGE, page);
         stated(parameters, SORT, sort);
@@ -78,9 +82,9 @@ final class ProviderResultSetClient {
      * @param page   the page asked for, sent only when the caller states one
      * @param sort   the sort key the request states, sent only when the caller states one
      * @param facets the facet selections the query applies, in the request's order
-     * @return the page the provider answered
+     * @return the page the provider answered, in element 05's own {@link ListedPage}
      */
-    Page readSearch(String query, Integer page, String sort, Map<String, String> facets) {
+    ListedPage readSearch(String query, Integer page, String sort, Map<String, String> facets) {
         Map<String, String> parameters = new LinkedHashMap<>();
         parameters.put(QUERY, asked(query, "query"));
         parameters.putAll(facets);
@@ -89,7 +93,7 @@ final class ProviderResultSetClient {
         return pageOf(SEARCH, parameters);
     }
 
-    private Page pageOf(String route, Map<String, String> parameters) {
+    private ListedPage pageOf(String route, Map<String, String> parameters) {
         return pageOf(provider.mapped(provider.body(route + queryOf(parameters)), Answer.class));
     }
 
@@ -115,11 +119,11 @@ final class ProviderResultSetClient {
         return query.toString();
     }
 
-    private static Page pageOf(Answer answer) {
-        return new Page(answer.query(), ProviderUnreadable.required(answer.total(), "total"),
+    private static ListedPage pageOf(Answer answer) {
+        return new ListedPage(answer.query(), ProviderUnreadable.required(answer.total(), "total"),
                 ProviderUnreadable.required(answer.page(), PAGE), answer.sort(),
                 answer.facets() == null ? List.of() : answer.facets().stream().map(ProviderResultSetClient::facetOf).toList(),
-                answer.items() == null ? List.of() : answer.items().stream().map(ProviderResultSetClient::itemOf).toList());
+                answer.items() == null ? List.of() : answer.items().stream().map(ProviderResultSetClient::offerOf).toList());
     }
 
     private static Facet facetOf(AnsweredFacet facet) {
@@ -128,45 +132,11 @@ final class ProviderResultSetClient {
                 ProviderUnreadable.required(facet.count(), "facet count"));
     }
 
-    private static Item itemOf(AnsweredItem item) {
-        return new Item(ProviderUnreadable.required(item.offerNumber(), "item offer number"),
+    private static ListedPage.Offer offerOf(AnsweredItem item) {
+        return new ListedPage.Offer(ProviderUnreadable.required(item.offerNumber(), "item offer number"),
                 ProviderUnreadable.required(item.title(), "item title"),
                 ProviderHttpClient.amountOf(ProviderUnreadable.required(item.price(), "item price")),
                 item.availability());
-    }
-
-    /**
-     * One page as the provider stated it — the facts element 05 derives its answer from, and no part of that answer.
-     *
-     * @param query  the query the provider echoed; absent for a category listing
-     * @param total  how many offers the set holds, the provider's own count
-     * @param page   the page the provider answered
-     * @param sort   the sort the provider applied, as it names it
-     * @param facets the facet counts of the set, each the provider's own number
-     * @param items  the offers on this page, in the provider's order
-     */
-    record Page(String query, int total, int page, String sort, List<Facet> facets, List<Item> items) {
-    }
-
-    /**
-     * One facet count of the set.
-     *
-     * @param group the facet's group, as the provider names it
-     * @param value the value within that group
-     * @param count how many offers that value narrows the set to
-     */
-    record Facet(String group, String value, int count) {
-    }
-
-    /**
-     * One offer on a page: what a result row renders, before element 05 gives it a position and one row per product.
-     *
-     * @param offerNumber  the identity the offer page is read by
-     * @param title        the concise title the row shows
-     * @param price        the amount as element 04 carries it
-     * @param availability whether the hand-off is offered, absent when the provider states no state for a row
-     */
-    record Item(String offerNumber, String title, Money price, ItemAvailability availability) {
     }
 
     private record Answer(String query, Integer total, Integer page, String sort, List<AnsweredFacet> facets,

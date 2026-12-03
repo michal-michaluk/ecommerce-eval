@@ -362,6 +362,7 @@ corrected here, not in `plan.md`.
 | C8 | Implicit basket creation refused by decision, not left open to `plan` | `15-basket-handoff.md` §"The one behaviour a PDP must know" | D28 |
 | C9 | The service's refusal envelope is `{ "error": "<CODE>", … }`, not `{ "code": … }` — the basket's 48 landed steps and their tests assert it, and one vocabulary serves all three slices; `OFFER_NOT_FOUND` names the offer as `offerId`, as the basket already does. The **provider's own** refusals keep `code` (element 09), because the provider is not our service | `14-browsing-slice-boundaries.md` RULE-4, `prototypes/{catalog,search,offer}-api.prove.md` | implementation found the divergence: the goldens were authored against an envelope the service never had |
 
+| C10 | `item_count` states the rows this page carries, so the catalog golden asserts `2` — the seed's page — while `total 2000` and the configured `page_size 60` still yield `pages 34`. A count that disagrees with the rows it counts is the bug the two fields exist to catch | `prototypes/catalog-api.prove.md` step 1 | element 05 RULE-1 invariant kept, the golden corrected instead |
 **Recorded, not corrected (harness facts the plan must obey):** `prove validate prototypes/*.prove.md` exits 3
 through `leg-data.prove.md` (`scenario.no_steps`, by design — gates name the eight documents);
 a document's own `**vars:**` outranks `prove.yaml`, so `prove.yaml`'s `8090` is dead for the three route

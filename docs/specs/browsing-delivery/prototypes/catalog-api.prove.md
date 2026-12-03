@@ -26,7 +26,7 @@ Status: 200
   "sort": "relevance",
   "state": "listed",
   "applied": [],
-  "item_count": 60
+  "item_count": 2
 }
 ```
 
