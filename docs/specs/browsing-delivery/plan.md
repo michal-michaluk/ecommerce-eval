@@ -96,7 +96,7 @@ Session: `2026-12-03T20:11Z` · spec `docs/specs/browsing-delivery/` on `main` (
 - **checks:**
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && ./gradlew test --tests '*DeliveryEstimate*'`
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && sqt check .`
-  - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/docs/specs/browsing-delivery && prove cases prototypes/delivery-estimate.prove.md | wc -l | grep -qx 20`
+  - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/docs/specs/browsing-delivery && prove cases prototypes/delivery-estimate.prove.md | wc -l | tr -d ' ' | grep -qx 20`
 - **review_prompt:** Review the work in `/Users/michal/workspace/bottega-ai-mind/eval/ecommerce`; do not inspect any other repository; if a premise below is false, say so and stop. Walk all 20 cases of `prototypes/delivery-estimate.prove.md` against the test table row by row (dispatch day, transit days, calendar, eta date, reason, blocked items), check that counting starts the day after dispatch, that a holiday and a weekend both move the date, that the quantile and cap are read from configuration and never invented, and that no clock, zone default or carrier claim enters the calculation. Report only.
 
 #### quoted-eta
@@ -107,7 +107,7 @@ Session: `2026-12-03T20:11Z` · spec `docs/specs/browsing-delivery/` on `main` (
 - **checks:**
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && ./gradlew test --tests '*QuotedEta*'`
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && sqt check .`
-  - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/docs/specs/browsing-delivery && prove cases prototypes/quoted-eta.prove.md | wc -l | grep -qx 15`
+  - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/docs/specs/browsing-delivery && prove cases prototypes/quoted-eta.prove.md | wc -l | tr -d ' ' | grep -qx 15`
 - **review_prompt:** Review the work in `/Users/michal/workspace/bottega-ai-mind/eval/ecommerce`; do not inspect any other repository; if a premise below is false, say so and stop. Walk the 15 cases of `prototypes/quoted-eta.prove.md`: a shown line always carries a date, `occasion`/`relative` decorate only, `null` cost is absent and `0,00` carries `free_when`, and no string borrows a carrier guarantee. Report only.
 
 ### 3. Browsing slice
@@ -142,7 +142,7 @@ Session: `2026-12-03T20:11Z` · spec `docs/specs/browsing-delivery/` on `main` (
 - **checks:**
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && ./gradlew test --tests '*ResultSet*'`
   - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/services/shopping && sqt check .`
-  - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/docs/specs/browsing-delivery && prove cases prototypes/result-set.prove.md | wc -l | grep -qx 21`
+  - `cd /Users/michal/workspace/bottega-ai-mind/eval/ecommerce/docs/specs/browsing-delivery && prove cases prototypes/result-set.prove.md | wc -l | tr -d ' ' | grep -qx 21`
 - **review_prompt:** Review the work in `/Users/michal/workspace/bottega-ai-mind/eval/ecommerce`; do not inspect any other repository; if a premise below is false, say so and stop. Walk the 21 cases of `prototypes/result-set.prove.md` against the test table, and check that paging arithmetic is ours (`page_size`/`pages` never taken from the provider), that facet counts are echoed not recomputed, and that `item_count` is not `items[]`. Report only.
 
 #### browsing-http-api
