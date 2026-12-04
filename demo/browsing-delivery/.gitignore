@@ -1,0 +1,5 @@
+# demo recording output — the video and its scratch state stay on disk, never in git
+*.webm
+*.mkv
+.chapters.ffmetadata
+run/
