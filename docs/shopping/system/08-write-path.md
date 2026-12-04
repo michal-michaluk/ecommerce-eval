@@ -35,7 +35,7 @@ The checkout has no event buffer and no projection: one command, one row, one tr
 4. The editor decides, the adapter writes the row with its `@Version`, and the answer is the **whole view**
    of that row, re-priced — so a client re-renders from one payload instead of merging its own state.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:121-155, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:530-541, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:39-41 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:121-155, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:513-524, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:39-41 -->
 
 The confirm is the one write whose order a reader must know, because the row's four frozen columns —
 `order_body`, `order_hash`, `placed_at`, `paid_total` — are written together and cleared together. A

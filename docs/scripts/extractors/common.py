@@ -50,8 +50,12 @@ _WHITESPACE = " \t\r\n"
 FRAMEWORK_PARAMETER_TYPES = (
     "Pageable", "Sort", "Principal", "Authentication", "HttpServletRequest",
     "HttpServletResponse", "Locale", "ZoneId", "TimeZone", "Model", "Map",
-    "WebRequest", "Errors", "BindingResult", "SessionStatus", "Jwt",
+    "MultiValueMap", "WebRequest", "Errors", "BindingResult", "SessionStatus", "Jwt",
 )
+
+# The name the query string carries, when a ``@RequestParam`` states one instead of binding the formal name.
+BOUND_NAME = re.compile(r'@RequestParam\(\s*(?:name|value)\s*=\s*"([^"]+)"')
+POSITIONAL_BOUND_NAME = re.compile(r'@RequestParam\(\s*"([^"]+)"')
 
 # An argument bound by one of these annotations arrives from somewhere other than the query string — the
 # authenticated principal, a request attribute, a cookie, the session, a matrix variable or a model
@@ -81,7 +85,7 @@ def ref(rel_path: str, start: int, end: int | None = None) -> str:
 
 
 def split_top_level(text: str) -> list[str]:
-    """Split on commas that are not inside quotes, parens, brackets or braces."""
+    """Split on commas that are not inside quotes, parens, brackets, braces or a generic type."""
     parts: list[str] = []
     current = ""
     depth = 0
@@ -100,10 +104,10 @@ def split_top_level(text: str) -> list[str]:
         if ch in "\"'":
             quote = ch
             current += ch
-        elif ch in "([{":
+        elif ch in "([{<":
             depth += 1
             current += ch
-        elif ch in ")]}":
+        elif ch in ")]}>":
             depth -= 1
             current += ch
         elif ch == "," and depth == 0:
@@ -133,7 +137,7 @@ def match_bracket(text: str, start: int) -> int:
                 quote = None
         elif ch in "\"'":
             quote = ch
-        elif ch in "([{":
+        elif ch in "([{<":
             depth += 1
         elif ch == text[start] or ch in ")]}":
             depth -= 1
@@ -192,8 +196,23 @@ def parse_params(params_text: str) -> list[dict]:
             type_name, name = tokens[0], None
         else:
             type_name, name = "", None
-        params.append({"annotations": annotations, "type": type_name, "name": name})
+        params.append({"annotations": annotations, "type": type_name, "name": name,
+                       "bound_name": _bound_name(raw), "bound_required": _bound_required(raw)})
     return params
+
+
+def _bound_name(raw: str) -> str | None:
+    """The parameter name the wire carries, when the annotation states one the formal name does not."""
+    for pattern in (BOUND_NAME, POSITIONAL_BOUND_NAME):
+        match = pattern.search(raw)
+        if match:
+            return match.group(1)
+    return None
+
+
+def _bound_required(raw: str) -> bool:
+    """Whether the query string must carry the parameter: a stated default or ``required = false`` says not."""
+    return not re.search(r"required\s*=\s*false|defaultValue", raw)
 
 
 def parse_yaml(text: str):
@@ -227,7 +246,18 @@ def _is_query_parameter(param: dict) -> bool:
         return False
     if any(binding in param["annotations"] for binding in NON_QUERY_BINDINGS):
         return False
-    return param["type"].strip() not in FRAMEWORK_PARAMETER_TYPES
+    return param["type"].strip().split("<")[0] not in FRAMEWORK_PARAMETER_TYPES
+
+
+JAVA_JSON_TYPES = {
+    "int": "integer", "long": "integer", "Integer": "integer", "Long": "integer",
+    "boolean": "boolean", "Boolean": "boolean", "String": "string",
+}
+
+
+def _json_type(java_type: str) -> str:
+    """The JSON type a bound parameter's Java type implies, empty when it implies none."""
+    return JAVA_JSON_TYPES.get(java_type.strip(), "")
 
 
 def yaml_value_line(text: str, value: str) -> int:
@@ -332,7 +362,8 @@ def controller_operations() -> list[dict]:
             return_type, handler = signature.group(1).strip(), signature.group(2)
             params_open = tail.find("(", signature.start(2))
             params = parse_params(tail[params_open + 1 : match_bracket(tail, params_open)])
-            query = [p["name"] for p in params if p["name"] and _is_query_parameter(p)]
+            query = [p["bound_name"] or p["name"] for p in params
+                     if p["name"] and _is_query_parameter(p)]
             body = next((p for p in params if "RequestBody" in p["annotations"]), None)
             operations.append(
                 {
@@ -347,6 +378,11 @@ def controller_operations() -> list[dict]:
                     "mapping_params": args["params"],
                     "path_params": [p["name"] for p in params if "PathVariable" in p["annotations"]],
                     "query_params": query,
+                    "declared_query_params": [
+                        {"name": p["bound_name"] or p["name"], "type": _json_type(p["type"]),
+                         "required": p["bound_required"]}
+                        for p in params if p["name"] and _is_query_parameter(p)
+                    ],
                     "source": {"path": file_rel, "line": line_at(text, match.start()),
                                "signature_line": line_at(text, match_bracket(text, index) + 1
                                                           + signature.start(2)),

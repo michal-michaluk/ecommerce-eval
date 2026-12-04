@@ -5,12 +5,12 @@
         "enabled": true,
         "endpoint": "env",
         "evidence": [
-          "services/shopping/src/main/resources/application.yml:108"
+          "services/shopping/src/main/resources/application.yml:118"
         ]
       }
     ],
     "evidence": [
-      "services/shopping/src/main/resources/application.yml:109"
+      "services/shopping/src/main/resources/application.yml:119"
     ],
     "exposure": [
       "health",
@@ -228,68 +228,68 @@
     "show_actuator": null
   },
   "evidence": [
-    "services/shopping/src/main/resources/application.yml:106"
+    "services/shopping/src/main/resources/application.yml:116"
   ],
   "log_levels": [
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:112"
+        "services/shopping/src/main/resources/application.yml:122"
       ],
       "level": "ERROR",
       "logger": "org.apache.catalina.startup.DigesterFactory"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:113"
+        "services/shopping/src/main/resources/application.yml:123"
       ],
       "level": "ERROR",
       "logger": "org.apache.catalina.util.LifecycleBase"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:114"
+        "services/shopping/src/main/resources/application.yml:124"
       ],
       "level": "WARN",
       "logger": "org.apache.coyote.http11.Http11NioProtocol"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:115"
+        "services/shopping/src/main/resources/application.yml:125"
       ],
       "level": "WARN",
       "logger": "org.apache.sshd.common.util.SecurityUtils"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:116"
+        "services/shopping/src/main/resources/application.yml:126"
       ],
       "level": "WARN",
       "logger": "org.apache.tomcat.util.net.NioSelectorPool"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:117"
+        "services/shopping/src/main/resources/application.yml:127"
       ],
       "level": "ERROR",
       "logger": "org.eclipse.jetty.util.component.AbstractLifeCycle"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:118"
+        "services/shopping/src/main/resources/application.yml:128"
       ],
       "level": "WARN",
       "logger": "org.hibernate.validator.internal.util.Version"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:119"
+        "services/shopping/src/main/resources/application.yml:129"
       ],
       "level": "WARN",
       "logger": "org.springframework.boot.actuate.endpoint.jmx"
     },
     {
       "evidence": [
-        "services/shopping/src/main/resources/application.yml:120"
+        "services/shopping/src/main/resources/application.yml:130"
       ],
       "level": "INFO",
       "logger": "org.springframework.web"
@@ -297,7 +297,7 @@
   ],
   "metrics": {
     "evidence": [
-      "services/shopping/src/main/resources/application.yml:107"
+      "services/shopping/src/main/resources/application.yml:117"
     ],
     "prometheus_enabled": true
   },

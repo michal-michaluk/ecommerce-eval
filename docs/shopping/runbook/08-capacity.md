@@ -15,7 +15,7 @@ applied, and no material carries a volume, latency or concurrency figure.
 
 : The size of the thing, as declared.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:7-8, services/shopping/k8s/base/deployment.yaml:144-171, services/shopping/build.gradle:230-245, services/shopping/src/main/resources/application.yml:10-13 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:7-8, services/shopping/k8s/base/deployment.yaml:145-151, services/shopping/build.gradle:230-245, services/shopping/src/main/resources/application.yml:10-13 -->
 
 ### 8.1 What these numbers imply
 

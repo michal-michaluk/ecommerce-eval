@@ -10,7 +10,8 @@ than estimating.
 
 | Function | What a customer loses | What survives |
 |---|---|---|
-| reading a basket | the basket page: content, totals, the delivery range | nothing is lost — the document is in the database |
+| reading the catalogue | every listing, query answer and offer page, and therefore every route a customer takes before buying | nothing is lost — this service stores no catalogue |
+| reading a basket | the basket page: content, totals, one estimate per shipment | nothing is lost — the document is in the database |
 | adding, changing, removing, ticking | every basket edit, with a `5xx` or a connection error | the last stored basket |
 | handing over to checkout | the transition into checkout | handovers already recorded; the basket stays active |
 | reading and editing the checkout | the delivery choice and the recipient as one page | the stored checkout, and the recipient prefill for the next visit |
@@ -18,7 +19,9 @@ than estimating.
 | the management surface | health, metrics, the environment view | — |
 
 A basket is not a reservation, so a stopped service loses no stock and no promise: the offers are the
-catalogue's and the customer's intent is stored, not held.
+catalogue's and the customer's intent is stored, not held. The catalogue reads are the cheapest loss and the
+largest in surface: a customer who cannot read an offer cannot start a purchase at all, and nothing in this
+service has a copy to fall back on.
 
 <!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:74-167, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:171-219 -->
 

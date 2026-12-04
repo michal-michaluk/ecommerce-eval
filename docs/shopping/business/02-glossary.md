@@ -88,14 +88,38 @@ sell creates a problem in checkout. A customer who wants to buy the rest unticks
 
 ### 2.5 The delivery estimate
 
-**Estimate** — one inclusive range of calendar days for the whole basket: today plus two days to today plus
-four, counted in the `Europe/Warsaw` calendar and supplied as configuration. The basket publishes the latest
-end across the seller shipments that answered a range.
+**Estimate** — the day one seller shipment would arrive, computed from the confirmation instant, the warehouse's
+cut-off for the lane, the lane's transit days and the working calendar the configuration states. One shipment,
+one answer, and no basket-level date: the page renders one per shipment and a customer reads the day of the
+shipment it belongs to. It commits to a day, not to a delivery — a promise a carrier guarantees is a later kind
+of statement, and this service does not make it.
 
-**Unknown** — the named non-answer: no row that can be handed over, or no configured rule. The client hides
-the line rather than guessing; an unknown estimate is never rendered as a range.
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:20-49, services/shopping/src/main/java/shop/shopping/handover/ShipmentEstimate.java:30-45, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:23-56 -->
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/Estimate.java:33-63, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:40-57, docs/specs/basket/log.md:106 -->
+**Dispatch day** — the day the warehouse hands over. The confirmation's own day when it is a working day and the
+instant is before the lane's cut-off, otherwise the next working day. It counts as day zero: the walk to the
+customer starts the day after it.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:99-119 -->
+
+**Reason** (of an absent date) — one of exactly five, and the whole of what a missing day may say:
+`OUT_OF_STOCK` and `UNAVAILABLE` belong to a line that blocked the shipment; `CUSTOM_ORDER`, `NO_LEG_DATA` and
+`NO_CUTOFF_CONFIGURED` belong to the shipment as a whole. A reason never appears beside a date.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/EstimateReason.java:5-35, services/shopping/src/main/java/shop/shopping/delivery/QuotedEta.java:19-40 -->
+
+**Working day** — a date that is neither one of the configured weekend days nor one of the configured holidays,
+both read from the same configuration the numbers come from. The calendar the answer names (`PL-2026w48`) is that
+projection's own week numbering, and it is deliberately not ISO-8601.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/WorkingCalendar.java:9-25, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:41-49 -->
+
+**Rejected reading:** *the estimate is a configured range* — a span of days counted from the moment of the read and
+supplied as deployment configuration, on a top-level basket field. It cannot answer a per-shipment question, it
+states a number nobody computed, and it turned a date the calendar decides into a constant. It was retired with
+the release that introduced the calculation, and no page of this guide states it any more.
+
+<!-- evidence: docs/specs/browsing-delivery/07-delivery-estimate.md:1-22, docs/specs/browsing-delivery/13-slice-integration-refactor.md:10-16 -->
 
 ### 2.6 The handover
 
@@ -112,18 +136,33 @@ a new handover of an untouched basket.
 
 <!-- evidence: services/shopping/src/main/java/shop/shopping/handover/Handover.java:120-151, services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:9-31, docs/specs/basket/log.md:121 -->
 
-### 2.7 The catalogue stand-in
+### 2.7 The catalogue, and the two stand-ins that answer it
 
-**Offer** — what the catalogue sells: an identity, a seller, a title, one picture, a list price, a current
-price, a discounted amount and an availability. The basket stores a row's last-known copy and never turns a
-list price into a charge.
+**Offer** — what the catalogue sells: an identity, a seller, a title, one picture, a list price, a current price, a
+discounted amount, an availability and the fulfilment that names its warehouse. The basket stores a row's
+last-known copy and never turns a list price into a charge.
 
-**Fixture** — the stand-in that answers the offer read in this increment. It is seeded from deployment
-configuration and it is not a catalogue: no search, no browsing, no reservation, and its stock answers are a
-per-offer queue whose last entry repeats. It exists so the interface is exercisable before the browsing slice
-lands, and the slice's own adapter will replace it without the wiring changing.
+**Provider** — the system the three read routes and the checkout's re-pricing read: the category listing, the
+query answer, one offer page's content and the delivery-time configuration the estimate is walked with. In this
+deployment it is **simulated** — one container serving the documents the contracts pin — so it is a contract to
+satisfy, not a catalogue this service owns.
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:3-7, services/shopping/docs/offer-fixture.md:44-60, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:65-83 -->
+**Fixture** — the second stand-in, inside the basket slice: the offer read the basket prices with, seeded from
+deployment configuration, whose stock answers are a per-offer queue. It is not a catalogue either, and it is the
+one read of this context the provider does not answer — so a basket and a checkout can state two prices for one
+offer, and the seed is the one an operator aligns.
+
+**Result set** — one listing or one query answer: the total, the page and its size, the facet counts, the facets
+the customer applied and the rows of this page. Both list surfaces answer the same object, which is why a second
+view per route would be a defect.
+
+**Quoted ETA** — the delivery sentence one page shows: the day, the cut-off printed beside it, what delivery costs
+and the condition that made it free — or no sentence at all and the reason there is none.
+
+**Probe parameter** — a request value that exists for the contract and not for the customer: `confirm_at` names
+the instant a page quotes with, and it is honoured only while the deployment states that a caller may name one.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/package-info.java:1-17, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91, services/shopping/src/main/java/shop/shopping/browsing/ResultSet.java:6-39, services/shopping/src/main/java/shop/shopping/delivery/QuotedEta.java:10-41, services/shopping/src/main/java/shop/shopping/browsing/EstimateProbe.java:8-29 -->
 
 ### 2.8 The checkout
 
@@ -165,7 +204,7 @@ the price the basket showed, then three movements: product value, delivery and t
 `dearer`. A price that moved is reported, never a reason to refuse the read; the confirmation is where a
 moved total becomes a refusal.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:15-44, services/shopping/src/main/java/shop/shopping/checkout/Difference.java:12-27 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:16-53, services/shopping/src/main/java/shop/shopping/checkout/Difference.java:12-27 -->
 
 **Guard** — the five conditions the purchase must satisfy, judged together and reported together: a delivery
 chosen, that delivery feasible for the content, a complete recipient, complete invoicing data when an invoice

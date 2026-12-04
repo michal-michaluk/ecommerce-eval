@@ -1,15 +1,15 @@
 {
-  "commits_read": 59,
+  "commits_read": 81,
   "quality": {
-    "conventional": 59,
+    "conventional": 81,
     "conventional_share": 1.0,
     "counts": {
       "chore": 5,
-      "docs": 3,
-      "feat": 39,
-      "fix": 6,
-      "refactor": 4,
-      "test": 2
+      "docs": 5,
+      "feat": 52,
+      "fix": 8,
+      "refactor": 5,
+      "test": 6
     },
     "dropped": {},
     "non_conventional": 0,
@@ -17,10 +17,274 @@
     "other": 0,
     "other_share": 0.0,
     "path_classified": 0,
-    "rows": 59
+    "rows": 81
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "fix",
+      "change": "the review's cheap findings, and the slice's missing service layer",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:134868744baa9ae70b4d05c12c17fa13421a8121"
+      ],
+      "ref": {
+        "sha": "1348687"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "defensive copies in the two case records",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:4f6628fd566633c69656854a0a5ff0f6cb56b011"
+      ],
+      "ref": {
+        "sha": "4f6628f"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "three contracts green on a live cluster, goldens made whole",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:652c336bb5a270328732aaae6a0980313f7936c8"
+      ],
+      "ref": {
+        "sha": "652c336"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "one runner, two targets",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:0b678005c4627934f65af9286020ea9609f14f30"
+      ],
+      "ref": {
+        "sha": "0b67800"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "the two-call hand-off, and no basket from a read",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:0c31390f59976c9d4b2f2bf8479564821d01709a"
+      ],
+      "ref": {
+        "sha": "0c31390"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the catalogue's product number, so the checkout contract is reachable",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:af2a091e5eed1791ff31539f2e647c50b7d8c045"
+      ],
+      "ref": {
+        "sha": "af2a091"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "one offer read, declared where both slices can see it",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:583f72482c3b5bd7967bcd2b85a6f6d479f9e138"
+      ],
+      "ref": {
+        "sha": "583f724"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the computed estimate, one per shipment",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:2f542cfc41231f560e6a0bfaa20f0e1810bfccd6"
+      ],
+      "ref": {
+        "sha": "2f542cf"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the three read routes — listing, query, offer with its date",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:cbe1e93b545215262b1478f6c57d756d106bbbd9"
+      ],
+      "ref": {
+        "sha": "cbe1e93"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the result set — paging ours, facet counts theirs, four states",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:a0081e1eb14b4fbfa4981dde6ea10928ce2048da"
+      ],
+      "ref": {
+        "sha": "a0081e1"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the provider adapters — one offer, two pages, one configuration",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:70a8b2ddbde65be01544bf2bcaca7fde950bd2f8"
+      ],
+      "ref": {
+        "sha": "70a8b2d"
+      },
+      "scope": "."
+    },
+    {
+      "category": "docs",
+      "change": "the service carries three slices, not two",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:29ae989af96bf6198da988e7365723bb05e2779d"
+      ],
+      "ref": {
+        "sha": "29ae989"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the slice — package, boundary rules, one error vocabulary",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:e6defbda2bafc1f20673a28921fdc747d7653cab"
+      ],
+      "ref": {
+        "sha": "e6defbd"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the L1 sentence — a day, its cut-off, its cost, or nothing but a reason",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:bfafc8a03a4c06faf7c120462dd0143cf7957fea"
+      ],
+      "ref": {
+        "sha": "bfafc8a"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the estimate — dispatch day, working-day walk, five named reasons",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:e7a65e938143206965c2bb681017943ede173bf3"
+      ],
+      "ref": {
+        "sha": "e7a65e9"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the estimate's configuration — value objects, derived calendar, three named faults",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:8ff22f5166b1a9fc72546f32e2454a711015688a"
+      ],
+      "ref": {
+        "sha": "8ff22f5"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "one offer read type — OfferContent and its port",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:c119119b6643e2f9cdd7053acee0323b6dc2dd67"
+      ],
+      "ref": {
+        "sha": "c119119"
+      },
+      "scope": "."
+    },
+    {
+      "category": "feat",
+      "change": "the simulated provider — eight goldens, one logic-free container, one Deployment",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:5f21600e59af8a34955fcfae7f2922737b101ec5"
+      ],
+      "ref": {
+        "sha": "5f21600"
+      },
+      "scope": "."
+    },
+    {
+      "category": "docs",
+      "change": "browsing-delivery — fifteen elements, nine prove documents, three views",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:aec276b32948451b9d97f679f3d1606781d1d640"
+      ],
+      "ref": {
+        "sha": "aec276b"
+      },
+      "scope": "."
+    },
+    {
+      "category": "test",
+      "change": "read the readiness table from docs/scenarios through prove",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:6a9ceff713c2a38f465a56671e2606321fe8500c"
+      ],
+      "ref": {
+        "sha": "6a9ceff"
+      },
+      "scope": "."
+    },
+    {
+      "category": "fix",
+      "change": "gate the context with the shared rule factories",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:8a08778e9ed6bdcd722b4ca3e96c6d2c4cb9c34c"
+      ],
+      "ref": {
+        "sha": "8a08778"
+      },
+      "scope": "."
+    },
+    {
+      "category": "refactor",
+      "change": "align the last rule-id references with the concept packages",
+      "date": "2026-12-01",
+      "evidence": [
+        "git:cd45bff154f4decc0c3d515adac2090aa040ed81"
+      ],
+      "ref": {
+        "sha": "cd45bff"
+      },
+      "scope": "."
+    },
     {
       "category": "refactor",
       "change": "move the basket slice's value objects to concept packages",

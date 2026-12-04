@@ -60,10 +60,11 @@ two parallel confirmations produce one order: the loser answers `409` and fulfil
 Every amount is a `long` in units one digit finer than the currency's minor unit — for PLN, a tenth of a
 grosz — so `99,89 zł` is `99890`. Nothing rounds until an amount leaves the service, and then exactly one
 half-up step does it. A negative amount, a discount added to a charge and an amount the currency's scale
-cannot hold are all refusals, not clampings. The same rule holds on the wire in both slices, including the
-checkout's `difference`, whose sign is carried by a `direction` because an amount is never negative.
+cannot hold are all refusals, not clampings. The same rule holds on the wire in all three slices, including
+the checkout's `difference`, whose sign is carried by a `direction` because an amount is never negative, and the
+offer page's delivery cost, which is the one place an amount is printed as text (`"9,99"`) beside its currency.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:9-16, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:38-43, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:80-109 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:9-22, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:38-44, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:80-109, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:59-71 -->
 
 A basket holds exactly one currency, decided by the deployment when the basket is opened, and an offer
 priced in another currency is refused rather than converted: no rate exists anywhere in the service. The
@@ -74,13 +75,18 @@ currency leaves the line `stale` with the handover's price kept.
 
 ### 5.5 Time is a dependency, and the estimate's zone is configuration
 
-Nothing in either domain reads the clock directly. The handover's instant is passed in from a service that
-owns a `Clock` bean, the checkout's `placedAt` is minted from the same bean once and never recomputed, and
-the token cache counts its lifetime from it too — which is what makes a handover's identity and a replayed
-order reproducible in a test. The delivery estimate is the one place a date is derived: it counts calendar
-days in `Europe/Warsaw`, and the zone is configuration rather than a constant.
+Nothing in any domain reads the clock directly. The handover's instant is passed in from a service that owns a
+`Clock` bean, the checkout's `placedAt` is minted from the same bean once and never recomputed, the token cache
+counts its lifetime from it too, and the offer page hands the estimate an instant instead of letting it ask for
+one — which is what makes a handover's identity, a replayed order and a quoted day reproducible in a test. The
+delivery estimate is the one place a date is derived, it walks working days in the configuration's own zone
+rather than the host's, and the zone is configuration rather than a constant.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:32-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:191-198, services/shopping/src/main/resources/application.yml:39-47 -->
+The instant a page quotes with has one exception, and it exists for the contract, not for the customer:
+`confirm_at` is honoured while the deployment states that a caller may name one, and the shipped configuration
+does not state it. A deployment that turns it on has published the clock.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:32-35, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:191-198, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:20-23, services/shopping/src/main/java/shop/shopping/browsing/EstimateProbe.java:8-27, services/shopping/src/main/resources/application.yml:104-109 -->
 
 ### 5.6 The guarded action runs in one transaction, in one order, and freezes at one point
 

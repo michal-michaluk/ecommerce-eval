@@ -1,20 +1,22 @@
 %% The shopping service and everything it talks to, at one abstraction level.
 %% Drawn from: docs/specs/checkout/index.md:61-74 (the checkout spec's own system context)
-%% services/shopping/src/main/java/shop/shopping/customer/Caller.java:6-14                 the token's subject is the customer, its channel claim prices delivery
-%% services/shopping/src/main/resources/application.yml:25-26                            the bearer token is validated against the issuer
-%% services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-19          the one outbound crossing: the order, to fulfilment
-%% services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-33  the token the order hop presents is minted by client credentials
-%% services/shopping/k8s/overlays/k3d/deployment-patch.yaml:35-53                        the collector address and exporters
-%% services/shopping/src/main/resources/db/db.changelog.yaml:29-44                       one database, four domain tables
+%% services/shopping/src/main/java/shop/shopping/customer/Caller.java:5-19                  the token's subject is the customer, its channel claim prices delivery
+%% services/shopping/src/main/resources/application.yml:21-26, 91-103                      the bearer token is validated against the issuer; the provider's address is configuration
+%% services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50    the three read routes and the checkout's re-pricing read the provider
+%% services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91      the basket's own offer read is still a seeded fixture, inside the process
+%% services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-19             the one outbound crossing to a real system: the order, to fulfilment
+%% services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-33     the token the order hop presents is minted by client credentials
+%% services/shopping/k8s/overlays/k3d/deployment-patch.yaml:35-53                          the collector address and exporters
+%% services/shopping/src/main/resources/db/db.changelog.yaml:29-44                         one database, four domain tables
 flowchart LR
-  CUS["Customer<br/>browser or app"] -->|"bearer token of realm shopping"| SHOP["Shopping service<br/>basket slice + checkout slice<br/>(one process)"]
+  CUS["Customer<br/>browser or app"] -->|"bearer token of realm shopping"| SHOP["Shopping service<br/>browsing + basket + checkout slices<br/>(one process; the basket's offer read<br/>is a fixture inside it)"]
   SHOP -->|"validates the token"| KC["Identity provider<br/>Keycloak, realm shopping"]
   SHOP -->|"mints its own token, caches it"| KC
   SHOP -->|"basket, summary, checkout, last recipient"| DB["PostgreSQL<br/>database shopping"]
-  SHOP -->|"offer read: description, price, stock"| OC["Offer source<br/>seeded fixture, both slices"]
+  SHOP -->|"listing, query, offer page, date configuration"| PROV["Catalogue provider<br/>simulated: one container,<br/>the documents the contracts pin"]
+  PROV -->|"result set, offer content, delivery-time configuration"| SHOP
   SHOP -->|"POST /orders: the frozen order"| FUL["Fulfilment<br/>order intake"]
   FUL -->|"processingId, pending / duplicate"| SHOP
   SHOP -->|"confirm the amount"| PAY["Payment service<br/>fake behind the port"]
   SHOP -->|"read address, write contact, report order"| CRM["CRM<br/>fixture behind the port"]
   SHOP -->|"traces and logs over OTLP"| OTEL["OpenTelemetry collector"]
-  OC -.->|"replaced by the browsing slice's adapter"| BROWSING["Browsing slice<br/>not built in this increment"]

@@ -104,8 +104,8 @@
           "type": "BasketId"
         },
         {
-          "name": "selection",
-          "type": "List<String>"
+          "name": "}",
+          "type": "List<String> selection) implements DomainEvent {\n\n        public GoToCheckout {\n            selection = List.copyOf(selection);\n        }"
         }
       ],
       "handlers": [],

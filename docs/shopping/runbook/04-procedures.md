@@ -1,12 +1,13 @@
 ## 4 Routine procedures
 
-Five things an operator actually does with this service. Each one names the command and the signal that
-proves it worked; none of them needs a rebuild except the first.
+Six things an operator actually does with this service. Each one names the command and the signal that proves
+it worked; none of them needs a rebuild except the first and the last.
 
-### 4.1 Change the offer seed
+### 4.1 Change the basket's offer seed
 
-The seed is the ConfigMap key `offer-fixture.yaml`, not a compiled resource, so a change is a redeploy and
-not a rebuild.
+The seed is the ConfigMap key `offer-fixture.yaml`, not a compiled resource, so a change is a redeploy and not a
+rebuild. It feeds the **basket** alone: the three read routes and the checkout read the provider, so changing this
+key moves the basket's prices and stock and nothing else.
 
 1. Edit the value of `offer-fixture.yaml` in `k8s/base/configmap.yaml`.
 2. Redeploy the manifests and restart the Deployment — the file is mounted, and a mount is read at container
@@ -19,7 +20,7 @@ test task, so an edited seed re-runs that test on the next build instead of leav
 A seed that cannot describe a row — a missing title, picture, price or currency, a stock answer that is
 neither `notRead` nor a count, a `fault` nothing implements — stops the pod while the bean is created.
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:11-30, services/shopping/docs/offer-fixture.md:112-119, services/shopping/build.gradle:64-74 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:11-27, services/shopping/docs/offer-fixture.md:112-119, services/shopping/build.gradle:64-74 -->
 
 One warning that costs an afternoon: the fixture's stock answers are a per-offer queue calibrated to the
 contract's steps. A route that starts or stops pulling moves the transition by a step, and the symptom is a
@@ -99,4 +100,28 @@ uneventful and two make it visible:
 - the recipient prefill survives, because it is a row rather than a page: the next checkout of a customer who
   ordered before answers that recipient again.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:144-164, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:194-202 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:145-151, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:194-202 -->
+
+### 4.6 Bring up the catalogue provider
+
+`run-apps` builds only Gradle/Jib images and applies only a service's own kustomization, so it has no path for
+`mock-provider` — the provider is the one piece an operator brings up by hand, once per cluster, after
+`deploy` has created the `shopping` namespace.
+
+1. Build and load the image: `podman build -t mock-provider:local docs/specs/browsing-delivery/prototypes/mock`,
+   `podman save` it, and import it into the cluster's runtime — the manifests carry no registry address, so an
+   image that was built but not imported is silently the old one.
+2. Apply the provider's own manifests and wait for the rollout:
+   `kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml apply -k <the mock-provider kustomization>` followed
+   by `rollout status deploy/mock-provider -n shopping`.
+3. Open the host bridge only if the contract document that talks to the provider is part of the run:
+   `kubectl … -n shopping port-forward svc/mock-provider 8090:8090`. A route-only browsing run needs no bridge —
+   the service reads the provider in-cluster — but it does need the pod `Ready`.
+4. Prove it answers: `curl -s localhost:8090/offers/17215270927` returns the offer, and
+   `bash docs/specs/browsing-delivery/prototypes/prove-local.sh --dry-run` names any piece still missing instead
+   of failing inside step 1.
+
+A re-seeded document needs a `rollout restart` as well: an unchanged image tag and manifest make `apply -k` a
+no-op on a resting pod. The runner prints these exact commands when a step finds the provider missing.
+
+<!-- evidence: docs/specs/browsing-delivery/prototypes/prove-local.sh:7-17, docs/specs/browsing-delivery/prototypes/prove-local.sh:40-45, docs/specs/browsing-delivery/prototypes/prove-local.sh:168-186 -->

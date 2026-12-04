@@ -2,8 +2,9 @@
 
 This manual is for the person who has to keep the service running: it states where the service runs, what
 configures it, what to change and how, what it exports to be watched, and what each failure looks like from
-outside — for both slices, basket and checkout, because they are one process and one deployment. It is written from the manifests and the code, and it says so wherever the repository does not
-answer a question an on-call reader would ask.
+outside — for all three slices, browsing, basket and checkout, because they are one process and one deployment.
+It is written from the manifests and the code, and it says so wherever the repository does not answer a question
+an on-call reader would ask.
 
 <!-- evidence: services/shopping/k8s/base/deployment.yaml:1-25, services/shopping/k8s/kustomization.yaml:1-5 -->
 
@@ -14,7 +15,7 @@ repository. This manual therefore cannot start with "when alert X fires, do Y", 
 starts from what an operator can observe — a probe, a log line, a status code — and from the failures the
 code is known to produce. Those absences are entries in chapter 12, not sentences in this chapter.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:141-164, services/shopping/src/main/resources/application.yml:106-109 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:131-151, services/shopping/src/main/resources/application.yml:106-109 -->
 
 ### 1.2 The shape of the deployment in one paragraph
 

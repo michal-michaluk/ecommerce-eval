@@ -4,7 +4,7 @@ Everything below is a question this document raises and the repository does not 
 what would close it; none of them is a recommendation to change the service.
 
 **GAP-1 — No architecture decision record exists.** The index in chapter 12 is empty because the directory
-it indexes is absent, and the decisions that shaped this build live in the two specifications' own registers
+it indexes is absent, and the decisions that shaped this build live in the three specifications' own registers
 (basket D38–D73, checkout D1–D56) rather than in records of their own. Closing it means writing one record
 per decision that outlives the increment — which is the point of the genre, since a register row records
 what was decided and rarely what was rejected.
@@ -13,8 +13,9 @@ what was decided and rarely what was rejected.
 
 **GAP-2 — The HTTP contract is not machine-readable.** The service ships no OpenAPI artifact, the
 annotations declare a media type and nothing about a body, and the executable scenario this service carries
-(`e2e/healthcheck.hurl`) calls the management surface only. The contract of record is two `prove` documents
-of twenty-four steps each — one per slice — which no extractor in this repository reads. Consequences a
+(`e2e/healthcheck.hurl`) calls the management surface only. The contracts of record are four `prove` documents —
+twenty-four steps for the basket, twenty-four for the checkout and twenty-one across the browsing runner's four —
+which no extractor in this repository reads. Consequences a
 reader will notice: the operation chapters tabulate no response field, quote no request or response block,
 and state the statuses from the advice rather than from a schema. Closing it means publishing an OpenAPI
 document from the build, or teaching the pipeline the `prove` format.
@@ -34,7 +35,7 @@ or conversion figure; both specifications say so explicitly and state their valu
 baseline marked absent. The checkout's two timeouts are configuration, not a target. Nothing in this
 document quantifies load, and nothing should be read as if it did.
 
-<!-- evidence: docs/specs/basket/index.md:8, docs/specs/checkout/index.md:8, services/shopping/src/main/resources/application.yml:90-99 -->
+<!-- evidence: docs/specs/basket/index.md:8, docs/specs/checkout/index.md:8, services/shopping/src/main/resources/application.yml:80-89 -->
 
 **GAP-5 — The checkout's read answers a prefill its own field table does not describe.** The read resolves
 the customer's last used recipient — then, failing that, the CRM — and answers it while storing nothing, so
@@ -51,14 +52,16 @@ the text that reaches a reader drops a brace. The defect is in the source commen
 this docset therefore does not quote operation summaries at all: an operation chapter is titled by its method
 and path. Closing it means escaping the braces in those two comments.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketCheckoutController.java:18-19, services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:19 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketCheckoutController.java:18, services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:20 -->
 
-**GAP-7 — The offer catalogue is a fixture on both sides, so no real provider contract is documented.** The
-shape a real provider answers with — its field names, its failure modes, its pagination, its stock semantics
-— is nowhere in this repository. The basket's element 08 and the checkout's element 14 were written against
-golden assumptions the browsing slice has not confirmed, and each fixture is the simulator.
+**GAP-7 — The catalogue is simulated, so no real provider contract is documented.** The shape a real provider
+answers with — its field names, its failure modes, its pagination, its stock semantics — is pinned by the
+contracts this repository carries and proved against a container it also carries, not against anybody's
+catalogue. The four fault profiles make the failed reads reachable; they do not make them realistic. A real
+provider that spelled a facet group otherwise than its parameter name capitalised, or that stated a partial
+answer, would pass every gate here and fail the first integration.
 
-<!-- evidence: docs/specs/basket/log.md:102, services/shopping/src/main/java/shop/shopping/checkout/OfferSnapshotRead.java:7-10, docs/specs/checkout/log.md:81 -->
+<!-- evidence: docs/specs/basket/log.md:102, services/shopping/src/main/java/shop/shopping/offer/OfferContentRead.java:5-37, docs/specs/checkout/log.md:81 -->
 
 **GAP-8 — No material states what makes content ineligible for a delivery method.** The policy's third input
 is a `content` list per method, and both configured entries carry an empty one, so with the shipped
@@ -75,7 +78,7 @@ moves a price up rather than down, so no runtime profile produces a product drop
 rendered. Closing it needs a second story or a fixture lever below the handover price — both outside this
 document.
 
-<!-- evidence: docs/specs/checkout/prove-of-done.md:81, services/shopping/src/main/java/shop/shopping/checkout/FixtureOfferSnapshotRead.java:27-31, docs/specs/checkout/log.md:53 -->
+<!-- evidence: docs/specs/checkout/prove-of-done.md:81, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:31-36, docs/specs/checkout/log.md:53 -->
 
 **GAP-10 — The total the customer saw is reconstructed, not stored.** The confirm compares the re-priced
 total against the handover's product value plus the frozen choice's price, because no column holds the number
@@ -91,4 +94,23 @@ client the realm already carries, and the adapter mints and caches the token. No
 it, but a deployment must state `checkout.fulfilment.client-secret` — the packaged value is a placeholder, so
 a pod that states nothing answers `503 FULFILMENT_UNAVAILABLE` on every confirm.
 
-<!-- evidence: docs/specs/checkout/log.md:32, docs/specs/checkout/log.md:73, services/shopping/src/main/resources/application.yml:90-99, services/shopping/k8s/base/deployment.yaml:121-125 -->
+<!-- evidence: docs/specs/checkout/log.md:32, docs/specs/checkout/log.md:73, services/shopping/src/main/resources/application.yml:80-89, services/shopping/k8s/base/deployment.yaml:121-125 -->
+
+**GAP-12 — This context reads two catalogues, and they can disagree.** The three read routes and the checkout's
+re-pricing read the provider; the basket's price, availability and shipment warehouse come from the seeded
+fixture. Nothing reconciles them, so the same offer can carry one amount on its page and another in the basket,
+and a shipment can be dated from a warehouse the provider does not sell from. It is a consequence of replacing
+one read at a time, and the honest statement of it is that the deployment, not the code, has to keep the two
+aligned until the basket's port is re-pointed at the provider.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:112-135 -->
+
+**GAP-13 — The calendar label's week numbering is unratified, and the provider's documents are example data.**
+An answer names the projection it walked as `PL-2026w48`, which for a 2 December dispatch is one week below
+ISO-8601; every golden of the calculation is consistent with that numbering and with no other, and no document
+ratifies it. A consumer that knows ISO reads the same label a week earlier. The same holds for the values behind
+it — the cut-offs, the transit days and the holidays are example data in the provider's documents, not a
+carrier's or a warehouse's published calendar — so no number in this document is a commitment about real
+logistics.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:41-49, docs/specs/browsing-delivery/07-delivery-estimate.md:52-58, docs/specs/browsing-delivery/09-mock-provider.md:1-16 -->

@@ -28,7 +28,7 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D68 | a foreign basket answers `404`, never `403` | ownership is checked where a missing row is checked |
 | D69 | `OFFER_UNAVAILABLE` names the one refusal element 07 left unnamed | the sixth `422` code |
 
-<!-- evidence: docs/specs/basket/log.md:114, docs/specs/basket/log.md:118, docs/specs/basket/log.md:120, docs/specs/basket/log.md:137, docs/specs/basket/log.md:138, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:91-108 -->
+<!-- evidence: docs/specs/basket/log.md:114, docs/specs/basket/log.md:118, docs/specs/basket/log.md:120, docs/specs/basket/log.md:137, docs/specs/basket/log.md:138, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:105-124 -->
 
 ### 11.3 Basket decisions about prices, availability and the handover
 
@@ -82,13 +82,13 @@ specification, and all four are recorded in the registers so a reader does not h
 - The checkout's prefill made the contract run stateful, so the runner deletes the ordering customer's
   `last_recipient` row before it starts; step 6's `"recipient": null` golden is untouched (D55).
 
-<!-- evidence: docs/specs/basket/log.md:141, docs/specs/basket/prove-of-done.md:14-16, docs/specs/checkout/log.md:74, services/shopping/k8s/overlays/k3d/faults/README.md:24-29, docs/specs/checkout/log.md:91 -->
+<!-- evidence: docs/specs/basket/log.md:141, docs/specs/basket/prove-of-done.md:14-16, docs/specs/checkout/log.md:74, services/shopping/k8s/overlays/k3d/faults/README.md:25-30, docs/specs/checkout/log.md:91 -->
 
 ### 11.6 What the registers cannot answer
 
 The registers record decisions, not measurements. No row states a latency, a volume or a conversion
-figure, and both specifications say so in their own words when they introduce their value hypotheses. A
+figure, and all three specifications say so in their own words when they introduce their value hypotheses. A
 reader looking for "how fast" or "how many" will not find it here, and chapter 13 records the absence as a
 gap rather than estimating one.
 
-<!-- evidence: docs/specs/basket/index.md:8, docs/specs/checkout/index.md:8, docs/specs/checkout/index.md:203 -->
+<!-- evidence: docs/specs/basket/index.md:8, docs/specs/checkout/index.md:8, docs/specs/checkout/index.md:203, docs/specs/browsing-delivery/spec.md:321-324 -->

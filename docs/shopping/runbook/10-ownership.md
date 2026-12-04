@@ -16,7 +16,7 @@ commitment nobody made.
 | Area | What the repository states |
 |---|---|
 | the service's code and manifests | no owner; the branch and the specification are the only record of who built it |
-| the offer seed | the contract's offers are the browsing slice's data; this increment states them as configuration |
+| the offer seed | the basket's offer read is the one read the provider does not answer, so its seed is the deployment's to keep aligned with the provider's documents |
 | the checkout slice | its own specification (`docs/specs/checkout/`), with a register that records every decision; no owner is named there either |
 | the shared cluster | a workspace property, not this service's: the cluster and its context are created by the workspace's own tooling |
 

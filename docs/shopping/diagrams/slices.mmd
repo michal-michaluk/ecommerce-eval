@@ -1,35 +1,41 @@
-%% The packages of the one process, the eight concept packages both slices read, and the two contracts they meet through.
-%% Drawn from: services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-20                checkout slice
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:14-39                the editor and the lifecycle
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-38                        the guard
-%% services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:28-60           the one outbound adapter
-%% services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:8-19                        the one exception
-%% services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:3-16                            the archive port
-%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:55-61                              the eight concept packages, as the rules name them
-%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:112-133                            the rules: no slice type escapes, no concept package depends on a slice
+%% The packages of the one process, the eight concept packages all three slices read, and the provider they read through.
+%% Drawn from: services/shopping/src/main/java/shop/shopping/browsing/package-info.java:1-17             browsing slice
+%% services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-20                          checkout slice
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-38                       the guard
+%% services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:23-56                     one computed estimate per shipment
+%% services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:10-53                     the calculation all three slices name
+%% services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:8-19                       the one exception
+%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:41-59                             the eight concept packages and the three slices, as the rules name them
+%% services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:146-195                           the rules: no slice type escapes, no concept package depends on a slice
 flowchart TB
   subgraph service["one Spring Boot process, shop.shopping"]
+    browsing["browsing slice<br/>CatalogController, SearchController, OfferController,<br/>BrowsingService, ResultSetComposition,<br/>ResultSetView, OfferView, EstimateProbe,<br/>ProviderOfferClient, ProviderResultSetClient,<br/>ProviderConfigurationClient<br/>three read routes"]
     basket["basket slice<br/>BasketEditor, BasketService,<br/>BasketPriceCalculation, ShipmentEstimates,<br/>OfferAvailabilityDecision, FixtureOfferCatalog,<br/>BasketArchiveService<br/>six HTTP routes + one projection"]
     checkout["checkout slice<br/>CheckoutProcessEditor, CheckoutProcessService,<br/>CheckoutRepricing, DeliveryMethodsPolicy,<br/>CheckoutGuard, OrderComposition, CheckoutService<br/>four HTTP routes, four ports"]
     subgraph shared["concept packages — public records and enums, plain Java"]
       money["money<br/>Money, Totals"]
-      offer["offer<br/>Availability, OfferSnapshot,<br/>OfferRecord, OfferObservation"]
-      delivery["delivery<br/>Estimate, DeliveryChoice,<br/>DeliveryMethod, DeliveryRates"]
+      offer["offer<br/>Availability, OfferContent,<br/>OfferContentRead, OfferUnreadable"]
+      delivery["delivery<br/>DeliveryEstimate, Shipment, EstimateAnswer,<br/>EstimateReason, QuotedEta,<br/>DeliveryTimeConfigurationRead, DeliveryRates"]
       customer["customer<br/>Address, Recipient,<br/>Contact, Caller, CustomerId"]
       payment["payment<br/>PaymentRequest,<br/>PaymentConfirmation"]
       order["order<br/>Order, BasketArchive,<br/>ArchivedBasket, OrderLocation"]
-      handover["handover<br/>Handover, CheckoutHandovers,<br/>HandoverAnswer, LastHandover"]
+      handover["handover<br/>Handover, CheckoutHandovers,<br/>ShipmentEstimate, HandoverAnswer"]
       error["error<br/>ShoppingException"]
     end
     tools["tools<br/>JSON mapping for the stored documents,<br/>feature configuration"]
   end
 
+  provider["catalogue provider<br/>simulated, over HTTP"]
   external["fulfilment<br/>POST /orders"]
 
   basket -- "CheckoutHandovers: the handover, in process" --> checkout
   checkout -- "BasketArchive: ordered closes the basket" --> basket
+  browsing -- "HTTP, one adapter each" --> provider
+  checkout -- "the shared offer read, answered by browsing" --> provider
   checkout -- "HTTP, blocking, one scope" --> external
   basket --> shared
+  browsing --> shared
   checkout --> shared
   basket --> tools
+  browsing --> tools
   checkout --> tools

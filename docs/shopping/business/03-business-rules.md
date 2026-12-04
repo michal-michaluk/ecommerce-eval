@@ -1,8 +1,9 @@
 ## 3 Business rules
 
-Twenty rules, each with the four parts an auditor needs: what goes in, what comes out, what configures it and
-what the service reads to decide. Twelve belong to the basket and eight to the checkout. Where the code states a rule but the business meaning behind it is absent
-from the repository, the entry says so instead of inventing one.
+Twenty-three rules, each with the four parts an auditor needs: what goes in, what comes out, what configures it
+and what the service reads to decide. Twelve belong to the basket, eight to the checkout and three to the reading
+a customer does before anything is bought. Where the code states a rule but the business meaning behind it is
+absent from the repository, the entry says so instead of inventing one.
 
 ### 3.1 A customer always has exactly one active basket
 
@@ -99,17 +100,28 @@ one unit or a hundred, and the only thing that changes the price is how the cust
 
 <!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryRates.java:8-31, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:114-134, docs/specs/basket/log.md:103 -->
 
-### 3.8 The basket publishes one delivery range, or a named non-answer
+### 3.8 The basket publishes one computed delivery date per shipment, or a named non-answer
 
-**Inputs** — every row's seller; the instant of the read; the customer's channel.
-**Output** — the latest end date across the seller shipments that answered a range, inclusive, or the named
-`unknown` when no shipment answered one. The channel changes the price, never the range.
-**Configuration** — `basket.estimate.default-days.from`, `.to`, `basket.estimate.zone` and
-`basket.estimate.fallback`. The policy carries no built-in number, so a deployment that omits the block
-answers `unknown` rather than guessing a range.
-**Internal data fetched** — the basket document; nothing else, and no clock beyond the instant passed in.
+**Inputs** — the counted rows grouped by seller; the instant of the read, or the caller's `confirm_at` while the
+deployment honours that probe; the warehouse the first counted row's offer names; the lane and destination zone
+the delivery-time configuration states; every row's availability and the shipment's made-to-order flag.
+**Output** — one dated answer per seller shipment, in the order the shipments are rendered: the quoted day, the
+day the warehouse hands over, the lane's working days and the calendar walked. When there is no day the answer
+names exactly one of five reasons — the line's `OUT_OF_STOCK` or `UNAVAILABLE`, or the shipment's
+`CUSTOM_ORDER`, `NO_CUTOFF_CONFIGURED`, `NO_LEG_DATA`. There is no basket-level date, no latest day and no
+window: two shipments are two answers.
+**Configuration** — none of the numbers are this service's. The calendar, the cut-offs and the transit days come
+from the provider's `delivery-time-configuration`, which is deployment data on the provider's side; the two
+switches this service carries — the quantile and the horizon cap — are read as stated and applied to nothing.
+**Internal data fetched** — the basket document, the offer read's `fulfilment` per shipment (its warehouse and
+its made-to-order flag) and the one configuration document.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:40-57, services/shopping/src/main/resources/application.yml:32-40, docs/specs/basket/log.md:128 -->
+The checks run in one stated order, and the first that applies names the absence: a blocked line first, then the
+made-to-order flag, then a warehouse with no cut-off, then a lane with no transit row. The cut-off is asked
+before the lane because a shipment whose warehouse cannot dispatch at all is not a shipment whose lane is
+unconfigured. A reason never shares an answer with a date.
+
+
 
 ### 3.9 A selection never exceeds the basket
 
@@ -271,4 +283,58 @@ the same transition, and a repeat writes nothing.
 checkout's own row.
 
 <!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:211-219, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:35-48, docs/specs/checkout/log.md:41 -->
+
+### 3.21 A listing and a query answer are one object, and a page past the end is refused
+
+**Inputs** — the category or the query text; the page and page size; the sort key; every other query parameter as
+a facet; the customer's authority.
+**Output** — one result set: the total, the page size used, the page count derived from the two, the order
+applied, the facet counts, the facets that were applied, the rows of this page and how many rows the page carries.
+A page past the last one is `404 PAGE_OUT_OF_RANGE` with the page asked for and the count the set holds, never a
+clamp to the last page; a query that matched nothing is `404 NO_RESULTS` carrying the applied facets, never an
+empty list.
+**Configuration** — the page size is the deployment's, seeded at 60, and a request may override it; nothing else.
+The facet groups and their counts are the provider's, and this service recomputes none of them.
+**Internal data fetched** — one provider read per answer. The page arithmetic, the sort fallback and the two
+refusals are this service's; every number about the set is the provider's.
+
+An unknown sort key is not an error: the answer falls back to `relevance` and says so in its state, because a
+customer who names an order the page does not know still wants to see the offers.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ResultSet.java:6-39, services/shopping/src/main/java/shop/shopping/browsing/ResultSetState.java:3-33, services/shopping/src/main/java/shop/shopping/browsing/SortKey.java:8-17 -->
+
+### 3.22 The offer page answers content and delivery day in one request
+
+**Inputs** — the offer number; the provider's offer document; the configuration its date is walked with; the
+confirmation instant.
+**Output** — the offer's identity, variants, price, availability and seller, plus the delivery sentence: the day,
+the cut-off printed beside it, what delivery costs and the condition that made it free. An offer that cannot be
+shipped is still a page: the sentence is absent with its reason, and the offer's own price stays. Only an offer
+nobody sells is refused, as `404 OFFER_NOT_FOUND`.
+**Configuration** — the delivery rate table and the SMART label, both shared with the basket, and the probe
+switch that decides whether a caller may name the confirmation instant.
+**Internal data fetched** — the offer read, the one configuration the day is walked with, and the offer's own
+`fulfilment` block, which names the warehouse. No second call is made for the date: that is the defect the
+single-request answer exists to prevent.
+
+The channel that frees delivery is read from two different facts on two pages, and that is a real inconsistency
+of this deployment: the offer page reads the offer's own `SMART` badge, the basket reads the token's `channel`
+claim. A customer can therefore see delivery free in the basket and charged on the page.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/OfferView.java:27-66, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:11-39, services/shopping/src/main/java/shop/shopping/browsing/OfferView.java:115-122 -->
+
+### 3.23 A catalogue read writes nothing
+
+**Inputs** — the authority the token carries; the request's own words.
+**Output** — a body, or one of the three named read refusals. No basket is created, no stock is reserved and no
+observation is stored, so a read may be repeated as often as a page likes and leaves nothing behind.
+**Configuration** — the provider's address and its four fault profiles; no read is cached and none is retried.
+**Internal data fetched** — the provider's documents only; this service holds no catalogue, no facet and no
+count of its own.
+
+That is what makes the first add from a cold page two calls — the basket is created by `GET /baskets`, and the
+add is the `PATCH` that follows it. The offer route never creates a basket implicitly.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/package-info.java:4-10, services/shopping/src/test/java/shop/shopping/browsing/BrowsingNoReservationTest.java:24-31, docs/specs/browsing-delivery/15-basket-handoff.md:11-28 -->
+
 

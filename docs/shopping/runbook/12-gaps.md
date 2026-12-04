@@ -30,7 +30,7 @@ blocks on fulfilment, so the service's own latency has someone else's inside it,
 either half. The two timeouts are configuration, not a commitment. The business guide records the same
 absence against criticality, which is the number that would give this one a target.
 
-<!-- evidence: docs/specs/basket/index.md:173, docs/specs/checkout/index.md:8, services/shopping/src/main/resources/application.yml:90-99 -->
+<!-- evidence: docs/specs/basket/index.md:173, docs/specs/checkout/index.md:8, services/shopping/src/main/resources/application.yml:80-89 -->
 
 **GAP-8 — An order that exists in fulfilment and not here has no operator procedure.** The checkout stores
 the order before it calls fulfilment, so the recoverable direction is covered: a retry re-sends the same

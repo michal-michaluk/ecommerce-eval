@@ -1,9 +1,9 @@
 ## 3 Context and dependencies
 
 The service sits between a customer's client and everything that owns product, payment and order data. It
-owns the basket and the checkout and nothing else: offers, stock, identity, the database, the payment
-provider and fulfilment's order processing are other people's, and the service reaches them through four
-ports, one issuer and one datasource.
+owns what it reads for a customer, the basket and the checkout, and nothing else: the catalogue, stock,
+identity, the database, the payment provider and fulfilment's order processing are other people's, and the
+service reaches them through one provider, four ports, one issuer and one datasource.
 
 ![The shopping service and everything it talks to.](generated/shopping/diagrams/context.svg){#fig-context}
 
@@ -13,11 +13,12 @@ ports, one issuer and one datasource.
 
 | Counterpart | What crosses | State of the wiring |
 |---|---|---|
-| Customer's client | ten HTTP routes, authorised by a bearer token | implemented |
+| Customer's client | thirteen HTTP routes, authorised by a bearer token | implemented |
 | Identity provider (Keycloak, realm `shopping`) | the token the service validates; the realm also provisions a second, non-customer identity | implemented, and part of the service's own provisioning |
 | Identity provider, realm of the resource server | the `SCOPE_shopping-service` token the order hop presents to fulfilment, minted by client credentials | implemented; the client-secret comes from a Secret |
 | PostgreSQL, database `shopping` | one JSONB document per basket, one summary row per basket, one row per checkout and one row per customer's last recipient | implemented; the same instance serves every service of the shop, one database each |
-| Offer source | description, current price, discount and stock of one offer | **a seeded fixture on both sides** — the provider's read has no endpoint yet |
+| Catalogue provider | the listing, the query answer, one offer's content and the delivery-time configuration the estimate walks | **simulated** — one container serving the documents the contracts pin; a real catalogue must satisfy them unchanged |
+| The basket's own offer read | price, stock and description of the offers the basket holds | **a seeded fixture inside the basket slice** — the one read of this context the provider does not answer |
 | Fulfilment | the frozen order, `POST /orders`, answered `201` or `200` | implemented over HTTP, blocking the customer's request |
 | Payment provider | the amount to confirm, answered by a confirmation | **a fake behind the port** — no provider is contracted, no charge is made |
 | CRM | the customer's address, the contact write and the placed order | **a fixture behind the port**, and no answer of it can refuse a checkout |
@@ -25,12 +26,14 @@ ports, one issuer and one datasource.
 
 <!-- evidence: services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/test/resources/shopping-realm.json:2-3, services/shopping/k8s/overlays/k3d/kustomization.yaml:37-43, services/shopping/k8s/base/deployment.yaml:104-125, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-13, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:7-13 -->
 
-The one outbound call is worth naming precisely, because it is the only place this service waits on another:
+Two outbound calls are worth naming precisely, because they are the only places this service waits on another.
+The three catalogue reads and the checkout's re-pricing call the provider and block on it, each bounded by the
+two configured timeouts, and none retries inside the request. And
 the checkout **blocks the customer's request** on fulfilment's answer, bounded by a connect and a read
 timeout, and it retries nothing inside the request. A retry is the customer's next confirm, which re-sends a
 byte-identical order (D38, element 12 §Timeout).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:36-39, services/shopping/src/main/resources/application.yml:90-99 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:36-39, services/shopping/src/main/resources/application.yml:80-89 -->
 
 ### 3.2 The identities the service is given, and the ones it refuses
 
