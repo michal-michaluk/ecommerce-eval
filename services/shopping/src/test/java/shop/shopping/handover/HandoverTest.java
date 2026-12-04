@@ -23,14 +23,6 @@ import static shop.shopping.handover.HandoverFixture.aDeliveryEstimateArrivingOn
 import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
 import static shop.shopping.handover.HandoverFixture.totalsOf;
 
-/**
- * D41/D51/D64: the content digest is the identity of what a client sees — the rows and the totals — so a moved row, discount,
- * customer or delivery rate answers another digest, while the values derived from the identity itself (revision, instant) and
- * the clock-derived delivery estimates stay out of it, or a repeat could never be recognised.
- *
- * <p>It also holds the one shape a stored document may arrive in: the JSONB row this service wrote for itself before the payload
- * carried per-shipment answers is read as "no answer recorded", never as a failure of the checkout it belongs to.
- */
 class HandoverTest {
 
     @Test
@@ -101,7 +93,6 @@ class HandoverTest {
         return Handover.contentDigestOf(BASKET_ID, CUSTOMER_ID, selection, totals);
     }
 
-    /** The row this service stored before the payload carried per-shipment answers — an unknown field the mapper ignores, and none it reads. */
     private static final String OLD_DOCUMENT = """
             {
               "handoverId": "B-7f3a",

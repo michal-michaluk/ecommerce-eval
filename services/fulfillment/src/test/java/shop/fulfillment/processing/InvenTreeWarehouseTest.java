@@ -8,10 +8,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * The one stubbed HTTP layer the adapter tests share: a client built against recorded payloads, the two stores of the state
- * this boundary owns, and the two requests every translation starts with.
- */
 abstract class InvenTreeWarehouseTest {
 
     final FakeWarehouseState state = new FakeWarehouseState();
@@ -25,7 +21,6 @@ abstract class InvenTreeWarehouseTest {
                 InvenTreePayloadFixture.CLOCK);
     }
 
-    /** The location list every request that names a location reads first, with the token the deployment configured. */
     void locations() {
         locations(InvenTreePayloadFixture.PAGE);
     }

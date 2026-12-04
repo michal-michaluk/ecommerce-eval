@@ -1,9 +1,5 @@
 package shop.fulfillment.kernel;
 
-/**
- * How many units of one product are free, and how many are allocated, at one warehouse location — two independent
- * sums that are never derived from each other.
- */
 public record StockAtLocation(LocationCode code, int available, int reserved) {
 
     public StockAtLocation {

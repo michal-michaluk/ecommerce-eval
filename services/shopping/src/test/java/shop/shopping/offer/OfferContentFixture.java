@@ -5,17 +5,6 @@ import java.util.List;
 
 import shop.shopping.money.Money;
 
-/**
- * The capture's offer — offer {@code 17215270927}, element 04's {@code example object} — element 09's two offer goldens, and the
- * adjustments element 04's rule cases need.
- *
- * <p>It is the one place a wide constructor is called, so a test states a case in business terms instead of a fourteen-argument
- * {@code new} ({@code test.new-needs-factory}). Provenance is stated per factory: {@link #anOffer()} and the identity, variant and
- * price factories carry the element 04 prove document's literals; {@link #anOfferThatCannotBeSold()} carries element 09 step 2's
- * golden verbatim; the provider sections ({@link #media()}, {@link #parameters()}, {@link #aRatings()}, {@link #theOtherSellers()},
- * {@link #aReturnsBlock()}) are element 03's rendered blocks, because no golden states them; {@link #aSelection} computes its count
- * from the dimensions it is given, since a case about a selection is not a case about {@code offered}.
- */
 public class OfferContentFixture {
 
     public static final String OFFER_NUMBER = "17215270927";
@@ -37,10 +26,6 @@ public class OfferContentFixture {
                 160, 128);
     }
 
-    /**
-     * Element 09 step 2's out-of-stock golden, field for field: identity with a number and a title only, a price, no variant block,
-     * a seller, a warehouse and no stock left.
-     */
     public static OfferContent anOfferThatCannotBeSold() {
         return new OfferContent(aSparseIdentity("OUT-0001", "seeded out-of-stock offer"), OfferVariants.singleVariant(),
                 new OfferPrice(pln(19990), null, null), ItemAvailability.outOfStock, new OfferStock(0), aSeededSeller(),
@@ -55,13 +40,11 @@ public class OfferContentFixture {
         return anIdentity(offerNumber, null, title);
     }
 
-    /** An identity stating the catalogue's product identity beside the offer's (element 04 {@code identity.product_number}). */
     public static OfferIdentity anIdentity(String offerNumber, String productNumber, String title) {
         return new OfferIdentity(offerNumber, productNumber, title, new OfferBrand("UGREEN", false),
                 OfferIdentity.Condition.newCondition, breadcrumb());
     }
 
-    /** An identity that states nothing beyond what a page cannot exist without (element 04 RULE-1). */
     public static OfferIdentity aSparseIdentity(String offerNumber, String title) {
         return new OfferIdentity(offerNumber, null, title, null, null, null);
     }

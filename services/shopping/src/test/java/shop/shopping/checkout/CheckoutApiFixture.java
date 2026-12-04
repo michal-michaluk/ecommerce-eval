@@ -44,20 +44,6 @@ import shop.shopping.order.OrderedOrder;
 import shop.shopping.payment.PaymentConfirmation;
 import shop.shopping.payment.PaymentRequest;
 
-/**
- * Element 11's four routes over the slice's real collaborators, with the five outbound ports of this increment replaced by
- * recorders a test drives — the shape element 11 §"What the scenario proves" needs to reach every refusal a deployed service can
- * answer without a fault switch.
- *
- * <p><strong>Only the far side is faked.</strong> The aggregate, its persistence adapter, the catalogue, the guard, the re-pricing,
- * the composition and the policy are the production ones; the offer read, the payment confirmation, the fulfilment intake, the
- * basket archive and the CRM are this fixture's, because each is a port whose adapter either does not exist yet or would need a
- * cluster. The policy fake wraps element 09's own {@code FixtureDeliveryMethodsPolicy} instead of restating its rules, so only the
- * one thing a deployment configures — a per-method exclusion — is programmable here (element 09 §The fixture).
- *
- * <p>The answer a fake gives is per test and never shared: {@code test.no-static-mutable-state} forbids a static one, and the same
- * reason keeps a recorded call list on the instance.
- */
 public class CheckoutApiFixture {
 
     public static final String BASKET_ID = HandoverFixture.BASKET_ID;
@@ -85,21 +71,12 @@ public class CheckoutApiFixture {
     private CheckoutApiFixture() {
     }
 
-    /** The route chain of the deployed service: the real filter chain, the real advice and the real controllers. */
     public static MockMvc routesOf(WebApplicationContext context) {
         return MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
     }
 
-    /**
-     * The handover a basket composes after the catalogue moved: the same row priced anew, so its digest is a different content and the
-     * checkout re-prices its held handover in place (element 03 RULE-7, D25, basket D66's pull before compose).
-     *
-     * @param revision the revision the basket composes at
-     * @param price    what one unit costs now, in PLN fine units
-     * @return the handover that price produces, its digest computed by the payload itself
-     */
     public static Handover aHandoverAt(long revision, long price) {
         Money unit = new Money(price, MoneyFixture.PLN);
         Handover.Line line = new Handover.Line(HandoverFixture.OFFER_ID, HandoverFixture.SELLER, 1,
@@ -110,14 +87,10 @@ public class CheckoutApiFixture {
                 HandoverFixture.aDeliveryEstimate());
     }
 
-    /** The customer's own call — the subject is the {@code customerId} a checkout has to carry (element 11 §Ownership, D68). */
     public static MockHttpServletResponse asCustomer(MockMvc mvc, MockHttpServletRequestBuilder request) throws Exception {
         return HttpFixture.asCustomer(mvc, CUSTOMER_ID, request);
     }
 
-    /**
-     * The five outbound ports of this increment, one recording fake each.
-     */
     @TestConfiguration
     public static class Ports {
 
@@ -157,11 +130,6 @@ public class CheckoutApiFixture {
             return new Policies();
         }
 
-        /**
-         * Every fake back to the state a test starts from. The one reset a suite needs, because the classes that declare this
-         * {@code @Import} share one cached context and therefore one set of fakes: a class that leaves a read failing, a price
-         * moved or a method excluded would otherwise decide what the next class sees.
-         */
         void forget() {
             offers().forget();
             policies().forget();
@@ -171,7 +139,6 @@ public class CheckoutApiFixture {
             crm().forget();
         }
 
-        /** The shared offer read: the two shipped offers, each at a price a test can move (D31, element 08 B-1). */
         static class Offers implements OfferContentRead {
 
             private final Map<String, Long> prices = new LinkedHashMap<>(Map.of(FIRST_OFFER, 99890L, SECOND_OFFER, 64990L));
@@ -194,12 +161,10 @@ public class CheckoutApiFixture {
                 prices.put(offerId, price);
             }
 
-            /** A read that failed: the provider never answers, so no price and no identifier reach the line (D52). */
             void doesNotAnswer() {
                 failing = true;
             }
 
-            /** The shipped seeds and an answering read — the state every test starts from. */
             void forget() {
                 prices.put(FIRST_OFFER, 99890L);
                 prices.put(SECOND_OFFER, 64990L);
@@ -214,7 +179,6 @@ public class CheckoutApiFixture {
             }
         }
 
-        /** Element 07's confirmation: an echo by default, and the three failures D28 and element 07 RULE-6 name. */
         static class Payments implements PaymentConfirmations {
 
             private final List<PaymentRequest> requests = new CopyOnWriteArrayList<>();
@@ -266,7 +230,6 @@ public class CheckoutApiFixture {
             }
         }
 
-        /** Element 12's intake: one acceptance, its replay, a definite refusal and an unknown outcome (D38). */
         static class Fulfilment implements OrderIntake {
 
             private final List<Order> handedOver = new CopyOnWriteArrayList<>();
@@ -319,7 +282,6 @@ public class CheckoutApiFixture {
             }
         }
 
-        /** Element 03 RULE-11's port: what {@code ordered} asked the basket slice to close (D23). */
         static class Baskets implements BasketArchive {
 
             private final List<ArchivedBasket> archived = new CopyOnWriteArrayList<>();
@@ -339,7 +301,6 @@ public class CheckoutApiFixture {
             }
         }
 
-        /** Element 13's port: the contact write and the {@code ordered} report, or its one refusal (D11, D14). */
         static class Crm implements CustomerData {
 
             private final List<Contact> contacts = new CopyOnWriteArrayList<>();
@@ -375,7 +336,6 @@ public class CheckoutApiFixture {
                 orders.clear();
             }
 
-            /** What the read answers — element 13 §Fixture adapter's {@code C-42} seed, or nothing at all. */
             void knows(CustomerProfile profile) {
                 known = profile;
             }
@@ -399,7 +359,6 @@ public class CheckoutApiFixture {
             }
         }
 
-        /** Element 09's decision over element 09's own rule table, with the one thing a deployment configures made programmable. */
         static class Policies implements DeliveryMethodsPolicy {
 
             private volatile DeliveryMethodsPolicy delegate = new FixtureDeliveryMethodsPolicy(Map.of());

@@ -18,10 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * Element 11's processing resource over the real chain: one payload for the state read, the two explicit nulls of the
- * contract, the state word of a position, and the two scopes allowed to open it.
- */
 @IntegrationTest
 class ProcessingSnapshotControllerTest {
 

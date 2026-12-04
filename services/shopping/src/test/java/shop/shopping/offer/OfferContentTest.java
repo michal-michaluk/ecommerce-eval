@@ -7,16 +7,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 04's rules, the six the object can enforce itself: identity is required and complete (RULE-1), a selection names one
- * value per dimension and a single-variant offer is complete without one (RULE-2), a prior price is carried only when it is a
- * reduction (RULE-3), availability offers the hand-off in one state of three (RULE-4), and the sections the provider withholds stay
- * absent instead of becoming a fabricated value (RULE-6 is the record itself).
- *
- * <p>{@link OfferContent} is built by the provider's adapter, never by a client, so a forbidden combination is refused with
- * {@link IllegalArgumentException} — the same choice {@link OfferRecord} makes — and never with the
- * service's {@code ShoppingException}, which exists for values a caller supplied (Money D48).
- */
 class OfferContentTest {
 
     @Test

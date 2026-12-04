@@ -18,16 +18,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-/**
- * Element 09's two result-set routes as the facts element 05 derives its answer from: a category page, a query page that echoes the
- * query, and a query that matched nothing — which is an answer, not a refusal.
- *
- * <p>The requested URIs are the goldens' own, because the shipped provider matches a search on the whole parameter set it is asked
- * with: a {@code page} or a {@code sort} this adapter invented would miss the seeded answer and come back {@code total: 0}.
- */
 class ProviderResultSetReadTest {
 
-    /** Element 09 step 6: a category answered as a set the listing renders. */
     private static final String CATALOG_PAGE = """
             {
               "query": null,
@@ -44,7 +36,6 @@ class ProviderResultSetReadTest {
               ]
             }""";
 
-    /** Element 09 step 7: a query answered as a set, with the query echoed. */
     private static final String SEARCH_PAGE = """
             {
               "query": "iPhone charger",
@@ -60,7 +51,6 @@ class ProviderResultSetReadTest {
               ]
             }""";
 
-    /** Element 09 step 8: a query with no result is an answer, not a refusal. */
     private static final String EMPTY_SEARCH_PAGE = """
             {
               "query": "iPhone charger",
@@ -236,7 +226,6 @@ class ProviderResultSetReadTest {
         return withStatus(HttpStatusCode.valueOf(status)).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 
-    /** Element 09's sixth golden as element 05's own facts: two facets and two offers, and no derived count. */
     public static final class ProviderResultSetFixture {
 
         private ProviderResultSetFixture() {

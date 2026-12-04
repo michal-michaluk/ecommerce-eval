@@ -19,10 +19,6 @@ import static shop.shopping.delivery.DeliveryTimeConfigurationFixture.aNearAndAF
 import static shop.shopping.delivery.DeliveryTimeConfigurationFixture.theSameLaneTwice;
 import static shop.shopping.delivery.DeliveryTimeConfigurationFixture.theSeededConfiguration;
 
-/**
- * Element 08: the configuration the estimate reads, pinned against the wire of element 09 step 4, and the three faults of
- * element 07's {@code a broken configuration is refused, not silently repaired} — each refused by its own name.
- */
 class DeliveryTimeConfigurationTest {
 
     @Test

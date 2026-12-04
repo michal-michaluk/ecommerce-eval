@@ -14,16 +14,6 @@ import shop.shopping.order.OrderLine;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * DoD27 and element 06 RULE-1: identity is content, so the same content at the same {@code placedAt} answers one hash and one order,
- * while any other content — a line, a quantity, a location, a method code, a buyer name, a tax id, an address component, the instant
- * itself — answers another (element 12 §{@code orderHash}).
- *
- * <p>Three ways, because the three can fail apart: two compositions of one checkout answer the same {@code orderHash}, the two values
- * are {@link Order#equals equal}, and they share a {@link Object#hashCode()}. The fourth assertion is the one that makes the hash
- * <em>content</em> identity rather than checkout identity: two <strong>different</strong> checkouts of the same accepted content at the
- * same instant answer the same value, and no checkout id or basket id can reach the form.
- */
 class OrderHashTest {
 
     private static final String PREFIX = "sha256:";
@@ -92,13 +82,6 @@ class OrderHashTest {
         assertThat(stored).isNotEqualTo(OrderFixture.anOrder());
     }
 
-    /**
-     * The form itself, pinned: a golden digest is the only assertion that tells a silent edit of {@code checkout-order/v1} from a
-     * refactoring, because every other hash here compares our own computation with our own computation (element 06 §Identity: "a
-     * change to our form is {@code checkout-order/v2} — never a silent edit"). This is instance A's content at
-     * {@code 2026-11-26T15:52:31Z}, computed by this code and written down once; a change to it is a deliberate {@code v2} bump
-     * that updates this line, never a green build.
-     */
     @Test
     void digestsTheVersionedFormAndNothingElse() {
         assertThat(OrderFixture.anOrder().orderHash())

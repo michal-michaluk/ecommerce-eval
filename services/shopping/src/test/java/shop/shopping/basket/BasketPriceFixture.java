@@ -6,15 +6,6 @@ import shop.shopping.offer.LastKnown;
 import shop.shopping.delivery.DeliveryRates;
 import shop.shopping.money.Totals;
 
-/**
- * Element 04's acceptance table as test data: the two offers of the capture at the prices the table names (99,89 and 64,99),
- * the third one that makes a second seller, the three availability outcomes and the catalog discount of S7.
- *
- * <p>Every row is built here rather than inline, because a row is wider than two parameters ({@code test.new-needs-factory}),
- * and because a test should read in the vocabulary of its own row — {@code theSecondItemOutOfStock()} says which of the twelve
- * rows it belongs to. Each offer keeps the one seller it belongs to (element 02 RULE-4, RULE-7): the second seller is a third
- * offer, never a second seller of an offer the capture already placed.
- */
 public class BasketPriceFixture {
 
     public static final long FIRST_PRICE = 99890;
@@ -105,7 +96,6 @@ public class BasketPriceFixture {
         return aPriceIn(BasketFixture.PLN, productValue, discountValue, deliveryValue, total);
     }
 
-    /** Element 04's four amounts in any currency — the one a basket holds, never a literal in the calculation (D21). */
     public static Totals aPriceIn(String currency, long productValue, long discountValue, long deliveryValue,
             long total) {
         return new Totals(new Money(productValue, currency),

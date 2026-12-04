@@ -49,15 +49,6 @@ import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
 import static shop.shopping.handover.HandoverFixture.totalsIn;
 import static shop.shopping.handover.HandoverFixture.totalsOf;
 
-/**
- * Element 09 rule by rule through the primary port: only handable rows cross and a refusal leaves the basket untouched (HAND-1),
- * unselected rows are absent rather than zero (HAND-2), the basket creates no order (HAND-3), unchanged content is the same
- * handover and is not sent twice (HAND-4), the prices cross as the basket computed them (HAND-5), and the basket is never
- * cleared or locked (HAND-6).
- *
- * <p>The answer asserted here is the shape of record — steps 18–19 of the contract — so the selection is the offer ids, the
- * totals are element 04's four amounts, and neither {@code checkoutId} nor the per-shipment {@code deliveryEstimates} is published.
- */
 class BasketHandoverTest {
 
     final FakeBasketRepository baskets = new FakeBasketRepository();

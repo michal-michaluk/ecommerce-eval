@@ -16,25 +16,6 @@ import shop.shopping.offer.ItemAvailability;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 07 as the table {@code prototypes/delivery-estimate.prove.md} states it: the document's four examples and six families,
- * <strong>20 cases, one row here for one case there</strong>, and every row asserts every column of its family's expected table.
- *
- * <p>The six families are the six things the document proves: a date derived from the cut-off, the dispatch day and the lane
- * (#1–#6, dispatch day, transit days, calendar, eta date and reason); no date without a named reason (#7–#11, eta date and reason);
- * the blocked line named while the other lines keep their own status (#12–#13, eta date, reason and blocked items); two shipments
- * answered independently (#14–#15, shipment id, eta date and — asserted as the absence of any such field — the aggregate);
- * the quantile and the cap carried and never applied (#16–#17, the configuration's own quantile and cap, the cap applied, eta date and
- * reason); and a broken configuration refused by name (#18–#20, config state and error — an {@code invalid} document where it is built,
- * two whole documents of different versions where they are joined).
- *
- * <p>The configuration is the seeded one of {@code leg-data.prove.md} — {@code version: 1}, {@code Europe/Warsaw}, {@code p50},
- * {@code cap: none}, the three cut-offs {@code 17:50}/{@code 18:00}/{@code 15:00}, the four lane rows and the four holidays — built by
- * {@link DeliveryTimeConfigurationFixture}, so a row states a case in business terms and never a twelve-argument construction.
- *
- * <p>The rows outside the table pin what a row cannot: that the answer records the version it was computed under (RULE-5) and that a
- * date is refused beside a reason (RULE-6).
- */
 class DeliveryEstimateTest {
 
     @ParameterizedTest
@@ -93,11 +74,6 @@ class DeliveryEstimateTest {
         assertThat(answer.reason()).as("case #%d reason", row.caseNumber()).isNull();
     }
 
-    /**
-     * Family #1 and #2 of {@code a broken configuration is refused, not silently repaired}: {@code config_state: invalid}, and the
-     * document is refused where it is built — a broken configuration never becomes a value an estimate could read, so no answer
-     * exists to be repaired and none is reached.
-     */
     @ParameterizedTest
     @MethodSource("theRowsOfAnInvalidConfiguration")
     void refusesAnInvalidConfigurationByName(DeliveryEstimateFixture.InvalidRow row) {
@@ -107,10 +83,6 @@ class DeliveryEstimateTest {
                 .hasMessageStartingWith(row.error());
     }
 
-    /**
-     * Family #3: {@code config_state: mixed_versions} and {@code error: MIXED_VERSIONS} — the state is not a broken document but
-     * two whole ones of different versions, so each is read on its own and only their join is refused (element 08 RULE-5).
-     */
     @Test
     void refusesTwoWholeDocumentsOfDifferentVersionsInOneAnswer() {
         DeliveryTimeConfiguration seeded = DeliveryTimeConfigurationFixture.theSeededConfiguration();
@@ -168,16 +140,6 @@ class DeliveryEstimateTest {
         return Stream.of(EstimateAnswer.class.getRecordComponents()).map(RecordComponent::getName).toList();
     }
 
-    /**
-     * The 20 cases of the prove document as rows, one factory per shipment shape a case needs — the whole table lives here because a
-     * shipment is wider than two parameters ({@code test.new-needs-factory}).
-     *
-     * <p>Provenance: the example shipment is the document's own ({@code S-1}, {@code 2026-12-02T17:40}, {@code WAW-1}, {@code DPD},
-     * {@code standard}, {@code PL-domestic}, not made to order, one available line), and the deviations are the cases' own — a confirm
-     * instant, a zone, a service, the Kraków warehouse with its {@code 15:00} cut-off, a flagged order, a mixed item list, the far
-     * shipment of the same basket. The two configurations cover the policy rows: the seeded one and the same configuration carrying a
-     * horizon cap of ten working days.
-     */
     public static final class DeliveryEstimateFixture {
 
         public static final String NEAR_SHIPMENT = "S-1";
@@ -207,71 +169,57 @@ class DeliveryEstimateTest {
         private DeliveryEstimateFixture() {
         }
 
-        /**
-         * Case #1 of the promise family and the document's example shipment: confirmed at {@code 17:40}, ten minutes before the
-         * {@code WAW-1 × DPD × standard} cut-off of {@code 17:50}.
-         */
         public static Shipment theExampleShipment() {
             return new Shipment(NEAR_SHIPMENT, LocalDateTime.of(2026, 12, 2, 17, 40), WARSAW_WAREHOUSE, DPD, STANDARD,
                     DeliveryTimeConfigurationFixture.DOMESTIC, false,
                     List.of(new Shipment.Item(FIRST_OFFER, ItemAvailability.available)));
         }
 
-        /** Cases #2–#4 of the promise family: the same shipment confirmed at another instant. */
         public static Shipment aShipmentConfirmedAt(LocalDateTime confirmAt) {
             return confirmedAt(theExampleShipment(), confirmAt);
         }
 
-        /** Case #5: the far lane of the same carrier and service, two working days instead of one. */
         public static Shipment aShipmentOfZone(String deliveryZone) {
             return inZone(theExampleShipment(), deliveryZone);
         }
 
-        /** Case #5 of the named answers: a service no cut-off is configured for. */
         public static Shipment aShipmentOfService(String service) {
             return servedBy(theExampleShipment(), DPD, service);
         }
 
-        /** Case #6: a {@code 15:00} cut-off missed by an hour, on a two-day locker lane. */
         public static Shipment theKrakowShipment() {
             Shipment krakow = servedBy(fromWarehouse(theExampleShipment(), KRAKOW_WAREHOUSE), INPOST, LOCKER);
             return confirmedAt(krakow, LocalDateTime.of(2026, 12, 3, 16, 0));
         }
 
-        /** Case #3 of the named answers: made to order, so no lane's transit applies. */
         public static Shipment aShipmentThatIsCustomOrder() {
             Shipment example = theExampleShipment();
             return new Shipment(example.shipmentId(), example.confirmAt(), example.warehouse(), example.carrier(),
                     example.service(), example.deliveryZone(), true, example.items());
         }
 
-        /** Cases #1 and #2 of the named answers: one line, in the state the case names. */
         public static Shipment aShipmentWith(ItemAvailability availability) {
             return carrying(theExampleShipment(), List.of(new Shipment.Item(FIRST_OFFER, availability)));
         }
 
-        /** Case #1 of the blocked line: one blocked line and one sellable line in the same shipment. */
         public static Shipment aShipmentWithOneBlockedItem() {
             return carrying(theExampleShipment(), List.of(
                     new Shipment.Item(FIRST_OFFER, ItemAvailability.outOfStock),
                     new Shipment.Item(SECOND_OFFER, ItemAvailability.available)));
         }
 
-        /** Case #2 of the blocked line: two lines, neither blocked. */
         public static Shipment aShipmentWithTwoAvailableItems() {
             return carrying(theExampleShipment(), List.of(
                     new Shipment.Item(FIRST_OFFER, ItemAvailability.available),
                     new Shipment.Item(SECOND_OFFER, ItemAvailability.available)));
         }
 
-        /** Case #2 of the two shipments: the far lane of the same basket. */
         public static Shipment theFarShipmentOfTheSameBasket() {
             Shipment far = theExampleShipment();
             return inZone(new Shipment(FAR_SHIPMENT, far.confirmAt(), far.warehouse(), far.carrier(), far.service(),
                     far.deliveryZone(), far.customOrder(), far.items()), DeliveryTimeConfigurationFixture.REMOTE);
         }
 
-        /** Cases #1 and #2 of the quantile and the cap: the shipped configuration and the same one carrying a ten-day cap. */
         public static DeliveryTimeConfiguration aConfigurationWithACapOf(int workingDays) {
             DeliveryTimeConfiguration seeded = DeliveryTimeConfigurationFixture.theSeededConfiguration();
             return new DeliveryTimeConfiguration(seeded.version(), seeded.country(), seeded.timeZone(), seeded.granularity(),
@@ -279,7 +227,6 @@ class DeliveryEstimateTest {
                     seeded.holidays(), seeded.defaultLane(), seeded.defaultDeliveryZone(), seeded.cutoffs(), seeded.transit());
         }
 
-        /** The answer RULE-6 forbids: a date stated beside the reason that says there is none. */
         public static EstimateAnswer anAnswerThatStatesADateBesideAReason() {
             return new EstimateAnswer(LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 2), 1, "PL-2026w48",
                     EstimateReason.OUT_OF_STOCK, List.of(), DeliveryTimeConfiguration.Cap.none(),
@@ -338,16 +285,13 @@ class DeliveryEstimateTest {
                     new InvalidRow(2, "ROW_WITHOUT_SOURCE", DeliveryTimeConfigurationFixture::aLaneWithoutItsSource));
         }
 
-        /** One row of `a date is derived from the cut-off, the dispatch day and the lane`: the stage and the day it produced. */
         public record DateRow(
                 int caseNumber, Shipment shipment, LocalDate dispatchDay, int transitDays, String calendar, LocalDate etaDate) {
         }
 
-        /** One row of `no date is a named answer`: the family's {@code eta_date} column is {@code null} on every row. */
         public record AbsenceRow(int caseNumber, Shipment shipment, EstimateReason reason) {
         }
 
-        /** One row of `the shipment names the blocked line`: a date or a reason, and the lines that carried the reason. */
         public record BlockedRow(
                 int caseNumber, Shipment shipment, LocalDate etaDate, EstimateReason reason, List<BlockedItem> blockedItems) {
 
@@ -356,17 +300,14 @@ class DeliveryEstimateTest {
             }
         }
 
-        /** One row of `two shipments are answered independently`: no aggregate column exists to compare them by. */
         public record ShipmentRow(String shipmentId, Shipment shipment, LocalDate etaDate) {
         }
 
-        /** One row of `the policy's quantile and cap are applied, not assumed`: what the configuration states and the day it answers. */
         public record PolicyRow(
                 int caseNumber, DeliveryTimeConfiguration configuration, DeliveryTimeConfiguration.Cap configuredCap,
                 LocalDate etaDate) {
         }
 
-        /** One row of `a broken configuration is refused, not silently repaired`: the document, and the fault it is refused with. */
         public record InvalidRow(int caseNumber, String error, ThrowingCallable document) {
         }
 

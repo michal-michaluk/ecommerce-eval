@@ -22,15 +22,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 
-/**
- * Element 12 RULE-4's probe as the basket's routes read it: {@code confirm_at} names the instant the estimate is computed from while
- * {@code browsing.estimate.confirm-at-probe} is {@code true}, and a text no calendar time reads is the caller's argument rather than
- * a failed calculation — the service's one advice answers it {@code 400} naming the parameter, the same answer the offer route gives
- * the same text ({@code browsing/OfferControllerTest}).
- *
- * <p>The flag is on here and off in {@link BasketControllerTest}, which is the difference between the two: an ignored probe is never
- * parsed, so only a deployment that honours it can refuse what it cannot read.
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true",

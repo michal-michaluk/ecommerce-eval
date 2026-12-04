@@ -6,17 +6,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 
-/**
- * element 09 step 4's {@code delivery-time-configuration} golden — the configuration every estimate in this slice reads — and the
- * faults element 07's {@code a broken configuration is refused, not silently repaired} states, one factory per case.
- *
- * <p>It is the one place a wide constructor is called, so a test states a case in business terms instead of a twelve-argument
- * {@code new} ({@code test.new-needs-factory}). Provenance: {@link #theSeededConfiguration()} and the four factories it is built
- * from carry the golden's literals verbatim — {@code version: 1}, {@code Europe/Warsaw}, {@code p50} as the percentile 50,
- * {@code cap: none}, the four holidays, the three cut-offs ({@code "17:50"}, {@code "18:00"}, {@code "15:00"}) and the four lane
- * rows. The remaining factories carry the cases element 07 needs: two rows of one triple, one carrier and service in two zones, and
- * the three shapes a configuration is refused for — no source on a row, no default lane, a lane of zero transit days.
- */
 public class DeliveryTimeConfigurationFixture {
 
     public static final int VERSION = 1;
@@ -58,7 +47,6 @@ public class DeliveryTimeConfigurationFixture {
                 theSeededCutoffs(), theSeededTransit());
     }
 
-    /** A configuration that states no {@code default_lane} — a shape the record refuses, kept here so the refusal is a case. */
     public static DeliveryTimeConfiguration aConfigurationThatNamesNoDefaultLane() {
         return new DeliveryTimeConfiguration(VERSION, POLAND, ZoneId.of(WARSAW),
                 DeliveryTimeConfiguration.Granularity.calendar_date, 50, DeliveryTimeConfiguration.Cap.none(),
@@ -91,24 +79,20 @@ public class DeliveryTimeConfigurationFixture {
         return new DeliveryTimeConfiguration.DefaultLane("DPD", "smart");
     }
 
-    /** One triple configured twice — {@code DUPLICATE_LANE}, whatever the two rows disagree on (RULE-1). */
     public static List<Lane> theSameLaneTwice() {
         return List.of(new Lane("DPD", "standard", DOMESTIC, 1, Lane.Source.configuration),
                 new Lane("DPD", "standard", DOMESTIC, 2, Lane.Source.configuration));
     }
 
-    /** One carrier and service whose two zones are two lanes, not one lane twice — element 07's {@code PL-remote} case. */
     public static List<Lane> aNearAndAFarLaneOfOneService() {
         return List.of(new Lane("DPD", "standard", DOMESTIC, 1, Lane.Source.configuration),
                 new Lane("DPD", "standard", REMOTE, 2, Lane.Source.configuration));
     }
 
-    /** A row that states no {@code source} — {@code ROW_WITHOUT_SOURCE} (RULE-4). */
     public static Lane aLaneWithoutItsSource() {
         return new Lane("DPD", "standard", DOMESTIC, 1, null);
     }
 
-    /** A row of no transit days — the same-day delivery element 07 RULE-2 forbids the configuration to encode. */
     public static Lane aLaneOfNoTransitDay() {
         return new Lane("DPD", "smart", DOMESTIC, 0, Lane.Source.configuration);
     }

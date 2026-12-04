@@ -29,16 +29,6 @@ import static shop.shopping.basket.BasketFixture.anUnavailableItem;
 import static shop.shopping.basket.BasketFixture.aCatalog;
 import static shop.shopping.basket.BasketFixture.anInertCatalog;
 
-/**
- * Element 07 RULE-8 through the basket's own grouping: one answer per seller shipment, computed from the configuration instead of
- * configured, and never a maximum, a minimum or one date for the basket (D22, element 13 RULE-3).
- *
- * <p>The dates are element 07's own — dispatch day, the lane's working days, the projection walked — so a test states the answer it
- * expects with the calculation's factories and asserts the whole of it. The confirmation instant is either the probe's or the clock's,
- * and the configuration is the seeded one the provider answers ({@link DeliveryTimeConfigurationFixture}), so nothing here invents a
- * number: the shipment's warehouse is {@code WAW-1}, the configuration's default lane is {@code DPD × smart} with a {@code 18:00}
- * cut-off and one working day, and the destination zone is {@code PL-domestic}.
- */
 class ShipmentEstimatesTest {
 
     private static final String STATED_CONFIRM_AT = "2026-12-02T17:40";

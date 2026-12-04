@@ -19,22 +19,8 @@ import shop.shopping.delivery.DeliveryRates;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Element 09 §Runtime and owner as the deployment states it: {@code browsing.provider.*} bound into the one record the three
- * adapters read, with the shipped block proven rather than assumed — and the service's one delivery rate table, which this
- * class binds for the basket too.
- *
- * <p>Two facts are the whole point of the provider block: the base URL arrives from configuration (the manifests set
- * {@code BROWSING_PROVIDER_BASE_URL}, and this repository ships only the local stand-in) and {@code fault} names a profile this
- * slice implements, so a word nothing implements stops the pod instead of reading as a healthy provider.
- *
- * <p>The rate table is here because it is bound here once for the whole service (element 04 §Parameters): an absent key is
- * answered key by key with {@link DeliveryRates#defaultRates()}, so a block that names only one of the two cannot set the other
- * one to zero — delivery is never given away by a half-stated block.
- */
 class BrowsingConfigurationTest {
 
-    /** The shipped block itself, read from the module's main resources — never a test-resource file of the same name. */
     private static final Resource SHIPPED = new FileSystemResource("src/main/resources/application.yml");
 
     @Test

@@ -26,24 +26,6 @@ import shop.shopping.offer.OfferVariants;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 08 as a table (RP-1…RP-9): every row states the reads, the chosen method and the three amounts of the handover, so a test
- * reads in the vocabulary of the scenario it proves. Each row asserts the per-line {@code handoverPrice}, {@code currentPrice} and
- * {@code lineTotal}, the three repriced totals, the three signed differences and the blocked set, and every row also proves the
- * identity {@code difference.totalWithDelivery = difference.productValue + difference.delivery} in signed fine units — which is the
- * only form in which it can hold, since {@code Money} may not go negative (RULE-6) and the directions of the three parts differ.
- *
- * <p>The rows are the spec's own: RP-1 a dearer method replacing the handover's delivery (D16), RP-2 a {@code 0,00 zł} delivery,
- * RP-3/RP-4 the checkout screen's {@code 162,92}, RP-5 a failed read that keeps its price and still blocks (RULE-3), RP-6 a removed
- * offer contributing {@code 0} (RULE-4), RP-7 an answer in another currency kept as stale without converting (B-3), RP-8 the
- * tenths digit, RP-9 the default variant before a method is chosen. The rows outside the table pin what a row cannot:
- * a provider that refused the read rather than falling silent (the same B-2 line, because the boundary is what the customer may
- * do next), an answer carrying no price at all, and a removal the content states itself (element 04's {@code unavailable}) as well
- * as one the port answers with nothing;
- * {@code lineTotal = currentPrice × quantity} at a quantity above one (RULE-1), an answer that reports no stock still being a
- * priced answer (element 08 §Branches, "no fourth class"), a read that answers about an offer the handover did not select
- * (RULE-2) and the one rounding step staying at the render (RULE-7).
- */
 class CheckoutRepricingTest {
 
     @ParameterizedTest(name = "{0}")
@@ -239,10 +221,6 @@ class CheckoutRepricingTest {
         };
     }
 
-    /**
-     * The handover, the read answers, the chosen method and the expected numbers of every row, all built here because a payload is
-     * wider than two parameters ({@code test.new-needs-factory}).
-     */
     public static final class CheckoutRepricingFixture {
 
         static final String PLN = MoneyFixture.PLN;
@@ -430,23 +408,6 @@ class CheckoutRepricingTest {
             return offerId.equals(FALCON) ? "LEGO Sokół Millennium" : "LEGO Star Wars X-Wing";
         }
 
-        /**
-         * One row of the table: the inputs to re-price and the numbers element 08 expects — the per-line prices and totals, the
-         * three repriced totals, the three signed differences and the blocked ids.
-         *
-         * @param row            the row's identity, so a failed assertion names RP-1 rather than a payload
-         * @param handover       the accepted payload the basket composed
-         * @param reads          one answer per offer the catalogue answered about
-         * @param method         the method the customer chose, absent while none is chosen
-         * @param currentPrices  the expected {@code currentPrice} of every line, in handover order
-         * @param lineTotals     the expected {@code lineTotal} of every line
-         * @param states         the expected state of every line
-         * @param productValue   the expected {@code repricedTotals.productValue}
-         * @param delivery       the expected {@code repricedTotals.delivery}
-         * @param total          the expected {@code repricedTotals.totalWithDelivery}
-         * @param difference     the three expected differences, direction and amount
-         * @param blocked        the expected blocked offer ids
-         */
         record Row(
                 String row,
                 Handover handover,

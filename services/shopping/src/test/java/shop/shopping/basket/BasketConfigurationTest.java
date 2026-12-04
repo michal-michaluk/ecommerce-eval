@@ -41,15 +41,6 @@ import static shop.shopping.basket.BasketPriceFixture.aBasketOf;
 import static shop.shopping.basket.BasketPriceFixture.aPrice;
 import static shop.shopping.basket.BasketPriceFixture.theFirstItem;
 
-/**
- * The policies of elements 04, 05 and 07 as the deployment wires them: the one {@code basket.delivery.*} rate table and the
- * {@code basket.offer-fixture.*} seed reach the beans, and the estimate walks a shipment the seed describes.
- *
- * <p>The delivery half runs against the integration profile's own rate, deliberately unlike the stated default: with the
- * deployed {@code 9 990} a bean that ignored the block and fell back to {@link DeliveryRates#defaultRates()} would answer the
- * same price and prove nothing. The estimate half states its own configuration
- * ({@link BasketEstimateConfiguration}), so a date here is element 07's calculation over a document a test named.
- */
 @IntegrationTest
 @Import(BasketEstimateConfiguration.class)
 @TestPropertySource(properties = "browsing.estimate.confirm-at-probe=true")

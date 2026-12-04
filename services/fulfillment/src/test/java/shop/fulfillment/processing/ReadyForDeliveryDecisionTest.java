@@ -19,18 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/**
- * The readiness table of element 08, read from its specification: {@code docs/scenarios/ready-for-delivery.md}.
- *
- * <p>The table is data, not Java — every row of DT-08 is a case of that document, in the element's evaluation order, in the
- * element's own words ({@code noParcel}, {@code notPacked}, {@code onHold}, {@code positionsOpen}, {@code pastHandover}, and
- * the grant and its replay). This class only carries the cases into the decision: one {@code prove cases} spawn per test
- * class, one assertion per case, named by the case id the document authored.
- *
- * <p>Two of the rows a running order can never reach — {@code positionsOpen} and {@code pastHandover} — are cases here
- * because the decision is pure. That is the reason the specification lives in data and not in a route: what a service cannot
- * construct, a decision table can still state.
- */
 class ReadyForDeliveryDecisionTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -38,7 +26,6 @@ class ReadyForDeliveryDecisionTest {
     private static final String SCENARIO =
             System.getProperty("fulfillment.scenario", "docs/scenarios/ready-for-delivery.md");
 
-    /** One case of the specification: its authored id and the two halves of its {@code data}. */
     record Case(String id, ProcessingState state, boolean positionsAllPacked, boolean parcelRegistered,
                 String expectedVerdict) {
     }
@@ -53,7 +40,6 @@ class ReadyForDeliveryDecisionTest {
                 .isEqualTo(verdictOf(readiness.expectedVerdict()));
     }
 
-    /** The verdict a case expects, in the decision's own types — the one translation this runner owes the document. */
     private static ReadyForDeliveryDecision.Verdict verdictOf(String wireName) {
         return switch (wireName) {
             case "grant" -> new ReadyForDeliveryDecision.Verdict.Grant();
@@ -62,7 +48,6 @@ class ReadyForDeliveryDecisionTest {
         };
     }
 
-    /** The document states the order's state in the wire's words, so the runner maps them back — one place, no duplication. */
     private static ProcessingState stateOf(String wireName) {
         return Arrays.stream(ProcessingState.values())
                 .filter(state -> state.wireName().equals(wireName))
@@ -78,17 +63,25 @@ class ReadyForDeliveryDecisionTest {
                         "the specification names a verdict the decision does not have: " + wireName));
     }
 
-    /**
-     * One {@code prove cases --format json} for the whole class, one argument row per case.
-     *
-     * <p>A non-zero exit, an unreadable envelope or an empty {@code data} array fails the class: a table that stopped being
-     * read would otherwise be a silently green suite with nothing in it.
-     */
+    private static Process proveCasesOf(ProveBinary.Resolved proveBinary) throws IOException {
+        List<String> command = new ArrayList<>(List.of(proveBinary.command()));
+        command.addAll(List.of("cases", SCENARIO, "--format", "json"));
+        return new ProcessBuilder(command).redirectErrorStream(true).start();
+    }
+
+    public static final class CaseFixture {
+
+        static Case of(JsonNode printedCase) {
+            JsonNode readiness = printedCase.path("data").path("readiness");
+            return new Case(printedCase.path("id").asText(), stateOf(readiness.path("state").asText()),
+                    readiness.path("positionsAllPacked").asBoolean(), readiness.path("parcelRegistered").asBoolean(),
+                    printedCase.path("data").path("expected").path("verdict").asText());
+        }
+    }
+
     static Stream<Arguments> cases() throws IOException, InterruptedException {
         ProveBinary.Resolved proveBinary = ProveBinary.resolve();
-        Process prove = new ProcessBuilder(proveBinary.command(), "cases", SCENARIO, "--format", "json")
-                .redirectErrorStream(true)
-                .start();
+        Process prove = proveCasesOf(proveBinary);
         JsonNode envelope = MAPPER.readTree(prove.getInputStream());
         assertEquals(0, prove.waitFor(), "prove cases " + Path.of(SCENARIO) + " with " + proveBinary.command()
                 + " (" + proveBinary.origin() + "): " + envelope);
@@ -98,13 +91,7 @@ class ReadyForDeliveryDecisionTest {
 
         List<Arguments> rows = new ArrayList<>();
         for (JsonNode printedCase : printed) {
-            JsonNode readiness = printedCase.path("data").path("readiness");
-            rows.add(Arguments.argumentSet(printedCase.path("id").asText(), new Case(
-                    printedCase.path("id").asText(),
-                    stateOf(readiness.path("state").asText()),
-                    readiness.path("positionsAllPacked").asBoolean(),
-                    readiness.path("parcelRegistered").asBoolean(),
-                    printedCase.path("data").path("expected").path("verdict").asText())));
+            rows.add(Arguments.argumentSet(printedCase.path("id").asText(), CaseFixture.of(printedCase)));
         }
         return rows.stream();
     }

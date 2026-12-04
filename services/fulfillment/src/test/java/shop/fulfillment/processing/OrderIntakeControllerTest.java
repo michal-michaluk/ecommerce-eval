@@ -21,12 +21,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 12's route over the real chain: {@code 201} for the delivery that opened the processing, {@code 200} with
- * {@code duplicate} for a repeated order, {@code 409 ORDER_HASH_CONFLICT} for another order sent under a used hash,
- * {@code 422 ORDER_INCOMPLETE} naming the payload part that has to be fixed — for a missing component and for a part that is
- * there but unreadable — and the scope matrix around all of them.
- */
 @IntegrationTest
 class OrderIntakeControllerTest {
 

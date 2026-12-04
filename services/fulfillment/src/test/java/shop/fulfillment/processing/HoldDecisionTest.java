@@ -6,10 +6,6 @@ import shop.fulfillment.kernel.ProcessingState;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The hold table of element 09, row by row: an issue never becomes a state of its own, a later issue joins the hold it needs
- * no second one, and only a resume that leaves nothing open lifts it.
- */
 class HoldDecisionTest {
 
     @Test

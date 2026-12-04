@@ -22,16 +22,8 @@ import shop.shopping.payment.PaymentRequest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 07 as this increment has it: the same request answers the same confirmation in every run and every process (RULE-8),
- * {@code method} is configuration and never a code the slice hardcodes (Q-07-2), {@code amount} is echoed in the request's
- * currency so the caller's own fine-unit comparison has something exact to compare (D28), the three failures are three distinct
- * outcomes and never a fabricated answer (D46, DoD22a–c), and every defect — a blank method, a blank id, an undeclared fault, a
- * currency the fine unit cannot hold — is refused rather than accepted.
- */
 class PaymentConfirmationTest {
 
-    /** Element 03 instance B's re-priced total, and the DoD22c pair: {@code 166880} confirmed against {@code 164880}. */
     private static final long REPRICED_TOTAL = 344750;
     private static final long DOD22C_TOTAL = 164880;
     private static final long DOD22C_CONFIRMED = 166880;
@@ -40,7 +32,6 @@ class PaymentConfirmationTest {
     private static final String PAY_DEFERRED = "PAY_DEFERRED";
     private static final String PLN = "PLN";
 
-    /** The shipped block itself, read from the module's main resources — never a test-resource file of the same name. */
     private static final Resource SHIPPED = new FileSystemResource("src/main/resources/application.yml");
 
     @Test
@@ -228,10 +219,6 @@ class PaymentConfirmationTest {
                         .isEqualTo(ShoppingException.Error.PAYMENT_DECLINED));
     }
 
-    /**
-     * Element 07's three value objects and its fixture as tests build them, so a test reads in the vocabulary of its own row —
-     * a request for the re-priced total, a confirmation with a blank method, a fixture told to decline.
-     */
     public static final class PaymentConfirmationFixture {
 
         private PaymentConfirmationFixture() {

@@ -24,11 +24,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 08 over the real chain: a granted readiness answers the parcel the order now carries, a refusal answers
- * {@code 409 NOT_READY} with the decision's own reasons, a replay books no second collection, and the scope matrix keeps the
- * customer out of a command it has no business issuing.
- */
 @IntegrationTest
 class ReadinessControllerTest {
 

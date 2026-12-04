@@ -11,10 +11,6 @@ import shop.fulfillment.kernel.ProcessingFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 06's document as this context serves it: the first print asks the carrier for the waybill we already hold and stores
- * what comes back, and every reprint is the stored document — no registration, no second number, no template of ours.
- */
 class ParcelLabelTest {
 
     static final ParcelId PARCEL_ID = new ParcelId("PCL-2026-0001");

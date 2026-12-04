@@ -17,17 +17,6 @@ import static shop.shopping.basket.BasketFixture.aBasketFor;
 import static shop.shopping.basket.BasketFixture.aFreshCustomer;
 import static shop.shopping.basket.BasketFixture.anOrderClosing;
 
-/**
- * The one cross-slice port through the stored document: an accepted order closes the basket (element 03 RULE-11, D23), and the
- * row {@code GET /baskets} answers stops calling it active — otherwise the customer would be offered an editable basket their
- * own commands refuse. A second call is the retry Q-03-2 requires and writes nothing; an identity no basket carries is the
- * slice's own {@code BASKET_NOT_FOUND}.
- *
- * <p>Every read after a call flushes and clears the persistence context first, so the document is read back from its JSONB
- * column and the row from its own table, never from the instances the call left in memory. The read that answers a customer's
- * basket is checked against the repository rather than {@code BasketService.basketOf}: that method runs outside the test's
- * transaction ({@code NOT_SUPPORTED}), so it cannot see the archive this test has not committed.
- */
 @IntegrationTest
 class BasketArchiveDocumentTest {
 
@@ -111,7 +100,6 @@ class BasketArchiveDocumentTest {
                         .isEqualTo(ShoppingException.Error.BASKET_NOT_FOUND));
     }
 
-    /** An active basket of a customer of its own, with the row the list route answers already written for it. */
     private BasketId aListedBasket() {
         CustomerId customer = aFreshCustomer();
         BasketId basketId = service.basketOf(customer).basketId();

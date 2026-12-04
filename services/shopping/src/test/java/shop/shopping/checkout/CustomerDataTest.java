@@ -30,13 +30,6 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
-/**
- * Element 13 as this increment has it: the two seeded customers with the address as four components (D40), a customer the CRM
- * knows nobody answered as an empty profile rather than an error, the {@code unavailable} fault raising the port's one refusal on
- * all three operations (D46), a contact that cannot carry the invoicing half (D12), an order report carrying the four named parts
- * and one money value (Q18), and a write that is observable so "it was written" and "it was not" are both testable — while no
- * refusal ever escapes to a checkout that keeps going (D14).
- */
 class CustomerDataTest {
 
     private static final Instant NOW = Instant.parse("2026-11-30T10:00:00Z");
@@ -46,7 +39,6 @@ class CustomerDataTest {
     private static final String PROCESSING_ID = "PR-7d21";
     private static final String PLN = "PLN";
 
-    /** The shipped block itself, read from the module's main resources — never a test-resource file of the same name. */
     private static final Resource SHIPPED = new FileSystemResource("src/main/resources/application.yml");
 
     @Test
@@ -227,10 +219,6 @@ class CustomerDataTest {
                         .hasFieldOrPropertyWithValue("error", ShoppingException.Error.CRM_UNAVAILABLE));
     }
 
-    /**
-     * Element 13's value shapes and its fixture as tests build them, so every assertion reads in the vocabulary of its own row: the
-     * seeded customer, the contact block, the order report, and the four defects a test refuses.
-     */
     public static final class CustomerDataFixture {
 
         private CustomerDataFixture() {

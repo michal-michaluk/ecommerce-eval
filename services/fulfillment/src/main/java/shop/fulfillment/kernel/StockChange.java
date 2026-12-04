@@ -4,12 +4,6 @@ import lombok.Builder;
 
 import java.time.Instant;
 
-/**
- * One observed change of what a location holds for a product.
- *
- * <p>The warehouse cannot notify anybody, so this is a fact we read and then raise ourselves; the same observation
- * delivered twice is a duplicate to collapse, not a second change.
- */
 @Builder
 public record StockChange(
         ProductId productNumber,

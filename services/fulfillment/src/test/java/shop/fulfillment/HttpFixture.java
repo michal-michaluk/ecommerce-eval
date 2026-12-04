@@ -11,13 +11,6 @@ import java.nio.charset.StandardCharsets;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
-/**
- * The callers of element 11 and the reader of what they were answered.
- *
- * <p>The bearer token is the one the resource server would have produced from a JWT carrying that single scope, so the real
- * filter chain decides every request: a route the matrix does not grant answers {@code 403} here exactly as it would in the
- * deployment.
- */
 public class HttpFixture {
 
     public static final String EMPLOYEE_SCOPE = "SCOPE_fulfillment-employee";
@@ -46,7 +39,6 @@ public class HttpFixture {
         return mvc.perform(request).andReturn().getResponse();
     }
 
-    /** The value at {@code jsonPath}, read the way element 11's prototype asserts it. */
     @SneakyThrows
     public static Object json(MockHttpServletResponse response, String jsonPath) {
         return JsonPath.read(response.getContentAsString(StandardCharsets.UTF_8), jsonPath);

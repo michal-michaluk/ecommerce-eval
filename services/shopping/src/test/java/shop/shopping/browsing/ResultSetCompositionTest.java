@@ -14,27 +14,6 @@ import shop.shopping.offer.ItemAvailability;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 05 as the table {@code prototypes/result-set.prove.md} states it: the five families of the document — paging (5 cases),
- * facets (4), ordering (5), result item (4) and one row per product (3) — <strong>21 cases, one row here for one case there</strong>,
- * and every row asserts every column of its family's expected table.
- *
- * <p>Three families go through {@link ResultSetComposition}, because what they prove is the arithmetic and the states the
- * composition owns: the page count derived from a total at a page size, the page past the end refused instead of clamped, a facet
- * narrowing the set while its count stays the provider's, and an order the slice does not know falling back without touching the
- * total. Nothing is stubbed to get there: each row builds the page {@link ProviderResultSetClient} would have mapped — total, facets,
- * offers — and the answer is the composition's.
- *
- * <p>The two row families are asserted on the row itself, and that is the honest place for them: element 09's result-set items carry
- * an offer number, a title, a price and an availability and nothing else, so a photo, an other-options hint, a seller count and a
- * variant count are element 05's own facts — {@link ResultItem} states them, and {@link ResultItem#affordance()} is what keeps four
- * sellers of one product on one row instead of four. The {@code rows} column of the last family is asserted on the answer, where a
- * page of one product carries one row.
- *
- * <p>The tests outside the table pin what a row cannot: that the table is the document's own twenty-one cases, that the page size the
- * answer states is the deployment's 60 unless the request overrides it, and that the two contradictions the answer's invariants
- * forbid — a count that disagrees with the rows, a refusal that carries one — are refused where the answer is built.
- */
 class ResultSetCompositionTest {
 
     @ParameterizedTest
@@ -111,11 +90,6 @@ class ResultSetCompositionTest {
         assertThat(ResultSetComposition.defaultComposition().pageSize()).as("the seeded page size").isEqualTo(60);
     }
 
-    /**
-     * The gap the provider's page leaves open, made executable: element 09's offers state no photo and no other-options hint, so the
-     * row element 05 composes from them states both as missing rather than printing a {@code false} that reads like a fact — while the
-     * two facts the page does state, the offer's identity and its place in the provider's order, are carried (element 01 RULE-4).
-     */
     @Test
     void statesTheMustShowsTheProvidersPageDoesNotCarry() {
         ResultItem row = ResultSetFixture.theAnswerOfTheOneOfferPage().items().getFirst();
@@ -159,10 +133,6 @@ class ResultSetCompositionTest {
         return ResultSetFixture.theRowsOfOneRowPerProduct();
     }
 
-    /**
-     * The document's rows, its example page and the two states its tables never show, as one factory per fact — no assertion
-     * assembles an answer by hand, and every page here is shaped the way {@link ProviderResultSetClient} maps one.
-     */
     public static final class ResultSetFixture {
 
         static final int THE_TOTAL = 2000;
@@ -226,13 +196,11 @@ class ResultSetCompositionTest {
                     new ProductRow(3, null, 14, "dostępne warianty"));
         }
 
-        /** A category listing of one page: the query is absent and the page size is the deployment's (RULE-1). */
         static ResultSet theAnswerOf(PagingRow row) {
             return ResultSetComposition.defaultComposition()
                     .compose(aQuery(null, row.page(), null), aPage(row.total(), theFacetsOf(row.total()), offersOn(row)));
         }
 
-        /** A query page: the text and the applied facets are the customer's, the count is the provider's (RULE-2, element 11 RULE-1). */
         static ResultSet theAnswerOf(FacetRow row) {
             return ResultSetComposition.defaultComposition()
                     .compose(aQuery(THE_QUERY, 1, null, "relevance", row.applied()),
@@ -245,12 +213,10 @@ class ResultSetCompositionTest {
                             aPage(THE_TOTAL, theFacetsOf(THE_TOTAL), THE_OFFERS_ON_A_PAGE));
         }
 
-        /** One product, sold once: the page element 09 answers and the rows column reads (RULE-6). */
         static ResultSet theAnswerOfTheOneOfferPage() {
             return ResultSetComposition.defaultComposition().compose(aQuery(null, 1, null), aPageOfTheOneOffer());
         }
 
-        /** The capture's own five facet rows while the set holds offers, and none when it holds none (element 09 step 8). */
         static List<Facet> theFacetsOf(int total) {
             return total == 0 ? List.of() : List.of(
                     new Facet("Stan", "nowe", 1916),
@@ -272,7 +238,6 @@ class ResultSetCompositionTest {
             return new ListedPage(null, total, 1, "relevance", facets, offers(count));
         }
 
-        /** The capture's own offer, as element 09's catalog page states one. */
         static ListedPage aPageOfTheOneOffer() {
             return new ListedPage(null, THE_TOTAL, 1, "relevance", theFacetsOf(THE_TOTAL), List.of(anOffer()));
         }
@@ -295,11 +260,6 @@ class ResultSetCompositionTest {
                     row.sellers(), row.variants());
         }
 
-        /**
-         * How many offers the provider's page carries, which is not always the count the case states: a set with offers answers a full
-         * page except on its last one (RULE-1), and the refusal case is handed a full page on purpose — the answer must drop it rather
-         * than reprint the last page's rows.
-         */
         private static int offersOn(PagingRow row) {
             if (row.state().refused()) {
                 return THE_OFFERS_ON_A_PAGE;
@@ -340,27 +300,19 @@ class ResultSetCompositionTest {
         }
     }
 
-    /** One paging case: the page asked for, the provider's total, the page count derived, the items carried and the state. */
     record PagingRow(int caseNumber, int page, int total, int pages, int itemCount, ResultSetState state) {
     }
 
-    /**
-     * One facets case: the selection, the count surfaced, the state, and the code the route answers with — the state turned into an
-     * answer here, because no route exists yet.
-     */
     record FacetRow(int caseNumber, List<AppliedFacet> applied, int resultCount, ResultSetState state, int httpStatus) {
     }
 
-    /** One ordering case: the key the request states in its own words, the order applied and the state. */
     record OrderingRow(int caseNumber, String sort, SortKey order, ResultSetState state) {
     }
 
-    /** One result-item case: the three must-shows a provider may or may not state, and what RULE-4 makes of it. */
     record ItemRow(int caseNumber, Boolean photo, Boolean otherOptions, Money price, boolean complete,
             List<ResultItem.Missing> missing) {
     }
 
-    /** One product case: how many offers and variants the listing counts, and the one row's affordance. */
     record ProductRow(int caseNumber, Integer sellers, Integer variants, String affordance) {
     }
 }

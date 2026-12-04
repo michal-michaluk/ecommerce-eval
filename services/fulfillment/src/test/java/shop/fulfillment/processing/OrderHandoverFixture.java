@@ -6,9 +6,6 @@ import java.util.List;
 import shop.fulfillment.kernel.OrderFixture;
 import shop.fulfillment.kernel.OrderLine;
 
-/**
- * The handovers element 12 delivers in the tests: the complete one and the one that is refused for what it does not carry.
- */
 public class OrderHandoverFixture {
 
     private OrderHandoverFixture() {

@@ -4,14 +4,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * The only exception this context raises. An unchecked failure carries the error type — which owns the message — and
- * the domain values a caller or an adapter may need, so no caller matches on a message string and no domain error
- * needs its own class.
- */
 public class FulfillmentException extends RuntimeException {
 
-    /** The context's whole error vocabulary, each constant owning its message template. */
     public enum Error {
         ORDER_INCOMPLETE("the order is incomplete, missing %s"),
         ORDER_HASH_CONFLICT("order hash %s already names a different order"),
@@ -77,22 +71,10 @@ public class FulfillmentException extends RuntimeException {
         this.details = Collections.unmodifiableList(Arrays.asList(details));
     }
 
-    /**
-     * The error type this failure carries — the name of the constant is the reason a client branches on, so the transport
-     * reads it instead of matching a message.
-     *
-     * @return the error type
-     */
     public Error error() {
         return error;
     }
 
-    /**
-     * The domain values the error template was formatted with, so an adapter can name them on the wire without parsing the
-     * message.
-     *
-     * @return the detail values, in the order the template names them
-     */
     public List<Object> details() {
         return details;
     }

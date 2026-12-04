@@ -21,13 +21,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * What the adapter writes: a reservation allocated against a transfer order and correlated in our own state, the release
- * that gives it back, and the goods issue that answers one note and books the goods out once.
- *
- * <p>The correlation is asserted on the store itself ({@code state.reservations}) on purpose: it <em>is</em> the fact this
- * boundary owns and the port hands nothing but an id back, so the store is the observable answer, not a stand-in for one.
- */
 class InvenTreeWarehouseReservationTest extends InvenTreeWarehouseTest {
 
     static final ReservationId RESERVATION = new ReservationId("RSV-0001");
@@ -141,7 +134,6 @@ class InvenTreeWarehouseReservationTest extends InvenTreeWarehouseTest {
                         .isEqualTo(FulfillmentException.Error.WAREHOUSE_RESERVATION_UNKNOWN));
     }
 
-    /** The two reads a reservation starts with: the location list, then the stock items at that location. */
     private void givenAShelfThatIsAskedAbout() {
         locations();
         warehouse.expect(requestTo(InvenTreePayloadFixture.URL + "/api/stock/?limit=10&part=75423&location=3"))

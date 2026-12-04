@@ -17,42 +17,6 @@ import java.util.stream.Stream;
 import shop.shopping.customer.Address;
 import shop.shopping.error.ShoppingException;
 
-/**
- * The order — the immutable, money-free document the checkout hands to fulfilment: what was bought, where it goes, how it is paid
- * and to whom it is invoiced (element 06 §Definition, {@code Order.java} on the receiving side).
- *
- * <p>It has <strong>no states and no mutation</strong> (RULE-2): it is created once, at the confirm that passed the guard and the
- * payment confirmation (element 03 RULE-9), and nothing edits it afterwards — an adjustment negotiated with the customer is a
- * different order with a different hash (RULE-2, {@code [SRT 107]}). It carries <strong>no money</strong> — no price, no total, no
- * currency, no difference (RULE-5, fulfilment {@code spec.md} D5) — <strong>no seller</strong> (RULE-12) and <strong>no checkout or
- * basket identity</strong> (element 06 §Field mapping): none of them is a component, so none of them can cross.
- *
- * <p><strong>Identity is content</strong> (RULE-1, DoD27). {@code orderHash} is the digest of the versioned canonical form
- * {@value #CANONICAL_FORM} over {@code placedAt}, the lines ascending by product number, the delivery, the payment and the
- * invoicing — every component length-prefixed, absent written as {@value #ABSENT}. "Ascending" is the natural order of the product
- * number as the catalogue spells it, which is the order the receiving side sorts by as well; nothing parses it into a number. The
- * four address components of each of the two addresses travel inside a record of their own ({@code delivery.address},
- * {@code invoicing.address}), because an absent delivery address must not be confusable with the address that follows it. The
- * digest is minted once by {@link #minted} together with {@code placedAt} and stored, never recomputed: a retry re-sends the frozen
- * document, so re-taking the clock or the digest would turn a safe retry into a {@code 409} (element 12 §Idempotency). Two
- * documents of equal content and equal {@code placedAt} are therefore the same order whatever checkout produced them, which is what
- * {@link #equals} answers.
- *
- * <p>The form is <em>ours</em> and deliberately independent of fulfilment's: that side re-digests the received body into its own
- * form and decides duplicates on its own digest, treating this value as the caller's claim (element 12 §{@code orderHash},
- * element 06 Q-06-1). A change to our form is {@code checkout-order/v2} and a new hash, never a silent edit.
- *
- * <p><strong>One instant, one string.</strong> {@code placedAt} is truncated to the six fractional digits {@code placed_at} holds
- * before the digest is taken, so the order in hand and the order a later read answers are the same document — never one value
- * rounded by the database (element 11 steps 16 and 18 read the same instant by two routes).
- *
- * @param orderHash the identity, minted with {@code placedAt} and never recomputed (RULE-1)
- * @param placedAt  the instant the guarded action passed, reused unchanged on every retry (RULE-11, {@code [SRT 85-91]})
- * @param lines     one line per product number, held ascending by product number (RULE-6)
- * @param delivery  the chosen method and its one destination (RULE-7, RULE-8)
- * @param payment   the confirmation's method code and nothing else (D22)
- * @param invoicing the buyer, the optional tax id and the one address (RULE-9, RULE-10)
- */
 public record Order(
         String orderHash,
         Instant placedAt,
@@ -80,32 +44,11 @@ public record Order(
         orderHash = orderHash == null ? digestOf(placedAt, lines, delivery, payment, invoicing) : orderHash;
     }
 
-    /**
-     * Mints the order and its identity together — the one place an {@code orderHash} is computed (RULE-1, element 12 §Idempotency).
-     *
-     * <p>Called by the composition with the instant the guarded action passed: the two are minted as one, because {@code placedAt}
-     * is a component of the form and a re-taken clock under a stored hash is a different order nobody ordered (RULE-11). The
-     * document validates its content first and digests it only then, so a null anywhere is the coded refusal RULE-4 states and
-     * never a {@link NullPointerException} from inside the form.
-     *
-     * @param placedAt  the instant the guarded action passed
-     * @param lines     the lines as composed, in any order — the document holds them ascending
-     * @param delivery  the chosen method and its one destination
-     * @param payment   the confirmation's method code
-     * @param invoicing the buyer, the optional tax id and the one address
-     * @return the document with the digest of its own content
-     */
     public static Order minted(Instant placedAt, List<OrderLine> lines, OrderDelivery delivery, OrderPayment payment,
             OrderInvoicing invoicing) {
         return new Order(null, placedAt, lines, delivery, payment, invoicing);
     }
 
-    /**
-     * Two orders are the same order when their content identity agrees — equality is the hash, never a number (RULE-1, DoD27).
-     *
-     * @param other the value to compare with
-     * @return whether both carry the same {@code orderHash}
-     */
     @Override
     public boolean equals(Object other) {
         return other instanceof Order order && Objects.equals(orderHash, order.orderHash);
@@ -144,7 +87,6 @@ public record Order(
         return canonical.toString();
     }
 
-    /** One record: its components in their fixed order, each self-delimiting, so no content can pass for another component. */
     private static String record(String... components) {
         return String.join("", Stream.of(components)
                 .map(component -> component == null ? ABSENT : component.length() + ":" + component)
@@ -172,10 +114,6 @@ public record Order(
         return ascending;
     }
 
-    /**
-     * Every part of the document that is absent, each named once — RULE-4 asks for one entry per failed part, not for the first.
-     * It reads the parameters of the compact constructor and never the accessors, which are assigned only after it returns.
-     */
     private static List<String> missingPartsOf(Instant placedAt, List<OrderLine> lines, OrderDelivery delivery,
             OrderPayment payment, OrderInvoicing invoicing) {
         List<String> missing = new ArrayList<>();

@@ -23,19 +23,6 @@ import shop.fulfillment.kernel.LabelDocument;
 import shop.fulfillment.kernel.LegState;
 import shop.fulfillment.kernel.ParcelId;
 
-/**
- * The {@link ParcelRepository} document-snapshot adapter: one JSONB row per parcel holding the aggregate's own snapshot,
- * the two columns a query reads without opening the document (the processing it carries, and the leg it reached), and one
- * row per stored label.
- *
- * <p>The label is a row of its own rather than a field of the snapshot: the carrier's printed bytes are the document we
- * serve back, not state of the parcel, and a rehydrated parcel — the status poll does that once a tick — must not carry a
- * page of PDF around to answer a question it does not ask ({@code 06-consignment-note.md} RULE-9).
- *
- * <p>The adapter drains the aggregate's event buffer before writing, so a failed write cannot publish a fact twice, and
- * publishes every event once after the row is written ({@code persistence.drain-events}, {@code persistence.publish-after-write}).
- * Publication happens inside the caller's transaction, so a registration that rolls back announces no delivery number.
- */
 @Repository
 class DocumentParcelRepository implements ParcelRepository {
 
@@ -95,17 +82,12 @@ class DocumentParcelRepository implements ParcelRepository {
                 .set(label));
     }
 
-    /** Copies the aggregate's buffer and clears it before the write, so a failed save cannot publish a fact twice. */
     static List<DomainEvent> eventsEmittedFrom(ParcelEditor parcel) {
         List<DomainEvent> emitted = List.copyOf(parcel.events);
         parcel.events.clear();
         return emitted;
     }
 
-    /**
-     * The aggregate rebuilt from its snapshot: the constructor is the all-args one on purpose, and every list is rehydrated
-     * as a mutable one so a loaded aggregate behaves exactly like a freshly registered one.
-     */
     private static ParcelEditor rehydrate(ParcelEntity entity) {
         Parcel snapshot = entity.snapshot();
         return new ParcelEditor(snapshot.parcelId(), new ArrayList<>(), snapshot.processingId(),

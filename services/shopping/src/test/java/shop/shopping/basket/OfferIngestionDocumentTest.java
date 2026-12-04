@@ -21,15 +21,6 @@ import static shop.shopping.basket.OfferCatalogFixture.aCommandOf;
 import static shop.shopping.basket.OfferCatalogFixture.A_DISCOUNTED_AMOUNT;
 import static shop.shopping.basket.OfferCatalogFixture.anOfferOnSaleWithStockReadAt;
 
-/**
- * The application path through the stored document: an observation changes a row, the row keeps the price it is sold at and
- * the instant it answered, and the snapshot round-trips through the JSONB column unchanged (D41, D53).
- *
- * <p>This is the one place the observation cannot be proved by values in memory: {@code readAt} is a component the row did not
- * always carry (D59), so a document written before it existed has to rehydrate — which is exactly what the first test would
- * report if it did not. The restated document is read back through the column, never through the instance the write left in
- * the persistence context.
- */
 @IntegrationTest
 class OfferIngestionDocumentTest {
 

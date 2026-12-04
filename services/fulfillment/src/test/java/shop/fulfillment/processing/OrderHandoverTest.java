@@ -10,10 +10,6 @@ import shop.fulfillment.kernel.Order;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The handover is a command record and no rule of its own: what it carries becomes the {@link Order} value, and what it does
- * not carry is refused by that value's own invariants.
- */
 class OrderHandoverTest {
 
     @Test

@@ -16,28 +16,6 @@ import shop.shopping.money.Money;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 06 as the table {@code prototypes/quoted-eta.prove.md} states it: the three families of the document — the sentence
- * (7 cases), the wording (4) and the cost (4) — <strong>15 cases, one row here for one case there</strong>, and every row asserts
- * every column of its family's expected table.
- *
- * <p>The three families are the three things the document proves: the sentence exists or it does not, and every reason of D20 is
- * carried while none is invented (RULE-1/RULE-2, {@code line_shown}, {@code shown_reason}, {@code day}); the occasion and the
- * relative word decorate the day and never replace it (RULE-3, {@code parts}, {@code line_shown}); and the cost is stated with its
- * condition or not at all (RULE-4/RULE-5, {@code cost_shown}, {@code free_label}, plus the printed {@code amount} and
- * {@code currency} the wire carries).
- *
- * <p>The sentence is never built here: every row goes through {@link QuotedEtaRender}, so the table proves what the page reads and
- * not what a test can assemble. The estimate of each row is the document's own example — dispatched {@code 2026-12-02}, quoted
- * {@code 2026-12-03}, one working day later — or a deviation the case states: a refusal of one of D20's five reasons, no answer at
- * all (element 03 {@code --eta-unknown}), and the deployment's SMART rule switched off. Wording cases #3 and #4 are the one place
- * the row reaches its column by another road: the document says {@code relative: null} on the example's own answer, while this table
- * derives {@code relative} from the two dates, so the row states a dispatch day far enough back that the derivation yields no word
- * — a choice the spec leaves open, and the reason this sentence is derived rather than stated is that no clock may be read here.
- *
- * <p>The tests outside the table pin what a row cannot: that the table is the document's own fifteen cases, and that the three
- * states RULE-1, RULE-3 and RULE-4 forbid are refused where they are built rather than printed.
- */
 class QuotedEtaTest {
 
     @ParameterizedTest
@@ -119,10 +97,6 @@ class QuotedEtaTest {
         return QuotedEtaFixture.theRowsOfTheCost();
     }
 
-    /**
-     * The document's example and the deviations its cases state, as one factory per deviation — nothing here renders a sentence by
-     * hand, and the four states RULE-1/RULE-3/RULE-4 forbid are assembled only here, where they are meant to be refused.
-     */
     public static final class QuotedEtaFixture {
 
         public static final LocalDate THE_QUOTED_DAY = LocalDate.of(2026, 12, 3);
@@ -142,72 +116,58 @@ class QuotedEtaTest {
         private QuotedEtaFixture() {
         }
 
-        /** The document's example: dispatched {@code 2026-12-02}, quoted {@code 2026-12-03} — the gap {@code jutro} names. */
         public static EstimateAnswer aDatedAnswer() {
             return dispatchedOn(THE_DISPATCH_DAY);
         }
 
-        /** Cases #3 and #4 of the wording family: a dispatch day the relative words no longer reach. */
         public static EstimateAnswer aDatedAnswerFromFiveDaysEarlier() {
             return dispatchedOn(A_DISPATCH_DAY_FIVE_DAYS_EARLIER);
         }
 
-        /** Case #2 of the sentence family: the page is painted and no estimate was obtained at all (element 03 {@code --eta-unknown}). */
         public static EstimateAnswer anAnswerThatSaysNothing() {
             return null;
         }
 
-        /** Cases #3–#7 of the sentence family: one of D20's five, and never a date beside it. */
         public static EstimateAnswer anAnswerRefusedWith(EstimateReason reason) {
             return EstimateAnswer.refused(reason, List.of(), DeliveryTimeConfigurationFixture.VERSION);
         }
 
-        /** The sentence of a row of the sentence family, under the deployment's own rate and the capture's cut-off. */
         public static QuotedEta theSentenceOf(EstimateAnswer answer) {
             return aRenderer().render(answer, aFreeShipment(), THE_CUT_OFF, null);
         }
 
-        /** The sentence of a row of the wording family, under the occasion the case states. */
         public static QuotedEta theSentenceOf(EstimateAnswer answer, String occasion) {
             return aRenderer().render(answer, aFreeShipment(), THE_CUT_OFF, occasion);
         }
 
-        /** The sentence of a row of the cost family, with the rate, the amount and the rule that row states. */
         public static QuotedEta theSentenceOf(CostRow row) {
             return new QuotedEtaRender(row.rates()).render(aDatedAnswer(), row.cost(), THE_CUT_OFF, THE_OCCASION);
         }
 
-        /** The amount the wire prints for a sentence, absent when the sentence holds no cost at all. */
         public static String amountOf(QuotedEta sentence) {
             return sentence.cost() == null ? null : sentence.cost().amount();
         }
 
-        /** The currency the wire prints beside that amount, absent when the sentence holds no cost at all. */
         public static String currencyOf(QuotedEta sentence) {
             return sentence.cost() == null ? null : sentence.cost().currency();
         }
 
-        /** RULE-1 forbids it: a line the page prints about a day the answer never had. */
         public static QuotedEta aLineShownWithoutADay() {
             return new QuotedEta(null, null, null, null, null, null, null, true);
         }
 
-        /** RULE-3 forbids it: a decoration standing where its day should be. */
         public static QuotedEta aDecorationWithoutItsDay() {
             return new QuotedEta(null, "jutro", THE_OCCASION, null, null, null, EstimateReason.OUT_OF_STOCK, false);
         }
 
-        /** RULE-1 forbids it: a delivery price printed beside no day — element 03 RULE-2 removes the whole line. */
         public static QuotedEta aCostOnAnAbsentLine() {
             return new QuotedEta(null, null, null, null, aFreeCost(), null, EstimateReason.OUT_OF_STOCK, false);
         }
 
-        /** RULE-4 forbids it: a free condition beside a delivery the customer pays for. */
         public static QuotedEta aConditionBesideAPaidDelivery() {
             return new QuotedEta(THE_QUOTED_DAY, null, null, null, aPaidCost(), "SMART", null, true);
         }
 
-        /** A currency the sentence cannot print: yen's zero decimals are a print rule this object does not have. */
         public static QuotedEta.Cost aCostInYen() {
             return new QuotedEta.Cost(1234, "JPY");
         }
@@ -242,11 +202,9 @@ class QuotedEtaTest {
                     new CostRow(4, theRatesWithoutTheSmartRule(), aFreeShipment(), true, null, null, "0,00", PLN));
         }
 
-        /** One row of `the sentence is shown only when a date exists`: the line, the reason it carries and the day it prints. */
         public record SentenceRow(int caseNumber, EstimateAnswer answer, boolean lineShown, EstimateReason reason, LocalDate day) {
         }
 
-        /** One row of `the occasion decorates the day, it never replaces it`: the parts the sentence is composed from. */
         public record WordingRow(int caseNumber, EstimateAnswer answer, String occasion, List<String> parts, boolean lineShown) {
 
             public WordingRow {
@@ -254,7 +212,6 @@ class QuotedEtaTest {
             }
         }
 
-        /** One row of `cost and its condition are stated together`: the rate, the amount, its condition and its label. */
         public record CostRow(
                 int caseNumber, DeliveryRates rates, Money cost, boolean costShown, String freeWhen, String freeLabel,
                 String amount, String currency) {

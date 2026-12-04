@@ -5,10 +5,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The identities of this context and the one reference a carrier never gives back: every one of them states its own format
- * and refuses anything else at the boundary.
- */
 class IdentifiersTest {
 
     @Test

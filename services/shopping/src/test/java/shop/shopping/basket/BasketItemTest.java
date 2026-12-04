@@ -24,14 +24,6 @@ import static shop.shopping.basket.OfferCatalogFixture.aDiscountChangeIn;
 import static shop.shopping.basket.OfferCatalogFixture.aPriceChangeIn;
 import static shop.shopping.basket.OfferCatalogFixture.withoutAPrice;
 
-/**
- * Element 02's row on its own: what a snapshot may be priced in (RULE-2, D63), what applying an observation does to it
- * (RULE-8), what a repeated add may reach (RULE-3, RULE-4) and what makes two rows the same row (element 02 §revision).
- *
- * <p>These are the answers no route reaches on its own: a row is built from what the provider described, so an answer that
- * names no price, an answer pegged in another currency and a quantity that passes {@code int} are the shapes only a provider
- * or a corrupted document states. The application path itself is proved one level up, in {@code OfferIngestionTest}.
- */
 class BasketItemTest {
 
     @Test

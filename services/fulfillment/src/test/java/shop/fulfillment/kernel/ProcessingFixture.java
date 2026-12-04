@@ -2,10 +2,6 @@ package shop.fulfillment.kernel;
 
 import java.time.Instant;
 
-/**
- * The processing values the tests work with: one position per order line, an issue as an employee reports it, and the two
- * identities a processing and an issue are addressed by.
- */
 public class ProcessingFixture {
 
     public static final OrderProcessingId PROCESSING_ID = new OrderProcessingId("OP-2026-0001");
@@ -46,7 +42,6 @@ public class ProcessingFixture {
         return issue(issueId, processingId, EMPLOYEE);
     }
 
-    /** One issue as the processing slice announces it — the fact the resolver's dashboard is built from (element 04). */
     public static DomainEvent.IssueReported anIssueReported() {
         return anIssueReported(ISSUE_ID, PROCESSING_ID, IssueKinds.LOST);
     }
@@ -57,7 +52,6 @@ public class ProcessingFixture {
                 REPORTED_AT);
     }
 
-    /** The carrier's leg as the parcel slice raises it: the order's own input from a neighbour (element 02). */
     public static DomainEvent.DeliveryStateNotified aLegNotified(ParcelId parcelId, Leg leg) {
         return new DomainEvent.DeliveryStateNotified(parcelId, leg, leg.name());
     }

@@ -34,31 +34,6 @@ import shop.fulfillment.kernel.WarehouseStock;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 
-/**
- * The one adapter behind {@link WarehouseStock}: InvenTree's HTTP surface translated into this context's vocabulary, and
- * nothing else (element 13 RULE-1, {@code docs/api/warehouse-api.md}:48-52).
- *
- * <p>It translates, it never decides: no retry, no backoff, no fallback quantity, no cached stock served as fresh, and a
- * warehouse failure surfaces as the failure it is (RULE-7). Every quantity the warehouse reports is a whole number of units
- * — a fractional one is refused instead of being rounded, because no rounding exists anywhere in this context.
- *
- * <p>Three facts about the vendor shape drive the translation, and each is a decision recorded in
- * {@code docs/phase-1-decisions.md}:
- *
- * <ul>
- *   <li>the port speaks a product number, the vendor addresses a part by its numeric primary key, and no documented
- *       endpoint searches parts by our number — so the number is the part key, and a non-numeric one is refused;
- *   <li>a reservation is an allocation against a transfer order, and the allocation rows are not returned by the allocate
- *       call — so {@link WarehouseReservationRepository} keeps the correlation this boundary needs (state S1);
- *   <li>free units are the vendor's {@code quantity} minus its {@code allocated}: two fields the warehouse reports
- *       independently, never one derived from the other (RULE-2).
- * </ul>
- *
- * <p>The goods issue note is numbered here, because the warehouse answers no document for a removal and the port returns
- * one: the note carries this boundary's reservation id (element 13 Q-13-2, default "optimistic note, remote confirmation
- * pending"). The removal is one HTTP call per picked item, and the warehouse is not in our transaction: a call that fails
- * after an earlier one succeeded leaves that earlier removal made, and no compensation is invented for it (RULE-7).
- */
 class InvenTreeWarehouseClient implements WarehouseStock {
 
     private static final String STOCK = "/api/stock/";
@@ -137,10 +112,6 @@ class InvenTreeWarehouseClient implements WarehouseStock {
                 changed.stream().map(item -> changeOf(item, locations)).toList());
     }
 
-    /**
-     * Pages back from the newest row until the watermark is reached, so a burst larger than one page is read whole: the
-     * watermark only ever names a row that was actually returned, and nothing between the two reads is skipped.
-     */
     private List<StockItemRow> rowsChangedAfter(StockCursor cursor) {
         List<StockItemRow> changed = new ArrayList<>();
         int offset = 0;
@@ -153,7 +124,6 @@ class InvenTreeWarehouseClient implements WarehouseStock {
         }
     }
 
-    /** Takes the rows of one page that are newer than the watermark; answers whether the whole page was taken. */
     private static boolean collectUntilWatermark(List<StockItemRow> page, StockCursor cursor,
                                                  List<StockItemRow> changed) {
         for (StockItemRow item : page) {
@@ -165,11 +135,6 @@ class InvenTreeWarehouseClient implements WarehouseStock {
         return true;
     }
 
-    /**
-     * Gives the units back by deleting the allocation rows that hold them. A reservation whose goods already left has no
-     * allocation left to release, so a release after an issue is refused instead of attempted — the one thing this port
-     * may never do (element 13, "release after an issue").
-     */
     private void releaseAllocations(WarehouseReservation reservation) {
         if (reservation.issued()) {
             throw new FulfillmentException(
@@ -187,12 +152,6 @@ class InvenTreeWarehouseClient implements WarehouseStock {
                 .toBodilessEntity();
     }
 
-    /**
-     * Books every picked item out in the one removal request the vendor offers: one call is the closest thing to an
-     * all-or-nothing removal this boundary can ask for, so a failure cannot leave half the goods issued with no note
-     * (RULE-5). The units come off what the location physically holds, never off its free units — the allocation of this
-     * very reservation is already taken out of those.
-     */
     private void removeFromStock(List<PickedItem> picked) {
         List<StockAdjustment> adjustments = new ArrayList<>();
         picked.forEach(item -> adjustments.addAll(adjustmentsOf(
@@ -283,14 +242,6 @@ class InvenTreeWarehouseClient implements WarehouseStock {
                 .toList();
     }
 
-    /**
-     * How many units come off each stock item, in the order the warehouse listed them: the allocation and the removal walk
-     * the same shelves the same way, so a reservation and its goods issue address the same stock items.
-     *
-     * <p>The two measures differ on purpose: an allocation may only take what is <em>free</em>, while a goods issue takes
-     * what the shelf physically <em>holds</em> — the allocation of this very reservation is already subtracted from the
-     * free units, and the goods leaving are exactly what it holds.
-     */
     private static Map<Integer, Integer> unitsTakenFrom(List<StockItemRow> items, int quantity, Units units,
                                                        String operation) {
         Map<Integer, Integer> taken = new LinkedHashMap<>();
@@ -306,12 +257,9 @@ class InvenTreeWarehouseClient implements WarehouseStock {
         return taken;
     }
 
-    /** Which number of a stock item a translation asks about. */
     private enum Units {
 
-        /** What another consumer could still take: the shelf's quantity minus every allocation on it. */
         FREE,
-        /** What the shelf physically holds — the units a goods issue books out. */
         ON_HAND;
 
         int of(StockItemRow item) {
@@ -401,14 +349,6 @@ class InvenTreeWarehouseClient implements WarehouseStock {
                 .body(type);
     }
 
-    /**
-     * What the deployment configures. The token comes from configuration and never from code, and the page size is the one
-     * bound the vendor makes mandatory on every list endpoint.
-     *
-     * @param url      the InvenTree base URL, without the {@code /api} suffix
-     * @param token    the API token this boundary authenticates with
-     * @param pageSize how many rows one read asks for
-     */
     record Settings(String url, String token, int pageSize) {
 
         static final String PREFIX = "fulfillment.warehouse";
@@ -425,28 +365,22 @@ class InvenTreeWarehouseClient implements WarehouseStock {
         }
     }
 
-    /** One page of the vendor's pagination envelope; only the rows are translated. */
     record Page<T>(int count, List<T> results) {
     }
 
-    /** One stock item as the vendor reports it. */
     @Builder
     record StockItemRow(Integer pk, Integer part, double quantity, Double allocated, Integer location, String updated) {
     }
 
-    /** One stock location as the vendor reports it: our code is its name. */
     record LocationRow(Integer pk, String name) {
     }
 
-    /** The order a reservation is allocated against. */
     record TransferOrderRow(Integer pk, String reference) {
     }
 
-    /** The line of that order which carries the reserved quantity. */
     record TransferOrderLineRow(Integer pk) {
     }
 
-    /** One allocation row: the units the warehouse actually holds for us. */
     record AllocationRow(Integer pk, Integer order, Integer item, Double quantity) {
     }
 

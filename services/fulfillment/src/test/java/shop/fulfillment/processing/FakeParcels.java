@@ -16,10 +16,6 @@ import shop.fulfillment.kernel.ParcelReference;
 import shop.fulfillment.kernel.ParcelState;
 import shop.fulfillment.kernel.Parcels;
 
-/**
- * The kernel's {@link Parcels} contract port as a test double: one parcel per processing (register D10), every registration
- * and every collection request recorded, so a service test proves the orchestration without the parcel slice.
- */
 class FakeParcels implements Parcels {
 
     static final CarrierIdentity WAYBILL = new CarrierIdentity("0234567890123");
@@ -36,7 +32,6 @@ class FakeParcels implements Parcels {
                         new ParcelReference(processingId.value() + "-1"), legStateOf(parcelId)));
     }
 
-    /** Mirrors the port's semantics: a parcel that was collected answers {@code parcelReady}, not {@code parcelRegistered}. */
     private LegState legStateOf(ParcelId parcelId) {
         return collections.contains(parcelId.value()) ? LegState.PARCEL_READY : LegState.PARCEL_REGISTERED;
     }

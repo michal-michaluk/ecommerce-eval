@@ -3,10 +3,6 @@ package shop.fulfillment.kernel;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * The orders the tests work with, built once here: the handover of element 12 as a value, with one line and with two, and
- * the components a refusal is proven on.
- */
 public class OrderFixture {
 
     public static final String ORDER_HASH = "sha256:1f3c9d0a";

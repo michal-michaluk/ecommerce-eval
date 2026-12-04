@@ -2,9 +2,6 @@ package shop.fulfillment.kernel;
 
 import java.util.List;
 
-/**
- * The delivery method the customer paid for, together with the one place the parcel may go.
- */
 public record Delivery(String methodCode, DeliveryLocation location) {
 
     public Delivery {

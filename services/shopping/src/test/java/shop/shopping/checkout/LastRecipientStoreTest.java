@@ -13,11 +13,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.checkout.CheckoutProcessFixture.aRecipient;
 import static shop.shopping.checkout.CheckoutProcessFixture.anInvoicedRecipient;
 
-/**
- * The last-used-recipient store (element 05 RULE-1, D42): the recipient of the previous order, keyed by the customer, so the next
- * checkout's form opens prefilled without a CRM read — one row per customer, upserted, and nothing at all for a customer who never
- * ordered.
- */
 @IntegrationTest
 class LastRecipientStoreTest {
 

@@ -10,10 +10,6 @@ import shop.fulfillment.kernel.ProcessingFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The allocations one claim holds: every position reserved, nothing released while the claim stands, and every allocation
- * given back when the claim's transaction does not commit or the warehouse fails half way.
- */
 class WarehouseReservationsTest {
 
     final FakeWarehouseStock warehouse = new FakeWarehouseStock();

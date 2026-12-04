@@ -5,15 +5,6 @@ import java.util.stream.Stream;
 
 import shop.shopping.offer.OfferObservation;
 
-/**
- * Element 06's interface scenarios I1–I7 as test data: the two answers of the catalog, the three answers of the warehouse, the
- * failed read of a known offer and the same read of an offer nobody ever read.
- *
- * <p>Every observation is built here rather than inline, because a test should read in the vocabulary of its own row —
- * {@code anOfferOnSaleWhoseStockWasNotRead()} says which rule it belongs to — and because {@link #everyObservation()} is the
- * whole input space the decision claims to be total over: both offer states of a readable offer and the failed one, a stock
- * count that is some and one that is none, the explicit non-answer, and two read instants an hour apart.
- */
 public class OfferAvailabilityFixture {
 
     public static final Instant READ_AT = BasketFixture.NOW;

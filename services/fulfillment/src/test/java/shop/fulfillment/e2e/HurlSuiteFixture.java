@@ -8,14 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Runs {@code hurl --test} over the contract file and answers its exit code: one process, one report, and a non-zero answer
- * fails the Gradle task.
- *
- * <p>The child inherits this process's streams, so hurl's own per-request report and the diff of an unmatched assert land in
- * the build output where the failing request is. {@code fulfillment.e2e.suite} is the file to run, so the suite can be
- * replayed from an IDE or over a hand-written copy of one request.
- */
 public final class HurlSuiteFixture {
 
     private static final Logger log = LoggerFactory.getLogger(HurlSuiteFixture.class);

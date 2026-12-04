@@ -23,11 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 import static shop.shopping.basket.BasketFixture.SECOND_OFFER;
 
-/**
- * The two item routes over the real chain: the absolute quantity {@code PATCH …/items/{offerId}} sets (D28, F16 — a repeated
- * command is the quantity it states, never a change), and the three removal scopes {@code PATCH …/items} owns (element 07
- * §Removal, where {@code quantity: null} is what removes).
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})

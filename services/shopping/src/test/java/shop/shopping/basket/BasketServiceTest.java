@@ -16,10 +16,6 @@ import static shop.shopping.basket.BasketFixture.aFirstItem;
 import static shop.shopping.basket.BasketFixture.aServiceWith;
 import static shop.shopping.basket.BasketFixture.anEmptyBasket;
 
-/**
- * The primary port behind the basket commands: a customer always has one active basket (RULE-1, D42), a command stores what
- * the aggregate decided, and a handover answers the payload checkout receives (element 09).
- */
 class BasketServiceTest {
 
     final FakeBasketRepository baskets = new FakeBasketRepository();

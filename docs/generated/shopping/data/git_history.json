@@ -1,26 +1,39 @@
 {
-  "commits_read": 81,
+  "commits_read": 83,
   "quality": {
-    "conventional": 81,
-    "conventional_share": 1.0,
+    "conventional": 82,
+    "conventional_share": 0.988,
     "counts": {
       "chore": 5,
-      "docs": 5,
+      "docs": 6,
       "feat": 52,
       "fix": 8,
+      "other": 1,
       "refactor": 5,
       "test": 6
     },
     "dropped": {},
-    "non_conventional": 0,
-    "non_conventional_share": 0.0,
-    "other": 0,
-    "other_share": 0.0,
+    "non_conventional": 1,
+    "non_conventional_share": 0.012,
+    "other": 1,
+    "other_share": 0.012,
     "path_classified": 0,
-    "rows": 81
+    "rows": 83
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "other",
+      "change": "demo(browsing-delivery): seven chapters, all thirteen live steps on screen",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:dbb1b6ec8310e157f870ca8b2e07603bd6a70df9"
+      ],
+      "ref": {
+        "sha": "dbb1b6e"
+      },
+      "scope": "."
+    },
     {
       "category": "fix",
       "change": "the review's cheap findings, and the slice's missing service layer",
@@ -234,6 +247,18 @@
       ],
       "ref": {
         "sha": "5f21600"
+      },
+      "scope": "."
+    },
+    {
+      "category": "docs",
+      "change": "browsing-delivery — fifteen elements, nine prove documents, three views (#183)",
+      "date": "2026-12-03",
+      "evidence": [
+        "git:dccc4f0c0dc3ec3735461f4eb4043cf606cc7cc2"
+      ],
+      "ref": {
+        "sha": "dccc4f0"
       },
       "scope": "."
     },

@@ -15,17 +15,6 @@ import java.util.Optional;
 
 import shop.shopping.customer.Recipient;
 
-/**
- * The {@link LastRecipientStore} document adapter, named the way the basket's own document adapter is: the strategy first, the
- * concept, the repository role ({@code code-structure.md} §Stereotypes) — the suffix is what the shared classifier reads, so a
- * store without it would be an adapter nobody's rule can see.
- *
- * <p>One JSONB row per customer holding the recipient of the order they last placed, so the next visit's form opens prefilled
- * without a CRM read (D14, element 05 RULE-1). The write is an upsert on the customer's own key — the {@code ordered} transition
- * writes it in its transaction (D42) and the retry of that transition writes none a second time. It carries no version: two orders
- * of one customer are two sequential writes, and the later one is the recipient the customer last used, which is the fact the
- * store exists for.
- */
 @Repository
 class DocumentLastRecipientRepository implements LastRecipientStore {
 

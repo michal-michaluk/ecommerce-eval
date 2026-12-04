@@ -20,16 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * {@code GET /offers/{offerNumber}} over the real chain, against the four steps of {@code prototypes/offer-api.prove.md}
- * (element 12): element 04's object and element 06's sentence in one answer, the page of an out-of-stock offer kept with the date
- * hidden, the named refusal of an offer nobody sells, and the caller without the scope refused before any read.
- *
- * <p>The probe is honoured here ({@code browsing.estimate.confirm-at-probe}), so step 1 asserts the date the golden states instead
- * of one that moves every midnight (RULE-4, D26); {@link OfferProbeClockTest} proves the same flag ignoring the same parameter when
- * it is off. The delivery rate is the capture's — {@code 9,99 a shipment, free on SMART} — which the golden's {@code 0,00} beside
- * {@code SMART} is written from.
- */
 @IntegrationTest
 @TestPropertySource(properties = {"browsing.estimate.confirm-at-probe=true", "basket.delivery.rate=9990",
         "basket.delivery.free-when-smart=true"})
@@ -61,7 +51,6 @@ class OfferControllerTest {
         PROVIDER.stop();
     }
 
-    /** Step 1: the page is painted by one request — the content and the delivery sentence together (RULE-1). */
     @Test
     void answersAnOfferWithItsContentAndItsDeliverySentence() throws Exception {
         MockHttpServletResponse response = read("/offers/17215270927?confirm_at=2026-12-02T17:40");
@@ -94,7 +83,6 @@ class OfferControllerTest {
                 }""");
     }
 
-    /** Step 2: an offer that cannot be shipped keeps its page, and the missing date travels inside the body (RULE-2, RULE-3). */
     @Test
     void keepsThePageOfAnOutOfStockOfferAndHidesTheDate() throws Exception {
         MockHttpServletResponse response = read("/offers/OUT-0001");
@@ -117,7 +105,6 @@ class OfferControllerTest {
                 }""");
     }
 
-    /** Step 3: an offer nobody sells is a named refusal carrying the number that was asked for (RULE-3). */
     @Test
     void refusesAnOfferNobodySells() throws Exception {
         MockHttpServletResponse response = read("/offers/00000000000");
@@ -127,7 +114,6 @@ class OfferControllerTest {
                 { "error": "OFFER_NOT_FOUND", "offerId": "00000000000" }""");
     }
 
-    /** Step 4: the scope is demanded before the handler runs, so an unknown offer is never even looked up (RULE-4). */
     @Test
     void refusesACallerWithoutTheScopeBeforeAnyRead() throws Exception {
         MockHttpServletResponse response = HttpFixture.anonymous(mvc, get("/offers/17215270927"));
@@ -137,11 +123,6 @@ class OfferControllerTest {
         assertThat(PROVIDER.reads()).isZero();
     }
 
-    /**
-     * A {@code confirm_at} the deployment honours and no calendar time reads is the caller's argument, not a failed calculation: the
-     * route answers {@code 400} naming the parameter, never the uncoded {@code 500} a parse behind no handler leaves (RULE-4,
-     * {@code http.rejection-status}).
-     */
     @Test
     void refusesAProbeNoCalendarTimeReads() throws Exception {
         MockHttpServletResponse response = read("/offers/17215270927?confirm_at=yesterday");

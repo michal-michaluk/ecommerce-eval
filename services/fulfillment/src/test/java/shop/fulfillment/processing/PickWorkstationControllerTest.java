@@ -22,11 +22,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * Element 16's read surface over the real chain: every position on one screen with its line name and its stops, the
- * {@code n/m packed} counter, the assignee, and nothing the doc does not name — no money, no delivery data, no action of
- * another view's actor.
- */
 @IntegrationTest
 class PickWorkstationControllerTest {
 

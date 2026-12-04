@@ -19,27 +19,12 @@ import static shop.shopping.basket.BasketFixture.anEmptyBasket;
 import static shop.shopping.basket.BasketFixture.anOutOfStockItem;
 import static shop.shopping.basket.BasketFixture.anUnavailableItem;
 
-/**
- * The payload of element 07 as {@code prototypes/basket-api.prove.md} fixes it: the four amounts of element 04, the two shipment
- * rules, one computed estimate per shipment (element 07 RULE-8), and the rows an unavailable or a deselected item is not part
- * of.
- *
- * <p>Steps 2 and 3 are asserted literally — every key, every amount — and the later ones by the fields they decide, because the
- * contract ignores {@code items[*].title} and {@code items[*].picture} and no golden prints them. The bodies are steps 2, 3, 12,
- * 13, 18 and 20 of the contract; the one difference is that the fixture prices every row of the capture's seller at
- * {@code 99,89 zł}, so a two-row shipment sums two of them.
- */
 class BasketContentTest {
 
-    /**
-     * The one entry the three goldens below share: element 07's answer for {@code UGREEN_POLSKA}'s shipment under the seeded
-     * configuration and the fixture's clock — dispatched the Thursday, arrived the Friday, walked in {@code PL-2026w47}.
-     */
     private static final String A_DATE = """
             { "seller": "UGREEN_POLSKA", "eta_date": "2026-11-27", "dispatch_day": "2026-11-26", "transit_days": 1,
               "calendar": "PL-2026w47", "reason": null, "blocked_items": [] }""";
 
-    /** Step 12 of the contract: a deselected row keeps its line total and leaves the shipment and the totals. */
     private static final String STEP_TWELVE = """
             {
               "items": [
@@ -56,7 +41,6 @@ class BasketContentTest {
             }
             """.formatted(A_DATE);
 
-    /** Step 20 of the contract: an unavailable row is rendered, then left out of every sum (D18, D33). */
     private static final String STEP_TWENTY = """
             {
               "items": [
@@ -77,7 +61,6 @@ class BasketContentTest {
             }
             """.formatted(A_DATE);
 
-    /** Step 2 of the contract: an emptied basket answers zero on all four amounts and no estimate at all. */
     private static final String STEP_TWO = """
 
                 {
@@ -96,7 +79,6 @@ class BasketContentTest {
                 }
                 """;
 
-    /** Step 3 of the contract: one selected row, its shipment, the four totals and the range element 05 fixes. */
     private static final String STEP_THREE = """
 
                 {
@@ -205,7 +187,6 @@ class BasketContentTest {
                 """);
     }
 
-    /** The payload of one snapshot, priced and dated by the two calculations the service holds — no HTTP, no container. */
     private static BasketContent contentOf(Basket basket) {
         return BasketContent.of(basket,
                 new BasketPriceCalculation(DeliveryRates.defaultRates()).calculate(basket, Channel.standard),
@@ -213,10 +194,6 @@ class BasketContentTest {
                 DeliveryRates.defaultRates().rateFor(Channel.standard, BasketFixture.PLN));
     }
 
-    /**
-     * Element 07's estimate over the seeded configuration and the clock the fixture reads ({@code 2026-11-26T10:00Z}, a Thursday
-     * before the {@code 18:00} cut-off): dispatch the 26th, one working day to the Friday.
-     */
     private static ShipmentEstimates estimates() {
         FixtureOfferCatalog offers = aCatalog();
         offers.sells(FIRST_OFFER, 9);

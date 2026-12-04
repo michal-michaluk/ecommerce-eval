@@ -9,17 +9,6 @@ import com.tngtech.archunit.lang.ArchRule;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.belongToAnyOf;
 
-/**
- * The dependency rules of the catalog context, executable — the six shared rule factories instantiated once for the context.
- *
- * <p>The context is one root package with no slice yet: {@code shop.catalog} holds the application wiring and {@code tools}
- * is the shared kernel the factories already allow. The rules are declared now so the first slice that lands is gated from
- * its own commit instead of from the commit that remembers to write the test; a layer that selects no class of the current
- * scaffold says so with {@code allowEmptyShould} rather than by deleting its rule.
- *
- * <p>Both allow-lists are empty: catalog imports no foreign type, so {@code sharedKernelUsed} names nothing, and it exports
- * none, so {@code sharedKernelExposed} names nothing either — the model rules select the wiring and pass.
- */
 @AnalyzeClasses(packages = "shop.catalog", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 

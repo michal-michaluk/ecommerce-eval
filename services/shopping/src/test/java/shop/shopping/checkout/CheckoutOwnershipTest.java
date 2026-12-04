@@ -23,15 +23,6 @@ import static shop.shopping.checkout.CheckoutApiFixture.ANOTHER_CUSTOMER;
 import static shop.shopping.checkout.CheckoutApiFixture.BASKET_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.routesOf;
 
-/**
- * Element 11 §Ownership over all four routes: {@code SCOPE_customer} says <em>a</em> customer, never <em>this</em> customer, so a
- * checkout somebody else's basket opened answers {@code 404 CHECKOUT_NOT_FOUND} carrying the {@code basketId} — never {@code 403},
- * which would confirm that the basket exists (basket 07 §Ownership, D68).
- *
- * <p>The four refusals are asserted one by one because each route reads ownership before it decides anything: a stranger cannot
- * learn a state, a total, a delivery option or whether a revision is stale, and the row a stranger aimed at is byte-identical
- * afterwards.
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, CheckoutApiFixture.Ports.class})
 class CheckoutOwnershipTest {

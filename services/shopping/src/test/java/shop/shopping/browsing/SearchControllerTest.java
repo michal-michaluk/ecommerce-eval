@@ -20,15 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * {@code GET /search} over the real chain, against the four steps of {@code prototypes/search-api.prove.md} (element 11): the query
- * echoed with its count surfaced, a facet narrowing the set to the provider's own number and echoed in {@code applied[]}, a
- * combination that matched nothing refused under that URL, and a query with no text refused rather than widened.
- *
- * <p>The body is element 05's {@code ResultSet}, the same one the category route answers — the difference is the query and the facet
- * column, not the object (element 10 RULE-1) — so these steps assert the same shape with a non-empty {@code query} and
- * {@code applied[]}.
- */
 @IntegrationTest
 class SearchControllerTest {
 
@@ -58,7 +49,6 @@ class SearchControllerTest {
         PROVIDER.stop();
     }
 
-    /** Step 1: the query is answered with its counts, echoed back as the customer typed it. */
     @Test
     void answersAQueryWithItsCountSurfaced() throws Exception {
         MockHttpServletResponse response = read(get("/search").param("q", "iPhone charger")
@@ -77,7 +67,6 @@ class SearchControllerTest {
                 }""");
     }
 
-    /** Step 2: a facet narrows the set, keeps the provider's count and is echoed with the group it belongs to (RULE-1, RULE-4). */
     @Test
     void narrowsWithAFacetAndCarriesItsOwnCount() throws Exception {
         MockHttpServletResponse response = read(get("/search").param("q", "iPhone charger")
@@ -95,7 +84,7 @@ class SearchControllerTest {
                 }""");
     }
 
-    /** Step 3: nothing matched is an error under that URL carrying what was applied, not an empty list (RULE-2). */    @Test
+    @Test
     void refusesACombinationWithNoResults() throws Exception {
         MockHttpServletResponse response = read(get("/search").param("q", "iPhone charger")
                 .param("stan", "używane").param("page", "1"));
@@ -105,7 +94,6 @@ class SearchControllerTest {
                 { "error": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }""");
     }
 
-    /** Step 4: no text is refused, because a query widened to "everything" answers a question nobody asked (RULE-3). */
     @Test
     void refusesAQueryWithNoText() throws Exception {
         MockHttpServletResponse response = read(get("/search").param("q", "").param("page", "1"));
@@ -116,10 +104,6 @@ class SearchControllerTest {
         assertThat(PROVIDER.reads()).isZero();
     }
 
-    /**
-     * A facet stated with no value selects nothing: it is not echoed in {@code applied[]}, it is not sent to the provider as a
-     * selection, and the answer is the full set rather than the empty one an empty selection would narrow to (RULE-1).
-     */
     @Test
     void ignoresAFacetStatedWithNoValue() throws Exception {
         MockHttpServletResponse response = read(get("/search").param("q", "iPhone charger")
@@ -130,7 +114,6 @@ class SearchControllerTest {
                 { "total": 2000, "applied": [] }""");
     }
 
-    /** The route is in the matrix too: without the scope the answer is the bare {@code 401} and no provider is read. */
     @Test
     void refusesACallerWithoutTheScopeBeforeAnyRead() throws Exception {
         MockHttpServletResponse response = HttpFixture.anonymous(mvc,

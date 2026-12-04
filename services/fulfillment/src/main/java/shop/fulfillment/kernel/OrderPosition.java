@@ -2,10 +2,6 @@ package shop.fulfillment.kernel;
 
 import java.util.List;
 
-/**
- * One position of the processing: exactly one per order line, created at intake, with the line's quantity and the
- * product name the pick list shows (element 02 RULE-3).
- */
 public record OrderPosition(String productNumber, String name, int quantity, PositionState state) {
 
     public OrderPosition {
@@ -20,12 +16,10 @@ public record OrderPosition(String productNumber, String name, int quantity, Pos
         }
     }
 
-    /** The same position, confirmed by a scan. */
     public OrderPosition picked() {
         return new OrderPosition(productNumber, name, quantity, PositionState.PICKED);
     }
 
-    /** The same position, in the box. */
     public OrderPosition packed() {
         return new OrderPosition(productNumber, name, quantity, PositionState.PACKED);
     }

@@ -8,13 +8,8 @@ import shop.shopping.delivery.DeliveryRates;
 import shop.shopping.delivery.DeliveryTimeConfigurationRead;
 import shop.shopping.offer.OfferContentRead;
 
-/**
- * The three adapters over one configured block, so a test states the fault it observes instead of repeating the wiring, and the two
- * values the shipped block states for the local stand-in (element 09 §Runtime and owner).
- */
 public final class ProviderFixture {
 
-    /** The provider's address in a test: no socket is opened, the answer comes from the caller's own HTTP client. */
     static final String BASE_URL = "http://provider.test";
 
     private ProviderFixture() {
@@ -42,15 +37,6 @@ public final class ProviderFixture {
         return new ProviderResultSetClient(ProviderHttpClient.over(http, settings(fault)));
     }
 
-    /**
-     * The offer page's use case over one HTTP client — the slice as {@code browsing-http-api} wires it, so a test drives the service
-     * and the probe together without a Spring context.
-     *
-     * @param http  the client both provider reads answer through
-     * @param fault how the provider answers
-     * @param probe the confirmation instant the page quotes with
-     * @return the slice's service, its three reads and the estimate's rate table
-     */
     static BrowsingService offerPage(RestClient http, ProviderFault fault, EstimateProbe probe) {
         BrowsingConfiguration.ProviderProperties settings = settings(fault);
         return new BrowsingService(new ProviderOfferClient(ProviderHttpClient.over(http, settings), settings),

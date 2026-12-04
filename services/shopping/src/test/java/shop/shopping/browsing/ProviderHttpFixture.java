@@ -16,24 +16,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
-/**
- * Element 09's provider as the tests read it: one socket on a random port answering the eight bodies of
- * {@code prototypes/mock-provider.prove.md} by route, exactly as {@code prototypes/mock/mock.js} does, plus the one search answer
- * element 11's step 1 needs and the seeded mock does not hold (a query with no facet answered with a set of 2 000).
- *
- * <p>It is an HTTP server rather than a mocked bean on purpose: the three routes are tested over the real chain — the real
- * adapters, the real strict mapper, the real security matrix — so a test asserts the golden's status and body and nothing about how
- * the answer was assembled. {@link #reads()} counts the calls that reached it, which is what proves a caller without the scope was
- * refused <em>before</em> any read (element 10 RULE-4). {@link #calls()} keeps the verb and the path of each of them, which is what
- * proves a read stayed a read: the only shape a reservation could travel in is a call that is not a {@code GET} to a path nobody
- * reads (element 15 RULE-1, mirroring the basket's own {@code noReservationOperations} rule). That ledger is a ring of the
- * {@value #LEDGER_CAPACITY} newest calls, the bound {@code FixtureOfferCatalog} puts on its own.
- *
- * <p>The bodies are the documents' own, copied whole, so a body a golden stops stating fails here instead of at the page.
- */
 public final class ProviderHttpFixture {
 
-    /** Element 09 step 1: the offer the offer page golden is written around. */
     public static final String OFFER = """
             {
               "identity": {
@@ -55,7 +39,6 @@ public final class ProviderHttpFixture {
               "fulfilment": { "warehouse": "WAW-1", "custom_order": false }
             }""";
 
-    /** Element 09 step 2: an offer the warehouse has none of is answered, not refused. */
     private static final String OUT_OF_STOCK_OFFER = """
             {
               "identity": { "offer_number": "OUT-0001", "title": "seeded out-of-stock offer" },
@@ -66,7 +49,6 @@ public final class ProviderHttpFixture {
               "fulfilment": { "warehouse": "WAW-1", "custom_order": false }
             }""";
 
-    /** Element 09 step 4: the delivery-time-configuration the estimate walks, as configuration and never as a measurement. */
     public static final String CONFIGURATION = """
             {
               "version": 1,
@@ -92,7 +74,6 @@ public final class ProviderHttpFixture {
               ]
             }""";
 
-    /** Element 09 step 6: a category answered as the set the listing renders — 2 000 offers, two of them on the page. */
     private static final String CATALOG_RESULT = """
             {
               "query": null,
@@ -109,7 +90,6 @@ public final class ProviderHttpFixture {
               ]
             }""";
 
-    /** Element 11 step 1: the query alone, answered with the same 2 000 offers the category holds. */
     private static final String SEARCH_ALL = """
             {
               "query": "iPhone charger",
@@ -125,7 +105,6 @@ public final class ProviderHttpFixture {
               ]
             }""";
 
-    /** Element 09 step 7: a facet narrows the set to the provider's own count. */
     private static final String SEARCH_NARROWED = """
             {
               "query": "iPhone charger",
@@ -141,7 +120,6 @@ public final class ProviderHttpFixture {
               ]
             }""";
 
-    /** Element 09 step 8: a combination that matched nothing is an answer, so element 05 can turn it into its own state. */
     private static final String NO_RESULTS = """
             { "query": "iPhone charger", "total": 0, "page": 1, "sort": "relevance", "facets": [], "items": [] }""";
 
@@ -172,7 +150,6 @@ public final class ProviderHttpFixture {
 
     private static final String JSON = "application/json";
 
-    /** How many of the newest calls {@link #calls()} keeps: more than any test's sequence. */
     private static final int LEDGER_CAPACITY = 32;
 
     private final HttpServer server;
@@ -185,11 +162,6 @@ public final class ProviderHttpFixture {
         this.server = server;
     }
 
-    /**
-     * The provider on a port the platform chooses, listening before the test context is built.
-     *
-     * @return the running provider, to be stopped after the class
-     */
     public static ProviderHttpFixture starting() {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -202,28 +174,23 @@ public final class ProviderHttpFixture {
         }
     }
 
-    /** The base URL the slice is configured with. */
     public String baseUrl() {
         return "http://127.0.0.1:" + server.getAddress().getPort();
     }
 
-    /** How many requests reached the provider — the count that proves a refusal happened before any read. */
     public int reads() {
         return reads.get();
     }
 
-    /** The requests that reached the provider, in order — what a read may be, and what nothing on the basket's path may add. */
     public List<Call> calls() {
         return List.copyOf(calls);
     }
 
-    /** Forget the requests of the previous test. */
     public void forgetReads() {
         reads.set(0);
         calls.clear();
     }
 
-    /** Appends to the ledger, dropping the oldest call when it is full — the bound is the ring's size, never the run's length. */
     private void remember(Call call) {
         if (calls.size() == LEDGER_CAPACITY) {
             calls.removeFirst();
@@ -231,7 +198,6 @@ public final class ProviderHttpFixture {
         calls.addLast(call);
     }
 
-    /** Close the socket the class opened. */
     public void stop() {
         server.stop(0);
     }
@@ -267,7 +233,6 @@ public final class ProviderHttpFixture {
                 : new Answer(404, NO_CONFIGURATION.formatted(country));
     }
 
-    /** The one seam the shared mock lacks: the query alone answers the full set, and a facet that is not {@code nowe} narrows to none. */
     private static String searchOf(Map<String, String> parameters) {
         String facet = parameters.get(CONDITION);
         if (facet == null) {
@@ -308,21 +273,9 @@ public final class ProviderHttpFixture {
         }
     }
 
-    /**
-     * One request as the provider received it.
-     *
-     * @param method the verb the caller used, {@code GET} for every read this provider serves
-     * @param path   the path the caller asked for, without its query
-     */
     public record Call(String method, String path) {
     }
 
-    /**
-     * One answer as the provider states it.
-     *
-     * @param status the status the provider answers with
-     * @param body   the document it answers
-     */
     private record Answer(int status, String body) {
     }
 }

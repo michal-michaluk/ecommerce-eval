@@ -20,11 +20,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 17 over the real chain: the resolver reads the open gaps, an employee token is refused, and there is no write path
- * at all — the dashboard answers {@code GET} and nothing else, because closing an issue is the resume command's fact
- * (register D8).
- */
 @IntegrationTest
 @Import(FakePorts.class)
 class IssueDashboardControllerTest {
@@ -96,7 +91,6 @@ class IssueDashboardControllerTest {
         return HttpFixture.as(scope, caller, mvc, get("/issues"));
     }
 
-    /** The whole lane over its own contract: hand over, claim, scan one position, report the gap it tripped over. */
     private String heldProcessing() throws Exception {
         MockHttpServletResponse handed = HttpFixture.as(HttpFixture.SHOPPING_SCOPE, HttpFixture.SHOPPING, mvc,
                 post("/orders").contentType(APPLICATION_JSON).content(HandoverJson.complete()));

@@ -26,10 +26,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Elements 02 and 16 over the real chain: one scan closes one position and starts the picking, a repeated scan is the
- * no-op of D-11-2, packing is the separate second step, and a position that was not picked is refused.
- */
 @IntegrationTest
 class ProcessingCommandControllerTest {
 
@@ -244,7 +240,6 @@ class ProcessingCommandControllerTest {
                 .content("{\"productNumbers\": " + productNumbers + "}");
     }
 
-    /** An order held by an issue: reached through the aggregate's own commands and stored, because no route reports one yet. */
     private String heldProcessing() {
         OrderProcessingId processingId = new OrderProcessingId("OP-2026-7777");
         OrderFulfillmentProcess held = AggregateFixture.pendingProcessingAs(processingId,

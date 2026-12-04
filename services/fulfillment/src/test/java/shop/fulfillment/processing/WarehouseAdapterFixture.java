@@ -12,10 +12,6 @@ import java.util.Optional;
 import shop.fulfillment.kernel.ReservationId;
 import shop.fulfillment.kernel.WarehouseStock;
 
-/**
- * The warehouse boundary's collaborators, built where a test is allowed to build a wide constructor: the adapter with its
- * stubbed HTTP layer, the pick list's query handler and the stock-change job, over the two owned-state stores.
- */
 public class WarehouseAdapterFixture {
 
     private WarehouseAdapterFixture() {

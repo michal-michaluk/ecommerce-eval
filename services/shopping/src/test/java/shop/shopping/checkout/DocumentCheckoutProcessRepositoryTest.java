@@ -29,11 +29,6 @@ import static shop.shopping.checkout.CheckoutProcessFixture.aRecipient;
 import static shop.shopping.checkout.CheckoutProcessFixture.anInvoicedRecipient;
 import static shop.shopping.checkout.CheckoutProcessFixture.anOrderedCheckout;
 
-/**
- * The checkout's document adapter: one JSONB row per basket, with the aggregate round-tripping through its snapshot, the frozen
- * order stored as the document it is (element 15 §Change list), a restart reading the same row instead of minting a second
- * {@code checkoutId} (T4) and a lost update refused instead of silently applied (RULE-13, basket D62).
- */
 @IntegrationTest
 class DocumentCheckoutProcessRepositoryTest {
 

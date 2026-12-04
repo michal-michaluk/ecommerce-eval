@@ -17,10 +17,6 @@ import shop.fulfillment.kernel.RegistrationRequest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Elements 03 and 14 behind the two parcel commands: exactly one parcel is registered for a processing, with our reference,
- * one of one, the configured weight and sender and the order's own delivery target, and it is collected once.
- */
 class ParcelServiceTest {
 
     static final OrderProcessingId PROCESSING_ID = ProcessingFixture.PROCESSING_ID;

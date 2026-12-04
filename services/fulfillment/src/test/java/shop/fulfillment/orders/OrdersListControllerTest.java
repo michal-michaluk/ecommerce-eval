@@ -18,10 +18,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 15's route over the real chain: the employee's list, served from the read model the handover's own event fed, with
- * the row shape element 11 asserts and no money anywhere.
- */
 @IntegrationTest
 class OrdersListControllerTest {
 

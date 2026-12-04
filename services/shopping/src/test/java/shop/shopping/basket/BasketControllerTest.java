@@ -22,14 +22,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 
-/**
- * {@code GET /baskets/{basketId}} over the real chain: content, totals and the estimate in one answer (D10), the pull on render
- * that makes this read a write (D62), and the two empty-bodied refusals of the matrix.
- *
- * <p>The delivery rate is the capture's {@code 9,99 zł} and the clock is {@link FixedClockFixture}'s instant, so the rendered
- * body is the one {@code prototypes/basket-api.prove.md} states — the only difference is the fixture catalog's seller and its
- * {@code 10,00 zł} flattened discount, which no golden prints.
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})

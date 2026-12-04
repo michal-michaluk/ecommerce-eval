@@ -18,27 +18,6 @@ import shop.shopping.delivery.DeliveryTimeConfiguration;
 import shop.shopping.delivery.DeliveryTimeConfigurationRead;
 import shop.shopping.delivery.Lane;
 
-/**
- * {@code GET /delivery-time-configuration?country={country}} as {@link DeliveryTimeConfigurationRead} states it — element 09's
- * second route, translated into element 08's document and nothing else.
- *
- * <p><strong>The configuration stays configuration.</strong> Every number it states is carried as stated: {@code quantile} is read
- * as the percentile it names ({@code p50} is {@code 50}, D17) and {@code cap} as the horizon the operator stated ({@code none} in
- * the shipped one, D19), and neither is applied — the calculation owns that, and this adapter owns no calendar, no cut-off
- * comparison and no transit arithmetic. Every row of {@code transit} carries {@code source: configuration} (RULE-4, D23); a row
- * claiming anything else is not repaired here.
- *
- * <p><strong>A document this service cannot accept is a named fault, never a repaired configuration.</strong> The two faults the
- * model owns are raised where the model states them and are not caught here: two rows with one
- * {@code carrier × service × delivery_zone} are {@code DUPLICATE_LANE} and a row with no configured source is
- * {@code ROW_WITHOUT_SOURCE} ({@link shop.shopping.delivery.ConfigurationFault}, RULE-1, RULE-4). A component the provider withheld,
- * a word no model value matches, a body with a property no element-08 field names — those are {@link ProviderUnreadable}, because a
- * document that does not read is not a configuration this slice may walk a date with.
- *
- * <p><strong>An unconfigured country is the absence the port declares</strong>: {@code 404 NO_CONFIGURATION} becomes an empty
- * {@link Optional}, and a caller turns it into its own answer — the page's {@code NO_CONFIGURATION} or the basket's absent date. It
- * is never an empty document, because a configuration with no lane would answer a date from numbers nobody configured (D15, D23).
- */
 @Component
 final class ProviderConfigurationClient implements DeliveryTimeConfigurationRead {
 
@@ -96,7 +75,6 @@ final class ProviderConfigurationClient implements DeliveryTimeConfigurationRead
                 + ", and a calendar date is the only unit this slice answers");
     }
 
-    /** D17: the wire names the percentile, the model states it as an integer — {@code p50} is {@code 50}. */
     private static int quantileOf(String stated) {
         String quantile = ProviderUnreadable.required(stated, "quantile");
         if (!quantile.startsWith(PERCENTILE)) {
@@ -110,7 +88,6 @@ final class ProviderConfigurationClient implements DeliveryTimeConfigurationRead
         }
     }
 
-    /** D19: the shipped configuration caps nothing, and no golden states a capped one, so a cap is refused rather than guessed. */
     private static DeliveryTimeConfiguration.Cap capOf(String stated) {
         if (NO_CAP.equals(stated)) {
             return DeliveryTimeConfiguration.Cap.none();
@@ -192,31 +169,10 @@ final class ProviderConfigurationClient implements DeliveryTimeConfigurationRead
                 ProviderUnreadable.required(row.days(), "transit days"), sourceOf(row.source()));
     }
 
-    /**
-     * RULE-4: the only source a lane may claim. Anything else is stated as no source at all, so {@link Lane} refuses the row with
-     * the fault it owns rather than this adapter inventing a second vocabulary for the same defect.
-     */
     private static Lane.Source sourceOf(String stated) {
         return CONFIGURED.equals(stated) ? Lane.Source.configuration : null;
     }
 
-    /**
-     * The configuration as element 09 states it. Every component is the wire's own name, and nothing here is derived: the wire is
-     * what element 08 declares, read whole (element 09 RULE-1).
-     *
-     * @param version             the version a changed number replaces (RULE-5)
-     * @param country             the country the document answers for
-     * @param timeZone            the zone its dates and times are read in
-     * @param granularity         the unit an answer states
-     * @param quantile            the percentile the transit days are stated at
-     * @param cap                 the horizon cap the operator stated
-     * @param weekendDays         the days the warehouse is closed
-     * @param holidays            the dates the warehouse is closed
-     * @param defaultLane         the carrier and service a page quotes with
-     * @param defaultDeliveryZone the destination zone a page uses before a shipment names its own
-     * @param cutoffs             the dispatch cut-off per warehouse × carrier × service
-     * @param transit             the lane table, one row per carrier × service × delivery zone
-     */
     private record Answer(Integer version, String country, @JsonProperty("time_zone") String timeZone,
             String granularity, String quantile, String cap, @JsonProperty("weekend_days") List<String> weekendDays,
             List<String> holidays, @JsonProperty("default_lane") DefaultLane defaultLane,

@@ -7,10 +7,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The warehouse vocabulary of element 13: a product, an opaque location, the identity we mint for one allocation, one
- * picked item, the issue note it answers, and the two independent sums of what a location holds.
- */
 class WarehouseValuesTest {
 
     @Test

@@ -11,10 +11,6 @@ import static shop.shopping.delivery.DeliveryTimeConfigurationFixture.aConfigura
 import static shop.shopping.delivery.DeliveryTimeConfigurationFixture.aConfigurationWithHolidays;
 import static shop.shopping.delivery.DeliveryTimeConfigurationFixture.theSeededConfiguration;
 
-/**
- * Element 08 RULE-3 and element 07 RULE-3: the calendar is the projection of one configuration, a Saturday and the 24th of
- * December are both closed by it, and a day that is neither is worked.
- */
 class WorkingCalendarTest {
 
     @Test

@@ -36,18 +36,6 @@ import static shop.shopping.basket.BasketFixture.aFirstItem;
 import static shop.shopping.basket.BasketFixture.aRefusalOf;
 import static shop.shopping.basket.BasketFixture.aServiceWith;
 
-/**
- * {@code PATCH /baskets/{basketId}/checkout} over the real chain: the handover keyed by the basket (step 18), the repeat that is
- * the same handover while the content is unchanged (step 19, HAND-4), and the three refusals the contract states — nothing selected
- * (step 14), a row that blocks it (steps 16 and 21, D33) and a checkout the handover finds frozen (element 03 RULE-13, D29, D30).
- *
- * <p>The frozen refusal is the checkout slice's own typed answer, so no fixture can provoke it yet: the route is driven here over
- * a receiver that raises it, through the same controller and the same advice bean the application wires — which is what proves the
- * envelope, not the intake.
- *
- * <p>The answer is the shape of record and not the payload that crosses: {@code selection} is the offer ids, {@code checkoutId}
- * stays inside the service and no {@code deliveryEstimates} are published (D41).
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
@@ -215,7 +203,6 @@ class BasketCheckoutControllerTest {
         return HttpFixture.asCustomer(mvc, customer, patch("/baskets/{basketId}/checkout", basketId));
     }
 
-    /** The route as the application wires it: the real controller, and the one advice bean the context holds (element 11 §Error advice). */
     private MockMvc routeOver(BasketService baskets) {
         return MockMvcBuilders.standaloneSetup(new BasketCheckoutController(baskets))
                 .setControllerAdvice(context.getBeansWithAnnotation(RestControllerAdvice.class).values().toArray())
@@ -223,10 +210,6 @@ class BasketCheckoutControllerTest {
                 .build();
     }
 
-    /**
-     * One request as the customer's bearer token states it: the standalone route has no resource server to establish the caller,
-     * so the token is set where that server would leave it and cleared again for the next test.
-     */
     private MockHttpServletResponse asTheCustomer(MockMvc route, MockHttpServletRequestBuilder request) throws Exception {
         SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(Jwt.withTokenValue("token")
                 .header("alg", "none").subject(customer).claim(Caller.CHANNEL_CLAIM, "standard").build()));
@@ -237,7 +220,6 @@ class BasketCheckoutControllerTest {
         }
     }
 
-    /** The receiver a checkout past the freeze answers a handover with: the typed refusal and nothing stored (element 03 RULE-13). */
     private static CheckoutHandovers refusingTheHandover() {
         return handover -> {
             throw aRefusalOf(ShoppingException.Error.CHECKOUT_FROZEN, handover.basketId(), "CO-1a2b3c4d", "confirmed");

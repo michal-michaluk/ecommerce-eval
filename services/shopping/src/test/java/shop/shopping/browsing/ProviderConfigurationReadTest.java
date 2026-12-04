@@ -23,18 +23,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-/**
- * Element 09's second route as element 08's document: the golden that answers a configuration, the refusal that answers none, and the
- * two faults a document of this shape carries — a lane configured twice and a row that claims to be a measurement.
- *
- * <p>Every value is asserted as the configuration states it, never recomputed here: this adapter carries a calendar, it does not walk
- * one (element 07, RULE-5).
- */
 class ProviderConfigurationReadTest {
 
     private static final String ROUTE = "/delivery-time-configuration?country=";
 
-    /** Element 09 step 4: the whole configuration, as configuration and never as a measurement. */
     private static final String CONFIGURATION = """
             {
               "version": 1,
@@ -60,7 +52,6 @@ class ProviderConfigurationReadTest {
               ]
             }""";
 
-    /** Element 09 step 5: a country nobody configured, refused rather than answered empty. */
     private static final String NO_CONFIGURATION = """
             { "code": "NO_CONFIGURATION", "country": "XX" }""";
 
@@ -164,7 +155,6 @@ class ProviderConfigurationReadTest {
         return withStatus(HttpStatusCode.valueOf(status)).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 
-    /** Element 08's document as element 09's fourth golden states it. */
     public static final class ProviderConfigurationFixture {
 
         private ProviderConfigurationFixture() {

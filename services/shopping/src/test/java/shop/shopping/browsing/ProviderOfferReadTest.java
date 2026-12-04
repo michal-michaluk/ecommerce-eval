@@ -27,18 +27,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
-/**
- * Element 09's first route as element 04's object: the two goldens that answer an offer, the refusal that answers nothing, and the
- * fault profiles the shared read keeps for the basket's and the checkout's red runs.
- *
- * <p>The bodies are the prove document's own, copied whole, so a field the goldens stop stating fails here instead of at the page:
- * that is what the strict mapper buys (element 09 RULE-5).
- */
 class ProviderOfferReadTest {
 
     private static final String OFFER = "17215270927";
 
-    /** Element 09 step 1: an offer answered whole, with its variant block, its stock count and its seller. */
     private static final String WHOLE_OFFER = """
             {
               "identity": {
@@ -60,7 +52,6 @@ class ProviderOfferReadTest {
               "fulfilment": { "warehouse": "WAW-1", "custom_order": false }
             }""";
 
-    /** Element 09 step 2: an out-of-stock offer answered rather than refused, with no variant block and no brand. */
     private static final String OUT_OF_STOCK_OFFER = """
             {
               "identity": { "offer_number": "OUT-0001", "title": "seeded out-of-stock offer" },
@@ -71,7 +62,6 @@ class ProviderOfferReadTest {
               "fulfilment": { "warehouse": "WAW-1", "custom_order": false }
             }""";
 
-    /** Element 09 step 3: an unknown offer refused in the provider's own envelope — {@code code}, never this service's {@code error}. */
     private static final String OFFER_NOT_FOUND = """
             { "code": "OFFER_NOT_FOUND", "offer_number": "does-not-exist" }""";
 
@@ -276,7 +266,6 @@ class ProviderOfferReadTest {
         return withStatus(HttpStatusCode.valueOf(status)).contentType(MediaType.APPLICATION_JSON).body(body);
     }
 
-    /** Element 04's object as the two offer goldens state it — one whole offer and one with no variant block. */
     public static final class ProviderOfferContentFixture {
 
         private ProviderOfferContentFixture() {

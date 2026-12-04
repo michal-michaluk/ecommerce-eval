@@ -10,11 +10,6 @@ import shop.fulfillment.kernel.OrderFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 12 RULE-1…RULE-4: one handover opens one pending processing and announces it, a repeated {@code orderHash} answers
- * the processing that already exists without a second write or a second event, another order under a used {@code orderHash} is
- * refused as a contract error, and an incomplete order stores nothing.
- */
 class OrderIntakeServiceTest {
 
     final FakeOrderProcessingRepository processings = new FakeOrderProcessingRepository();

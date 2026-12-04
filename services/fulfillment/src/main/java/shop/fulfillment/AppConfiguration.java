@@ -28,7 +28,6 @@ import static org.springframework.security.web.servlet.util.matcher.PathPatternR
 @EnableJpaRepositories(considerNestedRepositories = true)
 class AppConfiguration {
 
-    /** The four scopes of element 11 as Spring Security spells a token's {@code scope} claim. */
     private static final String EMPLOYEE = "SCOPE_fulfillment-employee";
     private static final String RESOLVER = "SCOPE_fulfillment-resolver";
     private static final String CUSTOMER = "SCOPE_fulfillment-customer";
@@ -39,13 +38,6 @@ class AppConfiguration {
         return Clock.systemUTC();
     }
 
-    /**
-     * Element 11's auth matrix, one rule per route shape, and nothing public but the actuator. A route nobody decided is
-     * denied, so a later endpoint cannot become "any authenticated caller" by omission ({@code security.md}).
-     *
-     * <p>CSRF is off and the session is stateless because every caller authenticates with a bearer token and no cookie is
-     * issued.
-     */
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
@@ -64,7 +56,6 @@ class AppConfiguration {
         return processingReads(processingCommands(ordersAndActuator(auth)));
     }
 
-    /** Everything the matrix decides before the processing resource: the actuator, the handover and the orders list. */
     private static AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry ordersAndActuator(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
         return auth
@@ -76,8 +67,6 @@ class AppConfiguration {
                 .requestMatchers(pathPattern("/orders")).hasAuthority(EMPLOYEE);
     }
 
-    /** The commands of the processing resource: the employee works an order, and a hold is lifted by the employee or the
-     * resolver (register D7, element 09 RULE-8). */
     private static AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry processingCommands(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
         return auth
@@ -95,13 +84,6 @@ class AppConfiguration {
                 .hasAnyAuthority(EMPLOYEE, RESOLVER);
     }
 
-    /**
-     * The reads of the processing resource: the employee works from them and the resolver may open the state (element 11's
-     * auth matrix). The workstation route is this service's own — element 11 names none — and belongs to the employee who
-     * scans. The label is a document the warehouse prints, and the customer's state is a separate resource that scope alone
-     * reaches (element 18, D-11-4). The issue dashboard is the resolver's alone, so an employee token answers {@code 403}
-     * (element 17).
-     */
     private static AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry processingReads(
             AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry auth) {
         return auth
@@ -119,7 +101,6 @@ class AppConfiguration {
                 .hasAnyAuthority(EMPLOYEE, RESOLVER);
     }
 
-    /** A missing token is {@code 401} with the status alone: element 11's {@code 401} body is empty. */
     private static AuthenticationEntryPoint unauthenticated() {
         return (request, response, failure) -> {
             response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
@@ -127,7 +108,6 @@ class AppConfiguration {
         };
     }
 
-    /** A missing scope is {@code 403} with an empty body; no field or reason reaches a caller who may not ask. */
     private static AccessDeniedHandler denied() {
         return (request, response, failure) -> response.setStatus(HttpServletResponse.SC_FORBIDDEN);
     }

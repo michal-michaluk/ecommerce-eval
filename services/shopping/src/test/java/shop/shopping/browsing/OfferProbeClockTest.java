@@ -28,24 +28,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * Element 12 RULE-4's probe: {@code confirm_at} names the instant the page quotes with only while
- * {@code browsing.estimate.confirm-at-probe} is {@code true}, and is ignored — the clock answers — everywhere else.
- *
- * <p>The clock is fixed at {@code 2026-11-26T10:00Z}, which is {@code 11:00} in the configuration's {@code Europe/Warsaw}: before
- * the lane's {@code 18:00} cut-off, so the clock's own answer is dispatch that Thursday and arrival the Friday —
- * {@code 2026-11-27}, which is not the golden's date. With the probe honoured the same request answers {@code 2026-12-03}, the day
- * {@code prototypes/offer-api.prove.md} step 1 states, and the assertion holds because the parameter decides and not the wall.
- *
- * <p><strong>The whole chain is proved, without a context.</strong> {@code quotesTheGoldensDate…} holds the decision,
- * {@code answersTheClocksDayOnTheRoute…} holds the use case to it — the slice's service as {@code browsing-http-api} wires it, over
- * the real adapters — and {@code shipsTheProbeOff…} holds the shipped {@code application.yml} to the {@code false} the route is
- * proved with, because an inverted or renamed key would otherwise pass every other gate. The one thing left to
- * {@code OfferControllerTest} is the serialized body with the flag on, which is the same view type either way.
- */
 class OfferProbeClockTest {
 
-    /** The shipped block itself, read from the module's main resources — never a test-resource file of the same name. */
     private static final Resource SHIPPED = new FileSystemResource("src/main/resources/application.yml");
 
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-26T10:00:00Z"), ZoneOffset.UTC);
@@ -54,7 +38,6 @@ class OfferProbeClockTest {
 
     private static final String OFFER = "17215270927";
 
-    /** The day the clock answers: dispatch {@code 2026-11-26} (before the {@code 18:00} cut-off), one working day on. */
     private static final LocalDate CLOCKS_DAY = LocalDate.parse("2026-11-27");
 
     @Test
@@ -74,7 +57,6 @@ class OfferProbeClockTest {
         assertThat(eta.freeWhen()).isEqualTo("SMART");
     }
 
-    /** The route hands the parameter to the probe and not to the calculation: with the flag off the answer is the clock's day. */
     @Test
     void answersTheClocksDayOnTheRouteWhenTheDeploymentDoesNotHonourTheProbe() {
         OfferView page = page(new EstimateProbe(CLOCK, false)).offer(OFFER, CONFIRM_AT);
@@ -83,7 +65,6 @@ class OfferProbeClockTest {
         assertThat(page.eta().lineShown()).isTrue();
     }
 
-    /** The shipped key is {@code false}, and the key a deployment states is the one the record reads. */
     @Test
     void shipsTheProbeOffAndReadsTheKeyADeploymentStates() {
         MockEnvironment shipped = environmentOf(SHIPPED);

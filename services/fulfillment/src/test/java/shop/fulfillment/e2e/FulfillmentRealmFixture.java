@@ -18,18 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * The Keycloak the scope matrix of element 11 needs: one container for the whole suite and one bearer token per test user.
- *
- * <p>The realm is {@code iot-realm.json} and it is (re)installed on every run through the admin API instead of
- * {@code --import-realm}: a reused container keeps the realm it imported when it was created, so a file-based import would
- * serve a stale matrix to the second run. Delete-then-create is cheap and deterministic.
- *
- * <p>The realm carries the four scopes of element 11 as native <em>client scopes</em> and one client per scope, because that
- * is the one way Keycloak puts a value into the {@code scope} claim — the claim the resource server reads for authorities —
- * without a protocol mapper. Each test user signs in through the client of its scope, so its token carries exactly one scope;
- * the two warehouse employees share the employee client, because they differ in identity and not in permission.
- */
 public final class FulfillmentRealmFixture {
 
     private static final Logger log = LoggerFactory.getLogger(FulfillmentRealmFixture.class);
@@ -52,7 +40,6 @@ public final class FulfillmentRealmFixture {
     private FulfillmentRealmFixture() {
     }
 
-    /** The issuer a token of this realm carries, which is what the resource server has to trust. */
     public static String issuer() {
         return KEYCLOAK.getAuthServerUrl() + "/realms/" + REALM;
     }
@@ -70,7 +57,6 @@ public final class FulfillmentRealmFixture {
         log.info("realm {} installed from {}", REALM, REALM_DOCUMENT);
     }
 
-    /** The password grant of one test user, through the client of its scope; the password is the username. */
     public static String token(String username) {
         TokenResponse token = API.post()
                 .uri("/realms/{realm}/protocol/openid-connect/token", REALM)
@@ -86,7 +72,6 @@ public final class FulfillmentRealmFixture {
         return Objects.requireNonNull(token, "token of " + username).access_token();
     }
 
-    /** Each test user signs in through the client of its scope; the two warehouse employees share the employee one. */
     private static String clientOf(String username) {
         return CLIENTS.getOrDefault(username, "fulfillment-" + username + "-client");
     }

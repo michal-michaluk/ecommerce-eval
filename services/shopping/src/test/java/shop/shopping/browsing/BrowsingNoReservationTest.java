@@ -20,25 +20,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * Element 15 RULE-1 as the wire shows it: none of the three routes a customer reads before buying reserves anything — the provider
- * double receives reads and nothing else. It is the runtime half of the basket's own {@code noReservationOperations} rule, which
- * holds the same statement about declarations; this one holds it about traffic.
- *
- * <p>A reservation would have to be a call the provider can tell apart from a read: another verb, or a path no page reads. Both are
- * refused here, and the ledger is asserted to carry the four reads the three pages actually need, so the check cannot pass by
- * counting an empty list.
- */
 @IntegrationTest
 class BrowsingNoReservationTest {
 
-    /** Element 09 step 1's offer, the one the provider double serves. */
     private static final String OFFER = "17215270927";
 
-    /** The shape the basket's ArchUnit rule forbids in this context, read here against the requests that left it. */
     private static final Pattern RESERVATION_SHAPED = Pattern.compile("(?i).*reserve.*");
 
-    /** The one verb every answer of element 09's provider is served under. */
     private static final String READ = "GET";
 
     private static final ProviderHttpFixture PROVIDER = ProviderHttpFixture.starting();

@@ -16,10 +16,6 @@ import shop.fulfillment.kernel.ProcessingState;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 18's read model fed by the events of the lane: one row per processing with the state in the contract's own words, the
- * delivery legs oldest first, and neither an assignee nor an issue anywhere in the payload — because neither is a column.
- */
 @IntegrationTest
 class CustomerStateProjectionTest {
 

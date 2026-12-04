@@ -17,10 +17,6 @@ import shop.fulfillment.kernel.RegistrationRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The parcel's document adapter: the aggregate round-trips through its JSONB snapshot, the identity is minted from the
- * sequence, the label is stored as the bytes the carrier printed, and the poll finds the parcels still on their way.
- */
 @IntegrationTest
 class DocumentParcelRepositoryTest {
 

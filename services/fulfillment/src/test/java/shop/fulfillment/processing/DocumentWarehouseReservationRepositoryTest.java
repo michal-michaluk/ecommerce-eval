@@ -12,12 +12,6 @@ import shop.fulfillment.kernel.ReservationId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The S1 correlation as the row that has to outlive the caller's transaction: the order and allocation pks a reservation
- * addresses, the goods issue document stamped once, and — the reason every method runs in its own transaction — the row
- * still being readable while the transaction that wrote it is rolled back, so a compensation can release a real
- * allocation instead of finding nothing (R-13-1).
- */
 @IntegrationTest
 class DocumentWarehouseReservationRepositoryTest {
 
@@ -90,7 +84,6 @@ class DocumentWarehouseReservationRepositoryTest {
         forgetAfterwards();
     }
 
-    /** The adapter commits on its own, so a test that wrote a row deletes it in a committed transaction as well. */
     private void forgetAfterwards() {
         TestTransaction.transactional(() -> rows.deleteById(RESERVATION.value()));
     }

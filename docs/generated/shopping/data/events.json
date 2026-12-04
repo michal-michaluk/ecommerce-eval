@@ -2,11 +2,11 @@
   "events": [
     {
       "declared_in": {
-        "line": 17,
+        "line": 10,
         "path": "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java"
       },
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:17"
+        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:10"
       ],
       "fields": [
         {
@@ -25,18 +25,18 @@
       "handlers": [],
       "java_type": "DomainEvent.AddedToBasket",
       "persisted_as": [],
-      "record_line": 31,
+      "record_line": 17,
       "version": "1",
       "wire_name": "AddedToBasket_v1",
       "wired_type": "AddedToBasket"
     },
     {
       "declared_in": {
-        "line": 18,
+        "line": 11,
         "path": "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java"
       },
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:18"
+        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:11"
       ],
       "fields": [
         {
@@ -59,18 +59,18 @@
       "handlers": [],
       "java_type": "DomainEvent.BasketQuantityChanged",
       "persisted_as": [],
-      "record_line": 35,
+      "record_line": 20,
       "version": "1",
       "wire_name": "BasketQuantityChanged_v1",
       "wired_type": "BasketQuantityChanged"
     },
     {
       "declared_in": {
-        "line": 19,
+        "line": 12,
         "path": "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java"
       },
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:19"
+        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:12"
       ],
       "fields": [
         {
@@ -85,18 +85,18 @@
       "handlers": [],
       "java_type": "DomainEvent.RemovedFromBasket",
       "persisted_as": [],
-      "record_line": 39,
+      "record_line": 23,
       "version": "1",
       "wire_name": "RemovedFromBasket_v1",
       "wired_type": "RemovedFromBasket"
     },
     {
       "declared_in": {
-        "line": 20,
+        "line": 13,
         "path": "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java"
       },
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:20"
+        "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:13"
       ],
       "fields": [
         {
@@ -111,7 +111,7 @@
       "handlers": [],
       "java_type": "DomainEvent.GoToCheckout",
       "persisted_as": [],
-      "record_line": 43,
+      "record_line": 26,
       "version": "1",
       "wire_name": "GoToCheckout_v1",
       "wired_type": "GoToCheckout"
@@ -120,10 +120,10 @@
   "handlers": [],
   "registration": {
     "evidence": [
-      "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:15"
+      "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java:8"
     ],
     "interface": "DomainEvent",
-    "line": 15,
+    "line": 8,
     "path": "services/shopping/src/main/java/shop/shopping/basket/DomainEvent.java"
   }
 }

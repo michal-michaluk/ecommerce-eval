@@ -1,9 +1,5 @@
 package shop.shopping.money;
 
-/**
- * The amounts element 03 names: the two offer prices of the basket screen, the 10,00 zł catalog discount and one foreign
- * price, all in fine units.
- */
 public class MoneyFixture {
 
     public static final String PLN = "PLN";

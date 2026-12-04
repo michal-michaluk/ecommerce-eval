@@ -23,13 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 import static shop.shopping.basket.BasketFixture.SECOND_OFFER;
 
-/**
- * {@code PATCH /baskets/{basketId}/selection} over the real chain: the three checkboxes of element 01, and the rule that the
- * totals follow the selection rather than the basket (VIEW-1, D18, steps 12, 13, 15 and 17 of the contract).
- *
- * <p>Selection is state and not history (RULE-10), so no event is recorded and nothing about it can go stale in a projection —
- * which is why the render of one basket reads the write model.
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})

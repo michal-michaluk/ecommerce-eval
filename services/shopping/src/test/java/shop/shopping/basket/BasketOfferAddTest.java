@@ -32,18 +32,8 @@ import static shop.shopping.basket.OfferCatalogFixture.anOfferPricedIn;
 import static shop.shopping.basket.OfferCatalogFixture.aWithdrawnOffer;
 import static shop.shopping.basket.OfferCatalogFixture.withoutTitle;
 
-/**
- * The two things {@code PATCH /baskets/{basketId}/items/{offerId}} owns that no aggregate can (D28, F16): an offer the basket
- * does not hold is read before it becomes a row, and the command is an absolute quantity rather than a change.
- *
- * <p>The four offers nobody can add are the four answers element 07 §Error contract names — {@code 422 CURRENCY_MISMATCH},
- * {@code 404 OFFER_NOT_FOUND}, {@code 503 OFFER_READ_UNAVAILABLE} and the same {@code 503} for an answer that describes nothing
- * a row could render. The render's half is the pull: one batched read, an answer applied through the ingestion path, a failed
- * read greying its row instead of failing the basket, and the document written because a render is the deviation D62 records.
- */
 class BasketOfferAddTest {
 
-    /** One row added from a catalog answer, at the quantity the client stated, with its discount reported beside the total. */
     private static final String ONE_ADDED_ROW = """
             {
               "items": [
@@ -184,12 +174,10 @@ class BasketOfferAddTest {
         assertThat(revisionOf(basketId)).isEqualTo(writtenOnce);
     }
 
-    /** The persisted document's own revision — the number the basket moves only when it is mutated (D35, D59). */
     private long revisionOf(BasketId basketId) {
         return baskets.stored(basketId).toSnapshot().revision();
     }
 
-    /** The primary port reading one answer per asked id, so a test states the catalog's whole vocabulary in one place. */
     private BasketService aServiceSelling(OfferRecord... offers) {
         return aServiceOf(aBasketCurrency(), NOW, baskets, OfferSeedFixture.answering(offers), checkout);
     }
