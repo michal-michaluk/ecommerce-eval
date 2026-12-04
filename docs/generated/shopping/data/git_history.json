@@ -1,13 +1,13 @@
 {
-  "commits_read": 84,
+  "commits_read": 85,
   "quality": {
-    "conventional": 83,
+    "conventional": 84,
     "conventional_share": 0.988,
     "counts": {
       "chore": 5,
       "docs": 6,
       "feat": 52,
-      "fix": 8,
+      "fix": 9,
       "other": 1,
       "refactor": 6,
       "test": 6
@@ -18,10 +18,22 @@
     "other": 1,
     "other_share": 0.012,
     "path_classified": 0,
-    "rows": 84
+    "rows": 85
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "fix",
+      "change": "a controller may keep its javadoc — it is the published API text",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:eb859edacdd2786141fa8094d430ec9307f6c816"
+      ],
+      "ref": {
+        "sha": "eb859ed"
+      },
+      "scope": "."
+    },
     {
       "category": "refactor",
       "change": "ban javadoc outright and delete every javadoc in the services",
