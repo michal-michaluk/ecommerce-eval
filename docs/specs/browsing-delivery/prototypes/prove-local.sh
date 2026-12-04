@@ -4,6 +4,18 @@
 #
 #   prove-local.sh [--dry-run] [--help] [prove run arguments]
 #
+# GREEN is the skill's shop-wide verdict, not "shopping answers": it counts catalog and fulfillment too,
+# so `.agents/skills/run-apps/scripts/run-apps deploy shopping` on a cold machine leaves it RED and this
+# runner refuses before it mints a token. Bring the whole environment up with the argument-less
+# `deploy` (no argument = all three, catalog first); naming services does not add up — the CLI takes
+# one, so `deploy catalog` then `deploy fulfillment` then `deploy shopping`. The provider is the one
+# piece the skill has no path for: it builds only Gradle/Jib images and applies only a service's own
+# kustomization, so the provider is loaded, applied and forwarded by hand — the five commands
+# `check_provider` prints (build, save, import, `kubectl apply -k`, `rollout status`) plus the `8090`
+# port-forward, and they run once after `deploy`, because the Deployment lands in the `shopping`
+# namespace `deploy` creates. An unchanged tag and manifest make `apply -k` a no-op on a resting pod,
+# so a re-seeded document needs the `rollout restart` it prints beside them.
+#
 # `--dry-run` does the whole environment half — cluster verdict and port, the provider's answer, the
 # token mint, the variable-tier assertion and the route probes — then prints one prove command line per
 # document with the token masked, without executing it. `--dry-run` and `--help` are stripped wherever
@@ -83,6 +95,11 @@ usage: prove-local.sh [--dry-run] [--help] [prove run arguments]
               run: `.agents/runtime/tokens.env`, and when the tokens have expired, the 18081 Keycloak host
               forward with its `state.json` entry and `logs/port-forward-keycloak.log`.
   --help      this text
+
+A cold machine needs the whole environment first: `.agents/skills/run-apps/scripts/run-apps deploy` with
+no argument (all three services, catalog first — the verdict counts every one of them), then the
+provider's own build/load/apply commands and its `8090` port-forward, which this runner prints verbatim
+when its pod is missing. `--dry-run` never substitutes for that first bring-up.
 
 Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, `--step '<heading>'`, and
 scenario files, which resolve against docs/specs/browsing-delivery first and the caller's directory second

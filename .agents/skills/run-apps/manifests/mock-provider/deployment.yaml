@@ -25,8 +25,15 @@ spec:
         - name: mock-provider
           # One container, no logic (docs/specs/browsing-delivery/09-mock-provider.md, D24). The
           # image is not built by Gradle/Jib, so `run-apps` has no build path for it: build and load
-          # it by hand before `run-apps deploy`, with the mechanism `run-apps` uses for the other
-          # services (an image tar imported into the cluster's containerd, no registry):
+          # it by hand, with the mechanism `run-apps` uses for the other services (an image tar
+          # imported into the cluster's containerd, no registry). The image can be loaded at any time;
+          # this manifest is applied after `run-apps deploy`, because it lands in the `shopping`
+          # namespace that command creates — apply and wait for it with
+          # `kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml apply -k .agents/skills/run-apps/manifests/mock-provider`
+          # then `kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml -n shopping rollout status
+          # deployment/mock-provider --timeout=180s`, and forward it to the host with
+          # `kubectl --kubeconfig .agents/runtime/kubeconfig-shop.yaml -n shopping port-forward
+          # svc/mock-provider 8090:8090` for `mock-provider.prove.md`.
           #
           #   podman build --platform linux/arm64 \
           #     -t docker.io/library/mock-provider:latest docs/specs/browsing-delivery/prototypes/mock

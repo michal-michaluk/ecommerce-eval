@@ -29,8 +29,10 @@ import shop.shopping.offer.OfferVariants;
  * one request and the date is never a second call (element 12 RULE-1).
  *
  * <p><strong>The document is element 04's, section by section, and nothing else.</strong> {@code identity}, {@code variants},
- * {@code price}, {@code availability} and {@code seller} are carried as the model states them — including its absences, because a
- * section element 04 calls optional stays absent instead of being filled — and the three words the wire spells differently from
+ * {@code price}, {@code availability} and {@code seller} are carried as the model states them — an unstated optional field
+ * travels as {@code null}, the value element 04's own field table names for {@code price.prior}, {@code seller.name} and
+ * {@code seller.recommends} (a {@code null} name renders {@code unstated}), never as an invented zero or an empty string — and
+ * the three words the wire spells differently from
  * the model are translated here: {@code condition} is {@code new | used | refurbished}, {@code account_type} is
  * {@code company | private}, and an amount is the {@code pl-PL} text element 04's field table states ({@code "85,67"}), which is
  * {@link Money#toMinor()} printed with the currency's two decimals and no symbol beside it.

@@ -24,9 +24,37 @@ Status: 200
   "page_size": 60,
   "pages": 34,
   "sort": "relevance",
-  "state": "listed",
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
   "applied": [],
-  "item_count": 2
+  "items": [
+    {
+      "offer_number": "17215270927",
+      "position": 1,
+      "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 85670, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    },
+    {
+      "offer_number": "15817326864",
+      "position": 2,
+      "title": "UGREEN Nexode Air 65W szara",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 97930, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    }
+  ],
+  "item_count": 2,
+  "state": "listed"
 }
 ```
 
@@ -52,7 +80,45 @@ Authorization: Bearer {{customer_token}}
 Status: 200
 
 ```json response
-{ "sort": "relevance", "state": "listed_default_order", "page": 1 }
+{
+  "query": null,
+  "total": 2000,
+  "page": 1,
+  "page_size": 60,
+  "pages": 34,
+  "sort": "relevance",
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
+  "applied": [],
+  "items": [
+    {
+      "offer_number": "17215270927",
+      "position": 1,
+      "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 85670, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    },
+    {
+      "offer_number": "15817326864",
+      "position": 2,
+      "title": "UGREEN Nexode Air 65W szara",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 97930, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    }
+  ],
+  "item_count": 2,
+  "state": "listed_default_order"
+}
 ```
 
 
@@ -65,7 +131,45 @@ Authorization: Bearer {{customer_token}}
 Status: 200
 
 ```json response
-{ "page_size": 120, "pages": 17, "page": 1, "total": 2000 }
+{
+  "query": null,
+  "total": 2000,
+  "page": 1,
+  "page_size": 120,
+  "pages": 17,
+  "sort": "relevance",
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
+  "applied": [],
+  "items": [
+    {
+      "offer_number": "17215270927",
+      "position": 1,
+      "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 85670, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    },
+    {
+      "offer_number": "15817326864",
+      "position": 2,
+      "title": "UGREEN Nexode Air 65W szara",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 97930, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    }
+  ],
+  "item_count": 2,
+  "state": "listed"
+}
 ```
 
 ## 5. A caller without the scope is refused before any read

@@ -47,7 +47,17 @@ Status: 200
 
 ```json response
 {
+  "identity": {
+    "offer_number": "OUT-0001",
+    "title": "seeded out-of-stock offer",
+    "brand": null,
+    "condition": null,
+    "breadcrumb": []
+  },
+  "variants": { "attributes": [], "selected": [], "offered": null },
+  "price": { "current": "19,99", "prior": null, "badge": null },
   "availability": "outOfStock",
+  "seller": { "name": "seeded seller", "account_type": "company", "recommends": null },
   "eta": { "line_shown": false, "eta_date": null, "reason": "OUT_OF_STOCK" }
 }
 ```

@@ -2,6 +2,7 @@ package shop.shopping.browsing;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import shop.shopping.delivery.EstimateReason;
@@ -21,7 +22,8 @@ import shop.shopping.delivery.QuotedEta;
  * the two facts element 06 prints — the {@code pl-PL} amount without a symbol and the currency beside it — and {@link QuotedEta.Cost}
  * supplies both, so this type computes no money.
  *
- * @param etaDate   the quoted day, absent exactly when the line is not shown
+ * @param etaDate   the quoted day, {@code null} exactly when the line is not shown — the one absence the wire states as a value,
+ *                  because a page reads {@code line_shown} and {@code eta_date} together (element 12 step 2)
  * @param lineShown whether the page prints the sentence — true exactly when there is a day
  * @param cutoff    the lane's cut-off as it is printed ({@code kup do 18:00}), absent when the line is not shown
  * @param cost      what delivery costs on this line, absent when the rate is unknown and whenever the line is not shown
@@ -31,10 +33,10 @@ import shop.shopping.delivery.QuotedEta;
 record EtaView(
         @JsonProperty("eta_date") LocalDate etaDate,
         @JsonProperty("line_shown") boolean lineShown,
-        String cutoff,
-        CostView cost,
-        @JsonProperty("free_when") String freeWhen,
-        EstimateReason reason) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) String cutoff,
+        @JsonInclude(JsonInclude.Include.NON_NULL) CostView cost,
+        @JsonProperty("free_when") @JsonInclude(JsonInclude.Include.NON_NULL) String freeWhen,
+        @JsonInclude(JsonInclude.Include.NON_NULL) EstimateReason reason) {
 
     /** The sentence element 07 answered and element 06 rendered, as the wire carries it. */
     static EtaView of(QuotedEta eta) {

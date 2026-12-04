@@ -67,7 +67,7 @@ class OfferControllerTest {
         MockHttpServletResponse response = read("/offers/17215270927?confirm_at=2026-12-02T17:40");
 
         assertThat(response.getStatus()).isEqualTo(200);
-        JsonAssert.assertThat(HttpFixture.body(response)).hasFieldsLike("""
+        JsonAssert.assertThat(HttpFixture.body(response)).isExactlyLike("""
                 {
                   "identity": {
                     "offer_number": "17215270927",
@@ -100,9 +100,19 @@ class OfferControllerTest {
         MockHttpServletResponse response = read("/offers/OUT-0001");
 
         assertThat(response.getStatus()).isEqualTo(200);
-        JsonAssert.assertThat(HttpFixture.body(response)).hasFieldsLike("""
+        JsonAssert.assertThat(HttpFixture.body(response)).isExactlyLike("""
                 {
+                  "identity": {
+                    "offer_number": "OUT-0001",
+                    "title": "seeded out-of-stock offer",
+                    "brand": null,
+                    "condition": null,
+                    "breadcrumb": []
+                  },
+                  "variants": { "attributes": [], "selected": [], "offered": null },
+                  "price": { "current": "19,99", "prior": null, "badge": null },
                   "availability": "outOfStock",
+                  "seller": { "name": "seeded seller", "account_type": "company", "recommends": null },
                   "eta": { "line_shown": false, "eta_date": null, "reason": "OUT_OF_STOCK" }
                 }""");
     }
