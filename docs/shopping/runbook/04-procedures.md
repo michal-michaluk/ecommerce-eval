@@ -100,7 +100,7 @@ uneventful and two make it visible:
 - the recipient prefill survives, because it is a row rather than a page: the next checkout of a customer who
   ordered before answers that recipient again.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:145-151, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:194-202 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:145-151, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:31-43, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:112-120 -->
 
 ### 4.6 Bring up the catalogue provider
 

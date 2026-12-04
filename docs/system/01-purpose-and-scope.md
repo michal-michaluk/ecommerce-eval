@@ -4,21 +4,21 @@ The fulfillment service turns a finished, unchangeable order into a delivered pa
 claims the order exclusively, a pick list walks the warehouse, every position is confirmed by scanning, the
 parcel is registered with a carrier before anything physical exists, and every delivery state and every
 warehouse problem reaches the customer.
-<!-- evidence: docs/specs/fulfillment/spec.md:7-9, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:62-66 -->
+<!-- evidence: docs/specs/fulfillment/spec.md:7-9, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:40-44 -->
 
 The service is the writer of one thing: what happened to that order after checkout. It holds the processing
 of the order, the parcel record, and the one document it prints itself — the carrier's label. It owns neither
 the order content, nor the stock, nor the customer master, nor anything the carrier knows.
-<!-- evidence: docs/specs/fulfillment/spec.md:10-11, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:66-81 -->
+<!-- evidence: docs/specs/fulfillment/spec.md:10-11, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:45-56 -->
 
 ### 1.1 Where the responsibility starts and ends
 
 | Party | Owns | What this service holds of it |
 | --- | --- | --- |
-| Checkout, through `POST /orders` | the order's content and its immutability; the order arrives finished and is never edited here | one copy of the received order inside its own row, plus a digest of that content, used to tell a repeat delivery from a different order under a reused hash <!-- evidence: docs/specs/fulfillment/spec.md:54, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:91-94, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:40-48 --> |
+| Checkout, through `POST /orders` | the order's content and its immutability; the order arrives finished and is never edited here | one copy of the received order inside its own row, plus a digest of that content, used to tell a repeat delivery from a different order under a reused hash <!-- evidence: docs/specs/fulfillment/spec.md:54, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:55-58, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:21-29 --> |
 | The warehouse (InvenTree) | stock truth, allocation mechanics and movements | the reservation identifiers of the units it allocated for one claim, the stock observations it reported, and the goods-issue document number it answered — never a quantity this service computed <!-- evidence: docs/specs/fulfillment/spec.md:54-55, docs/api/warehouse-api.md:20-22, docs/specs/fulfillment/13-warehouse-port.md:38-45 --> |
-| The carrier | the carrier identity, the printed label and every delivery leg | that identity as an opaque string, the label bytes as delivered, and the furthest leg it reported — nothing authored here <!-- evidence: docs/specs/fulfillment/spec.md:55-57, docs/specs/fulfillment/03-parcel.md:64, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelProjection.java:49-60 --> |
-| Checkout and the invoicing boundary | money, VAT, delivery cost | no amount, price, currency or total: none is computed, compared or stored, and no such field exists <!-- evidence: docs/specs/fulfillment/spec.md:76, services/fulfillment/src/main/java/shop/fulfillment/kernel/Payment.java:8 --> |
+| The carrier | the carrier identity, the printed label and every delivery leg | that identity as an opaque string, the label bytes as delivered, and the furthest leg it reported — nothing authored here <!-- evidence: docs/specs/fulfillment/spec.md:55-57, docs/specs/fulfillment/03-parcel.md:64, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelProjection.java:29-40 --> |
+| Checkout and the invoicing boundary | money, VAT, delivery cost | no amount, price, currency or total: none is computed, compared or stored, and no such field exists <!-- evidence: docs/specs/fulfillment/spec.md:76, services/fulfillment/src/main/java/shop/fulfillment/kernel/Payment.java:5 --> |
 | The customer master (CRM) | who the customer is | no customer identity at all, which is why the customer route cannot check that a caller owns the order: the scope is the only gate <!-- evidence: docs/specs/fulfillment/spec.md:87, docs/decisions/operator-input.md:12 --> |
 
 The order received is a value object: content only, no identity, and the processing identifier is minted at
@@ -33,26 +33,26 @@ processings even if two deliveries race.
   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeController.java:28, services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListController.java:25, services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:26, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingSnapshotController.java:24, services/fulfillment/src/main/java/shop/fulfillment/processing/PickListController.java:23, services/fulfillment/src/main/java/shop/fulfillment/processing/PickWorkstationController.java:24, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:26, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelController.java:24 -->
 - **7 processing states**, one of which is the hold: pending, assigned, picking, packed, on hold, ready for
   delivery, delivered. Every transition is a command; no state is written by a read.
-  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/ProcessingState.java:11-17, docs/specs/fulfillment/02-order-processing.md:41-56 -->
+  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/ProcessingState.java:4-10, docs/specs/fulfillment/02-order-processing.md:41-56 -->
 - **4 read surfaces**: three own a table, one is derived on read; the label is served as a stored document
   rather than read from a model. §7 lists them, the label beside them, and what each consumes.
-  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:125, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:178, services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:149 -->
+  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:100, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:146, services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:125 -->
 - **2 scheduled pollers**, both at a 60-second default interval, described in §12.
   <!-- evidence: services/fulfillment/src/main/resources/application.yml:40-41, services/fulfillment/src/main/resources/application.yml:49-50 -->
 - **2 write aggregates**: the order processing (48 source files in its package) and the parcel record (12).
-  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/package-info.java:2-9, services/fulfillment/src/main/java/shop/fulfillment/parcel/package-info.java:2-7 -->
+  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:24, services/fulfillment/src/main/java/shop/fulfillment/parcel/Parcel.java:17 -->
 
 The warehouse and the carrier are real adapters, not simulators: each is wired from configuration and a
 token, and the tests bring their own in-process doubles. A deployment that sets no token for one of them
 gets no adapter at all rather than a stub that pretends.
-<!-- evidence: docs/decisions/operator-input.md:11, docs/specs/fulfillment/spec.md:88, services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierIntegration.java:45-47, services/fulfillment/src/main/java/shop/fulfillment/processing/InvenTreeWarehouseIntegration.java:34-39 -->
+<!-- evidence: docs/decisions/operator-input.md:11, docs/specs/fulfillment/spec.md:88, services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierIntegration.java:27-29, services/fulfillment/src/main/java/shop/fulfillment/processing/InvenTreeWarehouseIntegration.java:18-23 -->
 
 ### 1.3 Deliberately out of scope
 
 | Not built here | Because |
 | --- | --- |
 | The goods issue note (WZ) | no invoicing contract supplies the amounts or the receiver party, so the document could only be invented <!-- evidence: docs/decisions/operator-input.md:10, docs/specs/fulfillment/spec.md:89 --> |
-| More than one parcel per processing | one processing owns exactly one parcel; a registration that asks for a split is refused, not approximated <!-- evidence: docs/decisions/operator-input.md:14, docs/specs/fulfillment/spec.md:84, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:138-142 --> |
+| More than one parcel per processing | one processing owns exactly one parcel; a registration that asks for a split is refused, not approximated <!-- evidence: docs/decisions/operator-input.md:14, docs/specs/fulfillment/spec.md:84, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:93-97 --> |
 | Paging on the two collections | one envelope and no parameter; no volume figure exists to page against <!-- evidence: docs/decisions/operator-input.md:13, docs/specs/fulfillment/spec.md:90 --> |
 | Returns and refunds, e-invoicing, the CMR note | outside the lane's material: the board's decision table excludes the CMR for a domestic parcel and no source funds the rest <!-- evidence: docs/specs/fulfillment/spec.md:54-57, docs/specs/fulfillment/spec.md:189 --> |
 | A pickup-point read model and pick-route optimisation | both deferred with their elements, so the code carries the documented default instead <!-- evidence: docs/specs/fulfillment/spec.md:189, docs/specs/fulfillment/spec.md:59-60 --> |
@@ -66,7 +66,7 @@ One consequence is worth stating because a reader will ask for it: the contract'
 documents, and only the label is served. The goods-issue-note route answers `401` without a token and `403`
 with any token, because no route is registered for it — the shape `denyAll()` gives an undeclared path. The
 register puts the document itself out of scope (`D15`).
-<!-- evidence: docs/specs/fulfillment/11-fulfillment-http-api.md:17, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:54, services/fulfillment/docs/phase-1-decisions.md:286 -->
+<!-- evidence: docs/specs/fulfillment/11-fulfillment-http-api.md:17, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:46, services/fulfillment/docs/phase-1-decisions.md:286 -->
 
 ### 1.4 What this document covers, and what it hands over
 

@@ -6,7 +6,7 @@ that rather than trusting review.
 
 ![The one process, its three slices and the concept packages they share.](generated/shopping/diagrams/slices.svg){#fig-slices}
 
-<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:20-59, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:8-19 -->
+<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:18-37, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:8 -->
 
 ### 2.1 The browsing slice
 
@@ -25,7 +25,7 @@ that are the only classes in the process that speak the provider's wire.
 | `EstimateProbe` | element 12 RULE-4's probe: the clock's instant unless the deployment lets a caller name one |
 | `BrowsingConfiguration` | the three blocks this slice binds — the provider, the probe switch and the rate table |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/package-info.java:1-17, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:15-33, services/shopping/src/main/java/shop/shopping/browsing/BrowsingConfiguration.java:19-33, services/shopping/src/main/java/shop/shopping/browsing/ProviderHttpClient.java:25-45 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:30, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:15-17, services/shopping/src/main/java/shop/shopping/browsing/BrowsingConfiguration.java:14-16, services/shopping/src/main/java/shop/shopping/browsing/ProviderHttpClient.java:25-26 -->
 
 Three properties of this slice decide what a reader may claim about it:
 
@@ -45,7 +45,7 @@ Three properties of this slice decide what a reader may claim about it:
   `OfferUnreadable` and so into `503 OFFER_READ_UNAVAILABLE` — while the two result-set reads and the
   configuration read keep the slice's own type and leave as the framework's `500`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50, services/shopping/src/main/java/shop/shopping/browsing/ProviderConfigurationClient.java:38-43, services/shopping/src/main/java/shop/shopping/browsing/ProviderUnreadable.java:8-31 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:60-61, services/shopping/src/main/java/shop/shopping/browsing/ProviderConfigurationClient.java:43-50, services/shopping/src/main/java/shop/shopping/browsing/ProviderUnreadable.java:5-10 -->
 
 ### 2.2 The basket slice
 
@@ -63,7 +63,7 @@ The slice is an editor aggregate plus the policies that price and date it, and i
 | `BasketArchiveService` | the basket's half of the one cross-slice command: `ordered` closes the basket |
 | the five controllers and the projection | the wire: six routes, one read model for the list |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:22-35, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:27-53, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:10-23, services/shopping/src/main/java/shop/shopping/basket/OfferCatalog.java:9-17, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:23-56 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:22, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:27, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:22-30, services/shopping/src/main/java/shop/shopping/basket/OfferCatalog.java:9, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:33-43 -->
 
 Two properties of this shape matter more than the file list:
 
@@ -76,7 +76,7 @@ Two properties of this shape matter more than the file list:
   repository or a clock; only the two ports — the offer read and the configuration read — are called (D58,
   element 07 §Role).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:32-35, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:34-36, services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:30-34, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:14-18 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:22, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:24-25, services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:18-28, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:18-26 -->
 
 ### 2.3 The checkout slice
 
@@ -97,7 +97,7 @@ decisions over the state it holds, and four secondary ports behind package-priva
 | `CheckoutService` | the in-process handover receiver — the basket's only way in |
 | `CheckoutController` | the wire: four routes, all demanding the customer's scope |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:14-38, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:37-80, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:11-36, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-38, services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:23-51 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:14, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:37, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:11, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10, services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:23-51 -->
 
 Three properties of this slice are load-bearing:
 
@@ -110,7 +110,7 @@ Three properties of this slice are load-bearing:
   composition take their inputs as arguments; the wiring converts configuration into model values and the
   adapters are the only classes that know a protocol.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:18-27, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:43-48, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-24 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:14-15, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:37-39, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14 -->
 
 ### 2.4 The concept packages
 
@@ -128,20 +128,20 @@ A concept package holds what can be shared safely and nothing else: public recor
 interfaces, and the one exception. No aggregate, no service, no controller, no Spring annotation and no framework
 import at all — a slice's own types stay package-private, so nothing is shared by being moved.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:9-38, services/shopping/src/main/java/shop/shopping/delivery/Shipment.java:9-41, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:10-53, services/shopping/src/main/java/shop/shopping/offer/OfferContentRead.java:5-37, services/shopping/src/main/java/shop/shopping/handover/Handover.java:17-53 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:9, services/shopping/src/main/java/shop/shopping/delivery/Shipment.java:9, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:10, services/shopping/src/main/java/shop/shopping/offer/OfferContentRead.java:5, services/shopping/src/main/java/shop/shopping/handover/Handover.java:17 -->
 
 The direction is one-way, and both halves of it are checked: a slice may depend on the concept packages and on
 `error/`, a concept package may depend on another concept package, no concept package may depend on a slice, and
 the three slices stay closed against each other in both directions — six rules, one per ordered pair.
 
-<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:55-62, services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:150-192, services/shopping/src/main/java/shop/shopping/customer/Recipient.java:9-23, services/shopping/src/main/java/shop/shopping/order/OrderInvoicing.java:6-20 -->
+<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:34-40, services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:119-147, services/shopping/src/main/java/shop/shopping/customer/Recipient.java:9, services/shopping/src/main/java/shop/shopping/order/OrderInvoicing.java:6 -->
 
 The two contracts are the only edges between the slices, and they are commands rather than events for one
 reason: the basket has to learn whether checkout took the handover, and an event cannot refuse. Each contract is
 an interface in the concept package that owns the concept — `handover.CheckoutHandovers` and
 `order.BasketArchive` — and its implementation stays package-private in the slice that implements it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-20, services/shopping/src/main/java/shop/shopping/order/ArchivedBasket.java:6-19 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-6, services/shopping/src/main/java/shop/shopping/order/ArchivedBasket.java:6 -->
 
 ### 2.5 What the architecture test enforces
 
@@ -161,4 +161,4 @@ already been observed to fail: an adapter-named class holding a client field in 
 `browsingModelDependencies` red, and a browsing type naming a public basket class turned
 `browsingDependsOnNoBasketType` red.
 
-<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:112-143, services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:198-200, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:15-33, docs/specs/basket/prove-of-done.md:60-61 -->
+<!-- evidence: services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:90-112, services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:153-154, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:15-17, docs/specs/basket/prove-of-done.md:60-61 -->

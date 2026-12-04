@@ -26,7 +26,7 @@ Three things do not survive, and all three are the price of the stand-ins rather
 The specification records the first as the demonstrated limit of the restart row rather than as a defect:
 content is durable, a *derived* availability and a *cached* credential are not.
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-33, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:17-18 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:31-43, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:11-23 -->
 
 ### 9.3 Recovery order
 
@@ -46,7 +46,7 @@ There is nothing to replay and nothing to rebuild: the events the basket publish
 no consumer in this increment, and the checkout publishes none at all, so a restart neither loses a queued
 message nor needs one re-delivered.
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:14-26, services/shopping/k8s/overlays/k3d/deployment-patch.yaml:31-53, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:33-37 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:14-26, services/shopping/k8s/overlays/k3d/deployment-patch.yaml:31-53, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:71-84 -->
 
 ### 9.4 What is not written down
 

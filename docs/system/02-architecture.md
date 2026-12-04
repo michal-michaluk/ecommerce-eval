@@ -12,31 +12,31 @@ parcel, so the registration has to happen inside the scan's own transaction: an 
 exactly one parcel, and that parcel exists from the moment the first scan commits. The same aggregate carries
 the issue side, because an issue does not create a second lifecycle — it moves the whole order into `on hold`
 and back, which is a state of the processing, not an entity beside it.
-<!-- evidence: docs/specs/fulfillment/spec.md:85, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:62-77, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:145-155 -->
+<!-- evidence: docs/specs/fulfillment/spec.md:85, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:39-46, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:90-100 -->
 
 The parcel is still an aggregate of its own, with its own repository, its own table and its own rules: a leg
 moves forward only, a carrier identity is only ever assigned, and a split registration is refused. Putting it in the
 same process keeps one transaction across the scan and the registration; keeping it a separate aggregate
 keeps the carrier's record out of the order's snapshot.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:102-109, docs/specs/fulfillment/03-parcel.md:73, services/fulfillment/docs/phase-1-decisions.md:175 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:68-75, docs/specs/fulfillment/03-parcel.md:73, services/fulfillment/docs/phase-1-decisions.md:175 -->
 
 Because the two write slices may not import one another, the seam between them is a contract port declared in
 the shared kernel and implemented by the parcel slice: the processing slice asks a kernel interface for a
 parcel identity and a collection request, and never sees a parcel type. The reverse edge — a carrier leg
 reaching the order so the last one closes it — travels as a domain event consumed inside the same process,
 which is why the graph stays acyclic.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/Parcels.java:12-30, services/fulfillment/AGENTS.md:22-24, services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:34-41 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/Parcels.java:5-7, services/fulfillment/AGENTS.md:22-24, services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:19-26 -->
 
 ### 2.2 The kernel and the five slices
 
 | Package | Kind | Files | Visibility |
 | --- | --- | --- | --- |
-| `kernel` | the immutable vocabulary every slice reads: the order, the delivery, the parcel identity, the issue, the processing state, the domain events and the three ports | 44 | every file declares a public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:44, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:20, services/fulfillment/src/main/java/shop/fulfillment/kernel/CarrierPort.java:14, services/fulfillment/AGENTS.md:15 --> |
-| `processing` | the order fulfillment process aggregate, its three decisions, the pick list calculation, its repository and services, the intake, assignment and processing routes | 48 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/package-info.java:2-9, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:40 --> |
-| `parcel` | the parcel aggregate, its repository, the carrier adapter, the status poller, the label route | 12 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/package-info.java:2-7, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:34 --> |
-| `orders` | the orders list read model and its route | 4 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/package-info.java:2-6, services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:44 --> |
-| `issues` | the resolver's issue dashboard and its route | 4 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/issues/package-info.java:2-5, services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:48-50 --> |
-| `customer` | the customer's state view and its route | 4 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/customer/package-info.java:2-5, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:48 --> |
+| `kernel` | the immutable vocabulary every slice reads: the order, the delivery, the parcel identity, the issue, the processing state, the domain events and the three ports | 44 | every file declares a public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:35, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:18-25, services/fulfillment/src/main/java/shop/fulfillment/kernel/CarrierPort.java:5, services/fulfillment/AGENTS.md:15 --> |
+| `processing` | the order fulfillment process aggregate, its three decisions, the pick list calculation, its repository and services, the intake, assignment and processing routes | 48 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:24, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:26 --> |
+| `parcel` | the parcel aggregate, its repository, the carrier adapter, the status poller, the label route | 12 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/Parcel.java:17, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:27-28 --> |
+| `orders` | the orders list read model and its route | 4 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListController.java:21, services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:29 --> |
+| `issues` | the resolver's issue dashboard and its route | 4 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:22, services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:30-32 --> |
+| `customer` | the customer's state view and its route | 4 | no public top-level type <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:22, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:31 --> |
 
 Two packages are neither model nor slice: `tools` holds the JSON mapping, the feature configuration and the
 event-type registry, and `mediators` holds a package declaration and nothing else — no mediator class exists,
@@ -55,7 +55,7 @@ Three gates hold the shape, and all three are executable:
   one rule per forbidden direction of the graph — the write slices may not reach the read slices, the read
   slices may not reach either write slice, the two write slices may not reach each other, and the kernel may
   reach no slice.
-  <!-- evidence: services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:121-123, services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:150-152, services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:170-183, services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:199-202 -->
+  <!-- evidence: services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:103-105, services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:132-134, services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:152-165, services/fulfillment/src/test/java/shop/fulfillment/ArchitectureTest.java:181-184 -->
 - **Package-private adapters.** The model may not be named outside its slice, and an adapter may not be named
   outside its package, so a repository or a controller cannot leak the aggregate it wraps.
   <!-- evidence: services/fulfillment/src/test/java/shop/fulfillment/ArchitectureDescription.java:73-88, services/fulfillment/src/main/java/.sqt.yaml:37-40 -->
@@ -77,7 +77,7 @@ Two things the figure does not draw are worth knowing before it is used as the m
 it, although it is the package every other package depends on; and the parcel slice's own events are not drawn
 to their consumers — the customer view records three of them, and one reaches the processing slice to close the
 order. GAP-5 records the difference between the figure and the code.
-<!-- evidence: docs/diagrams/fulfillment-slices.mmd:1-8, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:109-124, services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:34-41 -->
+<!-- evidence: docs/diagrams/fulfillment-slices.mmd:1-8, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:91-104, services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:19-26 -->
 
 The service's own `AGENTS.md` still counts four slices and omits the `issues` package, which is why the
 figure's caption notes the fifth. GAP-3 records it.
@@ -108,13 +108,13 @@ Three recorded deviations matter to a reader of the code:
   duplicate the write model and be stale exactly where the contract says the answer is read straight after a
   command; the orders list, the issue dashboard and the customer state do own a table, and the label is a
   stored document. §7 lists the four read surfaces and what each consumes, and does not repeat it here.
-  <!-- evidence: services/fulfillment/docs/phase-1-decisions.md:143, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelProjection.java:49-60 -->
+  <!-- evidence: services/fulfillment/docs/phase-1-decisions.md:143, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelProjection.java:29-40 -->
 - **The contract port lives in the kernel, not in the consumer's package.** Either write slice importing the
   other is forbidden in both directions, so the port sits in the one package both may read.
-  <!-- evidence: services/fulfillment/docs/phase-1-decisions.md:174, services/fulfillment/src/main/java/shop/fulfillment/kernel/Parcels.java:12-30 -->
+  <!-- evidence: services/fulfillment/docs/phase-1-decisions.md:174, services/fulfillment/src/main/java/shop/fulfillment/kernel/Parcels.java:5-7 -->
 - **The aggregate snapshot is not published.** The pattern asks an adapter to publish the snapshot and the
   events; only the events are published, because the snapshot type is package-private and has no subscriber.
-  <!-- evidence: services/fulfillment/docs/phase-1-decisions.md:59, services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:87-91, docs/arch/microservice-java-spring/persistence-adapters.md:84 -->
+  <!-- evidence: services/fulfillment/docs/phase-1-decisions.md:59, services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:72-76, docs/arch/microservice-java-spring/persistence-adapters.md:84 -->
 
 The deployment shape that follows from all of this — one container, one replica, four probes and a read-only
 filesystem — is a manifest fact and is tabulated in §10 rather than repeated here.

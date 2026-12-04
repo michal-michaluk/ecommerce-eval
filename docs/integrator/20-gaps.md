@@ -21,7 +21,7 @@ names the document with the id.
    else, the configuration declares no rate or quota property, and the contract asserts no `429`, no `Retry-After` and no
    rate header. A burst of retries is answered as fast as the database answers them.
    <!-- gap: GAP-3 -->
-   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:58, services/fulfillment/src/main/resources/application.yml:1, services/fulfillment/e2e/fulfillment-api.hurl:1 -->
+   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:50, services/fulfillment/src/main/resources/application.yml:1, services/fulfillment/e2e/fulfillment-api.hurl:1 -->
 
 4. **GAP-4 — no version marker and no content negotiation for JSON.** No route carries a version segment or header, and
    every JSON handler declares `produces = application/json` without reading `Accept`; the only representation choice in
@@ -36,19 +36,19 @@ names the document with the id.
    and `productNumber` must not be blank, `closedIssueIds` must be present. No request body carries an enum, so a malformed
    enum is not the trigger — a violated constraint is.
    <!-- gap: GAP-5 -->
-   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:29, services/fulfillment/src/main/java/shop/fulfillment/processing/ScanPosition.java:13, services/fulfillment/src/main/java/shop/fulfillment/processing/PackPositions.java:13, services/fulfillment/src/main/resources/application.yml:26 -->
+   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:13, services/fulfillment/src/main/java/shop/fulfillment/processing/ScanPosition.java:6, services/fulfillment/src/main/java/shop/fulfillment/processing/PackPositions.java:7, services/fulfillment/src/main/resources/application.yml:26 -->
 
 6. **GAP-6 — no client-supplied idempotency key.** No request carries a key, and the service stores none. A repeat is
    recognised by the order's canonical digest at intake, or by the state the command lands on; a report of an issue can
    therefore never be made repeatable, and a client that retries `POST …/issues` creates a second issue.
    <!-- gap: GAP-6 -->
-   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:16, services/fulfillment/src/main/java/shop/fulfillment/processing/ReportIssue.java:13, docs/specs/fulfillment/11-fulfillment-http-api.md:118 -->
+   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:19-32, services/fulfillment/src/main/java/shop/fulfillment/processing/ReportIssue.java:5, docs/specs/fulfillment/11-fulfillment-http-api.md:118 -->
 
 7. **GAP-7 — `500` carries no contract code.** Every failure the advice does not name is rethrown, so an unwired warehouse or
    carrier, a malformed domain value and an unexpected fault all answer `500` with the framework's document. A client cannot
    tell a deployment that has no warehouse adapter from a crash, and both read the same on the wire.
    <!-- gap: GAP-7 -->
-   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:71, services/fulfillment/src/main/java/shop/fulfillment/kernel/FulfillmentException.java:19, services/fulfillment/src/main/resources/application.yml:30 -->
+   <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:42, services/fulfillment/src/main/java/shop/fulfillment/kernel/FulfillmentException.java:13, services/fulfillment/src/main/resources/application.yml:30 -->
 
 8. **GAP-8 — the service serves no machine-readable description of itself.** No OpenAPI document is produced or exposed at
    runtime; the contract exists as the hurl file and as the docset's dataset, both built from the source tree. A client
@@ -60,13 +60,13 @@ names the document with the id.
    order reaches `readyForDelivery` or `delivered`. Whether a resolver may release an order, and what a picked position
    becomes afterwards, stays open.
    <!-- gap: GAP-9 -->
-   <!-- evidence: docs/specs/fulfillment/11-fulfillment-http-api.md:156, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:85 -->
+   <!-- evidence: docs/specs/fulfillment/11-fulfillment-http-api.md:156, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:74 -->
 
 10. **GAP-10 — the label document has no cache validator.** `GET …/documents/label` answers bytes with no `ETag`, no
     `Last-Modified` and no `Cache-Control`, although the bytes are stored on the first print and served back unchanged on
     every reprint. A reprinting client cannot ask whether the document it holds is still current and re-downloads it.
     <!-- gap: GAP-10 -->
-    <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelController.java:24, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelProjection.java:53 -->
+    <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelController.java:24, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelProjection.java:33 -->
 
 11. **GAP-11 — `missing[]` cannot always be resolved to the part to fix.** A duplicated product line is answered `422
     ORDER_INCOMPLETE` with `missing: ["lines.productNumber"]` — the same path an absent product number produces, for a
@@ -74,7 +74,7 @@ names the document with the id.
     address or the invoicing address. A client that branches on `missing[]` sees two causes under one path and one path
     under two objects.
     <!-- gap: GAP-11 -->
-    <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:78, services/fulfillment/src/main/java/shop/fulfillment/kernel/Address.java:19, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:144 -->
+    <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:49, services/fulfillment/src/main/java/shop/fulfillment/kernel/Address.java:16, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:107 -->
 
 12. **GAP-12 — a `201` carries no `Location`.** The handover, the claim and the issue report answer `201` with a body and no
     `Location` header, so a client learns the new identity from the payload only, and no route states where the created
@@ -85,4 +85,4 @@ names the document with the id.
 13. **GAP-13 — no CORS policy.** No CORS configuration exists in the service, so a browser-based customer or warehouse
     surface on another origin cannot call the API directly; nothing in source states whether that is intended.
     <!-- gap: GAP-13 -->
-    <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:51, services/fulfillment/src/main/resources/application.yml:1 -->
+    <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:43, services/fulfillment/src/main/resources/application.yml:1 -->

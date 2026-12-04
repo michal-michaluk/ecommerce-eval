@@ -4,7 +4,7 @@ One code per refusal, one body shape per family, and two refusals a client must 
 below hold for every route — the three catalogue reads, the six basket routes and the four checkout routes — so
 they are stated once instead of per operation.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:28-50 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:28-29 -->
 
 ### 3.1 The refusal bodies
 
@@ -25,7 +25,7 @@ Fields that do not apply are omitted, not sent as `null`: the advice serialises 
 the field that code names. No message, no stack trace and no human text about the refusal reaches a client —
 the `message` in the second body is the rule a component states, which is the client's own fault to fix.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:289-304, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:511-523 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:151-161, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:275-277 -->
 
 The checkout widens that plain shape, one record per fact a client has to act on, and every one of them
 keeps `error` first:
@@ -39,12 +39,12 @@ keeps `error` first:
 | `PAYMENT_AMOUNT_MISMATCH` | `confirmed`, `total` |
 | `FULFILMENT_REFUSED` | `code` (fulfilment's), `missing[]` |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:440-477, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:480-509 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:249-261, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:263-273 -->
 
 `OF-0000` in the example above is the identity the contract of record uses for "an offer nobody sells": the
 fixture does not know it, and that is what makes it a `404`. Any unseeded identity answers the same way.
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:58-58 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:58 -->
 
 ### 3.2 The statuses and the codes
 
@@ -84,7 +84,7 @@ fixture does not know it, and that is what makes it a `404`. Any unseeded identi
 
 : Every refusal this service raises or answers, with the status the contract gives it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:105-124, services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:85-105, docs/specs/checkout/11-checkout-http-api.md:301-320 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:43-60, services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:85-105, docs/specs/checkout/11-checkout-http-api.md:301-320 -->
 
 Three consequences of the `400` row are worth stating because they are easy to get wrong. A **probe that is no
 calendar time is a `400` too** — `confirm_at` is the one request value this service parses rather than binds, so
@@ -97,13 +97,13 @@ verdict — because the command genuinely does not read as itself. And a `400` n
 servlet path — the framework's own error page reports where the request was routed, which is not what a
 client has to fix.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:133-169, services/shopping/src/main/resources/application.yml:3-9, docs/specs/checkout/prove-of-done.md:36 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:64-77, services/shopping/src/main/resources/application.yml:3-9, docs/specs/checkout/prove-of-done.md:36 -->
 
 `422` rather than `409` for a refused command is a recorded deviation from the service's own HTTP doctrine:
 the executable scenario of record writes it that way, and the scenario is the contract. `409` is reserved
 for a lost optimistic lock and for a stale revision.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:22-61, docs/specs/basket/log.md:114 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:10, docs/specs/basket/log.md:114 -->
 
 Four of those codes belong to the catalogue reads, and their bodies are the smallest in the vocabulary. A page
 past the end carries the page asked for and the count the set holds, because a code alone does not say how far
@@ -113,28 +113,28 @@ page can offer the way back instead of an empty list. A search with no text carr
 sells, the offer page refuses a read of an offer nobody sells, and both answer the same code because both answer
 the same fact. `QUERY_REQUIRED` is refused before the provider is called at all.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:166-185, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:188-203, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:115-122 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:77-87, services/shopping/src/main/java/shop/shopping/error/ShoppingException.java:62-66, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:62-68 -->
 
 `CHECKOUT_NOT_READY` is the one refusal no exception carries: the guard raises nothing, and the confirm
 handler renders the verdict it already holds. It is delivered in the same envelope, with `reasons[]` in the
 guard's own order and `missing[]` naming the blank components as payload paths. C1, C2 and C5 name no
 component, so a refusal on those alone carries `missing: []`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:30-34, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:20-32 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:30-34, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:7-15 -->
 
 For the basket, `reasons[]` is an array of objects: `{"offerId", "status", "stale"}` per blocking row, so a
 client greys exactly the rows the service names instead of parsing a message. `stale` on a blocking reason is
 the difference between "the offer is gone" and "we could not read it". The checkout's `reasons[]` is an array
 of strings, and the two shapes never appear in one answer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/HandoverRefusal.java:10-20, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:19-40 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/HandoverRefusal.java:7, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:7-22 -->
 
 An error the contract gives no status — the amount and currency refusals of the value types, and the CRM's
 one code, which never reaches the wire — is rethrown and the framework answers `500` without a message:
 those are not a client's refusal, and pretending otherwise would invite a client to branch on a programming
 error.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:289-304 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:151-161 -->
 
 ### 3.3 Four refusals are also an incident
 
@@ -144,7 +144,7 @@ complete logs the basket and the offers that blocked it, a handover checkout tur
 revisions, and the three `503`s log the code and the status — which is why an outage is the one fault an
 operator can read without a reproduction. None of the lines carries a token or a body.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:192-196, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:258-270 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:93, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:128-137 -->
 
 ### 3.4 Idempotency, without an idempotency header
 
@@ -160,19 +160,19 @@ offers, and the reasons are worth knowing before you retry:
 | choose a delivery, save a recipient | absolute replacement of one block, so the same body twice leaves the same state |
 | confirm | `201` the first time and `200` with `duplicate: true` on a repeat — the same `orderHash` and the same `processingId`, **never a second order** |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:212-218, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:258-263, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:171-178, docs/specs/checkout/11-checkout-http-api.md:236-240 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:113-118, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:137-142, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:91-96, docs/specs/checkout/11-checkout-http-api.md:236-240 -->
 
 The handover's identity is a digest of the rows and the totals, so a repeat of unchanged content is
 recognised without a header. The estimate is deliberately not part of it: it is clock-derived, and an
 identity that moved at midnight would make every handover of an untouched basket a new one.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/Handover.java:124-155, docs/specs/basket/log.md:134 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/Handover.java:69-78, docs/specs/basket/log.md:134 -->
 
 The confirmation's identity is the order's: `orderHash` and `placedAt` are minted once, at the freeze, and
 stored, so a retry re-sends the byte-identical body and fulfilment answers `200 duplicate` when the first
 call landed. A checkout already `ordered` answers from its own row and calls fulfilment never.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:130-155, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:15-22 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:71-84, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9 -->
 
 ### 3.5 What to do with each retryable answer
 
@@ -187,11 +187,11 @@ retrying the confirm is safe and is the documented recovery. A `502 FULFILMENT_R
 accepted, the checkout returned to `open`, and the data has to be repaired before confirming again. A `422`
 is a statement about the basket or the checkout, and retrying it unchanged produces the same answer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:24-30, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:221-229, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:320-335 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:139-147, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:185-191 -->
 
 Because every basket answering route pulls, a `409` can also reach a `GET` on a basket. That is the price of
 availability that moves without an event transport, it is recorded as a deviation, and a client that treats
 a `409` on a basket read as retryable is correct. The checkout's read stores nothing, so it cannot answer
 `409`.
 
-<!-- evidence: docs/specs/basket/log.md:132, docs/specs/basket/log.md:135, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:116-119 -->
+<!-- evidence: docs/specs/basket/log.md:132, docs/specs/basket/log.md:135, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:68-69 -->

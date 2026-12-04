@@ -24,7 +24,7 @@ service reaches them through one provider, four ports, one issuer and one dataso
 | CRM | the customer's address, the contact write and the placed order | **a fixture behind the port**, and no answer of it can refuse a checkout |
 | OpenTelemetry collector | traces and logs over OTLP | implemented in the `k3d` overlay only |
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/test/resources/shopping-realm.json:2-3, services/shopping/k8s/overlays/k3d/kustomization.yaml:37-43, services/shopping/k8s/base/deployment.yaml:104-125, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-13, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:7-13 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/test/resources/shopping-realm.json:2-3, services/shopping/k8s/overlays/k3d/kustomization.yaml:37-43, services/shopping/k8s/base/deployment.yaml:104-125, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-6, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9 -->
 
 Two outbound calls are worth naming precisely, because they are the only places this service waits on another.
 The three catalogue reads and the checkout's re-pricing call the provider and block on it, each bounded by the
@@ -33,7 +33,7 @@ the checkout **blocks the customer's request** on fulfilment's answer, bounded b
 timeout, and it retries nothing inside the request. A retry is the customer's next confirm, which re-sends a
 byte-identical order (D38, element 12 §Timeout).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:36-39, services/shopping/src/main/resources/application.yml:80-89 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:86-113, services/shopping/src/main/resources/application.yml:80-89 -->
 
 ### 3.2 The identities the service is given, and the ones it refuses
 
@@ -48,14 +48,14 @@ is valid in this realm and is not a customer.
 | service | `shopping-service-client` | `shopping-service` only | reach the management surface; `403` on every basket and checkout route |
 | the service itself | `shopping-service-client` as a service account | `shopping-service` | present the order hop's token to fulfilment — the one scope the outbound call needs |
 
-<!-- evidence: services/shopping/src/test/resources/shopping-realm.json:31, services/shopping/src/test/resources/shopping-realm.json:40-41, services/shopping/src/test/resources/shopping-realm.json:51, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:15-23, docs/specs/checkout/log.md:73 -->
+<!-- evidence: services/shopping/src/test/resources/shopping-realm.json:31, services/shopping/src/test/resources/shopping-realm.json:40-41, services/shopping/src/test/resources/shopping-realm.json:51, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:21, docs/specs/checkout/log.md:73 -->
 
 The outbound identity is the same client, used differently: `serviceAccountsEnabled` sits beside the
 existing password grant, so the adapter mints and caches its own token and no second client, secret or user
 was added. A token hop that fails is `FULFILMENT_UNAVAILABLE`, not a refusal of the customer's data, and it
 is the reason an operator can tell a wrong credential from a fulfilment outage.
 
-<!-- evidence: docs/specs/checkout/log.md:73, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:25-33, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:160-173 -->
+<!-- evidence: docs/specs/checkout/log.md:73, services/shopping/src/main/java/shop/shopping/checkout/ServiceTokenClient.java:46-58, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:106-113 -->
 
 The issuer address is configuration, and its default is deliberately unresolvable so that a deployment
 which forgets to state it fails to start rather than validating tokens against a stranger: the packaged

@@ -8,14 +8,14 @@ Spring Boot process with three slices — `browsing`, `basket` and `checkout` �
 owns what a customer reads before anything is bought, the basket owns what the customer intends to buy, and the
 checkout owns the process that makes it binding.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/package-info.java:1-17, services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:112-143, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:1-20 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:17, services/shopping/src/test/java/shop/shopping/ArchitectureTest.java:90-112, services/shopping/src/main/java/shop/shopping/checkout/CheckoutService.java:20 -->
 
 The build it describes is the one that exists: thirteen HTTP routes, four domain tables beside the scaffolded
 feature-configuration one, and two cross-slice ports — a handover in, an archive out. Every fact in these pages
 is read from that code, from its manifests or from the registers in `docs/specs/browsing-delivery/`,
 `docs/specs/basket/` and `docs/specs/checkout/`, which record why each decision was taken.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:61-91, services/shopping/src/main/resources/db/db.changelog.yaml:29-44, services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:4-14, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-13 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:50-70, services/shopping/src/main/resources/db/db.changelog.yaml:29-44, services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:3, services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-6 -->
 
 ### 1.1 What the service is for
 
@@ -37,7 +37,7 @@ than in prose:
   pass.** The order is composed from what the customer confirmed, frozen once, and re-sent byte-identically on a
   retry, so fulfilment sees one order per checkout (checkout D27, D38, RULE-12).
 
-<!-- evidence: docs/specs/basket/log.md:110, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:20-49, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:23-56, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:17-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:157-177 -->
+<!-- evidence: docs/specs/basket/log.md:110, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:18-26, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:33-43, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:21-29, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:89-95 -->
 
 ### 1.2 What is deliberately not here
 
@@ -52,7 +52,7 @@ than in prose:
 | A browsing cache, a recommendation engine or a facet taxonomy of our own | The reads compose what the provider states and recompute no count; the facet groups are the provider's (RULE-2, RULE-4) |
 | A contract written with another tool | No Pact contract, no simulator service, no CLI: the executable scenarios are the contract of record (basket D45, checkout DoD2–DoD3, browsing DoD8) |
 
-<!-- evidence: docs/specs/browsing-delivery/09-mock-provider.md:1-16, docs/specs/basket/log.md:109, docs/specs/basket/log.md:115, docs/specs/checkout/log.md:6-7, docs/specs/checkout/log.md:26-28, services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:26-28 -->
+<!-- evidence: docs/specs/browsing-delivery/09-mock-provider.md:1-16, docs/specs/basket/log.md:109, docs/specs/basket/log.md:115, docs/specs/checkout/log.md:6-7, docs/specs/checkout/log.md:26-28, services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:11-22 -->
 
 One stand-in is what a reader will otherwise misread, and it is now two stand-ins of different kinds. The
 **provider** answers every read of this context except the basket's own: the offer page, both list surfaces and
@@ -61,14 +61,14 @@ the delivery-time configuration come from it, and so does the checkout's re-pric
 seeded fixture inside the basket slice, still read-counter-driven, and that is why the Deployment still runs a
 single replica: the counters belong to one process (D38, D67, D72).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50, services/shopping/src/main/java/shop/shopping/browsing/ProviderConfigurationClient.java:38-43, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91, services/shopping/k8s/base/deployment.yaml:8 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:52-63, services/shopping/src/main/java/shop/shopping/browsing/ProviderConfigurationClient.java:43-50, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:37-40, services/shopping/k8s/base/deployment.yaml:8 -->
 
 The two outbound counterparts are not the same kind of stand-in either. **Fulfilment is real**: the order hop
 is an HTTP adapter against the deployed service, so the crossing is exercised end to end. **The CRM is a
 fixture** behind a port, and every caller keeps going when it does not answer — a reader who sees
 `CRM_UNAVAILABLE` in the vocabulary should know that it never reaches a customer (checkout D11, element 13).
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:7-13, services/shopping/src/main/java/shop/shopping/checkout/CustomerData.java:14-28 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9, services/shopping/src/main/java/shop/shopping/checkout/CustomerData.java:7 -->
 
 ### 1.3 How to read this document
 

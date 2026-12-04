@@ -9,7 +9,7 @@ Consequences: a generated client is not possible, and a change to a record is no
 contract. Closing it means publishing an OpenAPI document from the build, which would also make the operation
 chapters generated instead of partly authored.
 
-<!-- evidence: services/shopping/build.gradle:24-34, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-52, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:51-65 -->
+<!-- evidence: services/shopping/build.gradle:24-34, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-24, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:16-30 -->
 
 **GAP-2 — No operation has a recorded request or response transcript.** The executable scenario this service
 carries addresses the management surface; the contracts of record are four `prove` documents that the
@@ -35,7 +35,7 @@ A real catalogue's failures — a partial answer, a stock count that is not a co
 groups are not its parameter names capitalised — remain unproven, and the last one is load-bearing: the search
 route recovers a group's spelling from its parameter name and nothing else.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:5-42, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:141-151, docs/specs/browsing-delivery/09-mock-provider.md:1-12 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:3-11, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:86-89, docs/specs/browsing-delivery/09-mock-provider.md:1-12 -->
 
 **GAP-5 — A dead provider has a code on one read out of four.** The offer page answers `503
 OFFER_READ_UNAVAILABLE`, because its offer read is the shared port and its adapter translates the provider's
@@ -45,7 +45,7 @@ receives the framework's `500` with no `error` code at all. The page itself is s
 `503`, a failed configuration read on the same request is `500`. Closing it names one `503` code for all four
 reads, in the specification rather than here.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:88-98, services/shopping/src/main/java/shop/shopping/browsing/ProviderUnreadable.java:8-31, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:45-51, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:105-124 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:52-62, services/shopping/src/main/java/shop/shopping/browsing/ProviderUnreadable.java:5-10, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:23, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:43-60 -->
 
 **GAP-6 — One checkout answer cannot be predicted from the request alone.** `recipient` is populated from the
 customer's **last** used recipient when the checkout itself holds none, so the same `GET` on the same
@@ -54,4 +54,4 @@ still name `recipient` as missing beside it. The rule is stated in chapter 18 an
 what a client cannot do is derive it from the request, so a client that caches a prefilled form must treat the
 prefill as a default rather than a stored fact.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:325-345, docs/specs/checkout/log.md:92 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:225-239, docs/specs/checkout/log.md:92 -->

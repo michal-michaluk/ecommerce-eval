@@ -1,6 +1,6 @@
 # Genre provenance — the shopping docset
 
-Authored, not generated. No `<!-- evidence: -->` marker points into this file. One row per genre claim
+Authored, not generated. No `<!-- evidence:  -->` marker points into this file. One row per genre claim
 applied to the shopping docset; the knowledge base is
 `~/.agents/knowledge/enterprise-software-documentation`, and the instantiation of the pipeline is
 `docs/scripts/config.shopping.json`.

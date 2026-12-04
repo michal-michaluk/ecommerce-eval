@@ -11,7 +11,7 @@ of them are reachable by any caller who holds a token of the realm.
 | env | `/actuator/env` | any authenticated caller | the resolved environment properties |
 | prometheus | `/actuator/prometheus` | any authenticated caller | the Prometheus scrape format of the process's meters |
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:116-119, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:73-77 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:116-119, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:52-56 -->
 
 Two of those rows deserve a client's attention. `/actuator/env` and `/actuator/prometheus` fall through to
 the authenticated-request rule, so a customer token is enough to read the resolved environment — including the
@@ -24,7 +24,7 @@ while the service's own healthcheck scenario still asserts `401` for an anonymou
 stale, nothing in the repository says which, and no probe depends on the endpoint — so it is recorded as a gap
 rather than resolved by a document.
 
-<!-- evidence: services/shopping/e2e/healthcheck.hurl:10-12, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:74-75, services/shopping/k8s/base/deployment.yaml:100-130 -->
+<!-- evidence: services/shopping/e2e/healthcheck.hurl:10-12, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:53-54, services/shopping/k8s/base/deployment.yaml:100-130 -->
 
 ### 19.1 What a client should use instead
 

@@ -31,7 +31,7 @@ the retry library is a dependency, but no method carries a retry annotation, no 
 order hop states in its own contract that it retries nothing inside the request. The declaration is the
 scaffold's, and a reader who sees it may believe a failed dependency is absorbed; it is not.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:26-29, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:28-31 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:26-29, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:86-113 -->
 
 **A healthy basket read is not a fresh read.** The basket stores when a read moved anything, and a read that
 answered exactly what the row already said moves only the read instant. That is a deliberate write of
@@ -39,7 +39,7 @@ freshness, and it is why a `409` can reach a `GET` on a basket. Any resilience p
 never write is wrong for this service; the checkout's read writes nothing, and the three catalogue reads write
 nothing at all, which is the asymmetry between the slices.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:180-197, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:99-102, services/shopping/src/main/java/shop/shopping/browsing/package-info.java:8-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:103-107, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:56-59, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:27-29 -->
 
 **The order hop is a synchronous dependency of the customer's request.** There is no queue, no outbox and no
 callback, so fulfilment's latency is inside the confirm's latency and its outage is a `503` to the customer.
@@ -47,11 +47,11 @@ The compensation is the frozen order: a retry after the dependency is back re-se
 and fulfilment answers `200 duplicate` when the first call had landed. This is a recorded design choice
 (fulfilment D9), not a gap to be planned around as if it were one.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:12-19, docs/specs/checkout/log.md:58 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9, docs/specs/checkout/log.md:58 -->
 
 **The one cross-slice write is not transactional with its caller.** `ordered` archives the basket and
 remembers the recipient in the checkout's own transaction; a basket archive that fails is a failure the
 customer sees after the order exists, and the archive is idempotent so a repeat writes nothing. An operator
 who finds an `ordered` checkout beside an `active` basket is looking at exactly that window.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:194-202, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:20-22 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:112-120, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:22-30 -->

@@ -44,7 +44,7 @@ amended in D56 to say so; no golden covers the prefilled body, and the contract 
 database because the runner deletes the ordering customer's row first. Closing it needs a contract step that
 reads a checkout whose store holds a recipient, which is a change to the scenario and not to this document.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:297-321, docs/specs/checkout/log.md:91, docs/specs/checkout/prove-of-done.md:99-104 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:197-221, docs/specs/checkout/log.md:91, docs/specs/checkout/prove-of-done.md:99-104 -->
 
 **GAP-6 — Two route summaries in the source render their path wrongly.** The Javadoc of two basket routes
 embeds an inline code tag around a path that itself contains braces, so the tag closes inside the path and
@@ -61,7 +61,7 @@ catalogue. The four fault profiles make the failed reads reachable; they do not 
 provider that spelled a facet group otherwise than its parameter name capitalised, or that stated a partial
 answer, would pass every gate here and fail the first integration.
 
-<!-- evidence: docs/specs/basket/log.md:102, services/shopping/src/main/java/shop/shopping/offer/OfferContentRead.java:5-37, docs/specs/checkout/log.md:81 -->
+<!-- evidence: docs/specs/basket/log.md:102, services/shopping/src/main/java/shop/shopping/offer/OfferContentRead.java:5, docs/specs/checkout/log.md:81 -->
 
 **GAP-8 — No material states what makes content ineligible for a delivery method.** The policy's third input
 is a `content` list per method, and both configured entries carry an empty one, so with the shipped
@@ -70,7 +70,7 @@ washing machine" has no data behind it. The increment leaves the decision table 
 consequence — an exclusion is reachable only through the fixture's configured `excluded:CONTENT_NOT_ELIGIBLE`
 switch. Closing it needs real size, weight or category facts from the catalogue.
 
-<!-- evidence: docs/specs/checkout/log.md:29, services/shopping/src/main/resources/application.yml:49-55, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:27-32 -->
+<!-- evidence: docs/specs/checkout/log.md:29, services/shopping/src/main/resources/application.yml:49-55, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:14 -->
 
 **GAP-9 — The price-change notice is proven in one direction only.** The wire reports both a rise and a drop,
 and the acceptance run observed only the rise: the prototype carries a rise story, and the catalogue fixture
@@ -78,7 +78,7 @@ moves a price up rather than down, so no runtime profile produces a product drop
 rendered. Closing it needs a second story or a fixture lever below the handover price — both outside this
 document.
 
-<!-- evidence: docs/specs/checkout/prove-of-done.md:81, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:31-36, docs/specs/checkout/log.md:53 -->
+<!-- evidence: docs/specs/checkout/prove-of-done.md:81, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:9, docs/specs/checkout/log.md:53 -->
 
 **GAP-10 — The total the customer saw is reconstructed, not stored.** The confirm compares the re-priced
 total against the handover's product value plus the frozen choice's price, because no column holds the number
@@ -86,7 +86,7 @@ the page rendered. A price that moved before the customer read the page is there
 moved after, and the recovery is the basket's next handover. Storing the read's totals would close it and
 needs a column the schema does not carry.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:426-452 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:315-329 -->
 
 **GAP-11 — The `SCOPE_shopping-service` question is closed, and the closing is configuration.** Q13 asked how
 the service obtains the scope the order hop demands; D45 answers it with client credentials against the
@@ -103,7 +103,7 @@ and a shipment can be dated from a warehouse the provider does not sell from. It
 one read at a time, and the honest statement of it is that the deployment, not the code, has to keep the two
 aligned until the basket's port is re-pointed at the provider.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:112-135 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:37-40, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:52-63, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:63-71 -->
 
 **GAP-13 — The calendar label's week numbering is unratified, and the provider's documents are example data.**
 An answer names the projection it walked as `PL-2026w48`, which for a 2 December dispatch is one week below
@@ -113,4 +113,4 @@ it — the cut-offs, the transit days and the holidays are example data in the p
 carrier's or a warehouse's published calendar — so no number in this document is a commitment about real
 logistics.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:41-49, docs/specs/browsing-delivery/07-delivery-estimate.md:52-58, docs/specs/browsing-delivery/09-mock-provider.md:1-16 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:10, docs/specs/browsing-delivery/07-delivery-estimate.md:52-58, docs/specs/browsing-delivery/09-mock-provider.md:1-16 -->

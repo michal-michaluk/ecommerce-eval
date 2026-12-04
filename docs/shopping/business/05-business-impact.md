@@ -4,7 +4,7 @@ What stops when this service stops, and for how long it may stay stopped, are th
 owner asks. The repository answers the first. It answers the second nowhere, and this chapter says so rather
 than estimating.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:8-8, services/shopping/src/main/resources/db/db.changelog.yaml:29-44 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:8, services/shopping/src/main/resources/db/db.changelog.yaml:29-44 -->
 
 ### 5.1 What stops
 
@@ -23,7 +23,7 @@ catalogue's and the customer's intent is stored, not held. The catalogue reads a
 largest in surface: a customer who cannot read an offer cannot start a purchase at all, and nothing in this
 service has a copy to fall back on.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:74-167, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:171-219 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:48-77, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:91-137 -->
 
 ### 5.2 How long it may stay stopped
 
@@ -48,7 +48,7 @@ the operations manual.
   between the two leaves a checkout that answers `503` until its retry re-sends the same order. The customer
   sees an error and a retry that works, not a purchase that vanished.
 
-<!-- evidence: docs/specs/checkout/prove-of-done.md:63, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:191-209 -->
+<!-- evidence: docs/specs/checkout/prove-of-done.md:63, services/shopping/docs/offer-fixture.md:100-110, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:109-127 -->
 
 ### 5.4 The two business rules that are fraud decisions
 
@@ -68,4 +68,4 @@ and a repeat of the confirmation answers that same order rather than a second on
 promised is anything about time or about stock — no latency target, no reservation, and no delivery guarantee
 beyond the estimate the basket shows.
 
-<!-- evidence: docs/specs/checkout/index.md:3-8, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:171-178 -->
+<!-- evidence: docs/specs/checkout/index.md:3-8, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:91-96 -->

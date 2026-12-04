@@ -4,7 +4,7 @@ This repository declares no schema for a response body, so the tables below are 
 handlers answer with. They are the field-by-field contract a client needs; where the wire form differs from
 the record, the record's own documentation says why, and the table repeats it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-52, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:28-65 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-24, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:16-30 -->
 
 ### 18.1 The basket
 
@@ -26,7 +26,7 @@ The list route answers the smaller object in §18.6 instead.
 There is no basket-level date, no latest day and no window: two shipments are two entries, and an empty
 basket answers an empty list rather than a `null` nobody can index.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-52, services/shopping/src/main/java/shop/shopping/basket/BasketState.java:7-9 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-24, services/shopping/src/main/java/shop/shopping/basket/BasketState.java:3-5 -->
 
 ### 18.2 A row
 
@@ -49,7 +49,7 @@ basket answers an empty list rather than a `null` nobody can index.
 `availability` carries the status and the freshness and nothing else: the reason behind a status is the
 basket's business, and a client renders a status rather than branching on why.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:109-136, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:149-161 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:72-83, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:88-93 -->
 
 ### 18.3 A shipment, its estimate, the totals
 
@@ -83,7 +83,7 @@ The estimate is **computed, one per shipment, and it states its own computation*
 computation. Neither shape ever appears beside the other, and no field is a window: a client that wants the
 last day the customer may be promised reads `eta_date` of each entry and compares them itself.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:138-147, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:163-221, services/shopping/src/main/java/shop/shopping/handover/ShipmentEstimate.java:11-45 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:85-86, services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:95-127, services/shopping/src/main/java/shop/shopping/handover/ShipmentEstimate.java:11-18 -->
 
 #### 18.3.1 The five reasons a date is absent
 
@@ -103,7 +103,7 @@ then the missing lane — so a shipment whose warehouse has no cut-off answers `
 its zone has no lane either. A blocked line's reason is one of the first two and nothing else; the other three
 belong to the shipment as a whole and never appear in `blocked_items[]`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/EstimateReason.java:5-35, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:28-34, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:78-90 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/EstimateReason.java:5-15, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:10, services/shopping/src/main/java/shop/shopping/delivery/DeliveryEstimate.java:28-40 -->
 
 ### 18.4 How an amount is written
 
@@ -121,7 +121,7 @@ one half-up step itself. Two places drop the third component, and neither is an 
 `eta.cost`, which is the sentence's own two facts — `"0,00"` beside `PLN` — because the sentence prints the
 amount, not an accounting entry.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:22-38, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:67-78, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:59-71 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/money/Money.java:80-87, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:32, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:28-33 -->
 
 ### 18.5 The handover answer
 
@@ -144,7 +144,7 @@ Two fields a client might expect are deliberately absent: the per-shipment deliv
 checkout re-prices anyway and the estimates are clock-derived, and checkout's own identifier, because the
 answer to a customer is what the basket hands over and not what the receiving slice called it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:9-41, services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:53-64 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:9-17, services/shopping/src/main/java/shop/shopping/handover/HandoverAnswer.java:29-34 -->
 
 ### 18.6 The list
 
@@ -161,7 +161,7 @@ disagree with the basket.
 
 : The caller's active baskets.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:31-42, services/shopping/src/main/java/shop/shopping/basket/BasketSummary.java:17 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:31-42, services/shopping/src/main/java/shop/shopping/basket/BasketSummary.java:5 -->
 
 ### 18.7 The checkout — one answer for the whole page
 
@@ -187,14 +187,14 @@ The confirmation answers the smaller object in §18.9.
 
 : The whole checkout page in one answer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:51-65, docs/specs/checkout/11-checkout-http-api.md:46-56 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:16-30, docs/specs/checkout/11-checkout-http-api.md:46-56 -->
 
 Two facts about this body a client will otherwise get wrong. `order` and `delivery` are **explicitly
 `null`**, never absent, so an absent key never means "not chosen". And the guard can name a component the
 `recipient` block shows: `missing[]` describes what the checkout **holds**, not what the form displays, so a
 prefilled recipient sits beside `missing: ["recipient"]` until the customer saves it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:297-304, docs/specs/checkout/log.md:92 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:197-204, docs/specs/checkout/log.md:92 -->
 
 ### 18.8 A repriced line and a delivery option
 
@@ -219,7 +219,7 @@ A `stale` line keeps the handover's price and adds nothing to the total, and it 
 still answers `200` and a difference is still reported. The confirm is what refuses it, as
 `OFFER_DETAILS_MISSING`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/RepricedLine.java:32-54, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:133-147, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:17-31 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/RepricedLine.java:7-17, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:57-58, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:21-29 -->
 
 ### 18.9 The confirmation
 
@@ -238,7 +238,7 @@ still answers `200` and a difference is still reported. The confirm is what refu
 that fulfilment replays, or by this checkout being `ordered` already. Both answers carry the same
 `orderHash` and the same `processingId`, which is what "never a second order" means on the wire.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:112-131, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:470-474 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:51-55, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:346-350 -->
 
 ### 18.10 The result set — `GET /catalog/{categoryId}` and `GET /search`
 
@@ -276,7 +276,7 @@ counted, not from the rows on this page. And an absent `photo`, `other_options`,
 absent rather than `false` or zero: this deployment's provider states none of them, so a row reports what it
 has.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:11-54, services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:118-152, services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:72-76 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:11-22, services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:65-80, services/shopping/src/main/java/shop/shopping/browsing/ResultSetView.java:33-37 -->
 
 ### 18.11 The offer page — `GET /offers/{offerNumber}`
 
@@ -322,4 +322,4 @@ never quote a date a caller chose. Its format is `2026-12-02T17:40` — a local 
 own zone, never an instant with an offset — and a text that is no calendar time is answered `400` with
 `{"errors": [{"field": "confirm_at", "message": …}]}`, the one probe this service parses rather than binds.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/OfferView.java:27-66, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:11-39, services/shopping/src/main/java/shop/shopping/browsing/EstimateProbe.java:8-47, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:152-169, services/shopping/src/main/resources/application.yml:104-109 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/OfferView.java:27-33, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:11-17, services/shopping/src/main/java/shop/shopping/browsing/EstimateProbe.java:8-15, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:74-77, services/shopping/src/main/resources/application.yml:104-109 -->

@@ -1,6 +1,6 @@
 # Genre provenance — the fulfillment docset
 
-Authored, not generated. No `<!-- evidence: -->` marker ever points into this file. One row per genre
+Authored, not generated. No `<!-- evidence:  -->` marker ever points into this file. One row per genre
 claim applied to the docset; the knowledge base is `~/.agents/knowledge/enterprise-software-documentation`.
 
 ## Scope decision — three documents, not four

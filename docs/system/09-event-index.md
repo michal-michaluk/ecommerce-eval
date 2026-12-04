@@ -1,7 +1,7 @@
 ## 9 Domain events
 
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:39 -->
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:98 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:31 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:70 -->
 
 Every event is a nested record of one sealed interface (`kernel/DomainEvent.java`), named in the past
 tense and carrying the identity of the thing that changed. There are fourteen.

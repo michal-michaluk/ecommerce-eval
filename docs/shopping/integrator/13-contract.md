@@ -47,7 +47,7 @@ computes the day from the provider's configuration, so a run does not depend on 
 variables the basket runner used to derive are gone: they existed to feed a configured range, and the range was
 retired with the calculation.
 
-<!-- evidence: docs/specs/basket/prototypes/prove-local.sh:29-31, docs/specs/browsing-delivery/prototypes/prove-local.sh:32-34, services/shopping/src/main/java/shop/shopping/browsing/EstimateProbe.java:8-24 -->
+<!-- evidence: docs/specs/basket/prototypes/prove-local.sh:29-31, docs/specs/browsing-delivery/prototypes/prove-local.sh:32-34, services/shopping/src/main/java/shop/shopping/browsing/EstimateProbe.java:14-20 -->
 
 One difference between the runners is worth knowing before a run, because it makes the checkout contract
 stateful in a way the other two are not: `ordered` writes the ordering customer's last used recipient, and the
@@ -125,4 +125,4 @@ The four provider faults are that same kind of absence: `unreadable`, `unavailab
 readable only by restarting the service with the fault stated, because the switch is deployment configuration
 and no route changes it. The browsing acceptance record names the four profiles and what each one produces.
 
-<!-- evidence: docs/specs/basket/prove-of-done.md:58-59, docs/specs/checkout/prove-of-done.md:113-116, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:5-42 -->
+<!-- evidence: docs/specs/basket/prove-of-done.md:58-59, docs/specs/checkout/prove-of-done.md:113-116, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:3-11 -->

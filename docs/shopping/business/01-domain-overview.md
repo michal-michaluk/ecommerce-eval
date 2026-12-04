@@ -22,7 +22,7 @@ confirms, and receives an order that fulfilment has accepted.
 The customer never types a price, never types a total and never sees a message from the service: all three slices
 answer with amounts and with codes, and the words are the client's to render.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-52, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:51-64, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:7-13 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketContent.java:17-24, services/shopping/src/main/java/shop/shopping/checkout/CheckoutView.java:16-29, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9 -->
 
 ### 1.2 The capabilities this service implements
 
@@ -46,7 +46,7 @@ answer with amounts and with codes, and the words are the client's to render.
 | create the order | one immutable order per checkout, accepted by fulfilment, replayed and never duplicated |
 | archive the basket | an accepted order closes the basket it was composed from |
 
-<!-- evidence: docs/specs/basket/index.md:12-23, docs/specs/checkout/index.md:10-24, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:37-80 -->
+<!-- evidence: docs/specs/basket/index.md:12-23, docs/specs/checkout/index.md:10-24, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:37 -->
 
 ### 1.3 Where the responsibility ends
 
@@ -57,11 +57,11 @@ exactly it is — but not whether payment succeeds (the payment service confirms
 order (fulfilment answers), or what happens to the order afterwards (fulfilment's own process). Neither slice
 reserves stock: an add is a statement of intent, and nothing is held for anybody.
 
-<!-- evidence: docs/specs/basket/index.md:28-31, docs/specs/checkout/index.md:26-33, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:22-34 -->
+<!-- evidence: docs/specs/basket/index.md:28-31, docs/specs/checkout/index.md:26-33, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:89 -->
 
 The seam worth stating precisely is the one that changed with this increment. Handing over records that this
 selection crossed, at this revision, for these totals — and the basket stays **active and editable** until an
 order is accepted, at which point `ordered` archives it. So the two facts a business reader needs are: nothing
 is cleared at handover, and everything is closed at `ordered`.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:15-18, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:10-22, docs/specs/checkout/log.md:41 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-6, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:22-30, docs/specs/checkout/log.md:41 -->

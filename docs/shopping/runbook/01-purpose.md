@@ -24,4 +24,4 @@ One Deployment, one replica, one container, one ClusterIP Service on port 80 in 
 overlays patch it: `dev` for a developer's machine, `k3d` for the shared local cluster, which is the one that
 also declares the telemetry and the Ingress.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:8-8, services/shopping/k8s/base/service.yaml:7-14, services/shopping/k8s/base/deployment.yaml:121-125, services/shopping/k8s/overlays/k3d/kustomization.yaml:14-56 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:8, services/shopping/k8s/base/service.yaml:7-14, services/shopping/k8s/base/deployment.yaml:121-125, services/shopping/k8s/overlays/k3d/kustomization.yaml:14-56 -->

@@ -8,7 +8,7 @@ service is built — that is the system documentation — and it describes an or
 carries one: the service creates it, hands it to fulfilment and answers its reference, and knows nothing
 about what happens to it afterwards.
 
-<!-- evidence: docs/specs/basket/index.md:7-8, docs/specs/checkout/index.md:3-5, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:4-9 -->
+<!-- evidence: docs/specs/basket/index.md:7-8, docs/specs/checkout/index.md:3-5, services/shopping/src/main/java/shop/shopping/checkout/CheckoutService.java:36-40 -->
 
 ### 1.1 The shape of the interface
 
@@ -31,7 +31,7 @@ checkout routes — and no batch endpoint:
 | `GET /offers/{offerNumber}` | one offer with the day it would arrive — the product page in one request |
 | `GET /search` | one query's page of offers: the same body the listing answers |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:61-91 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:50-70 -->
 
 Five decisions shape everything a client does with it:
 
@@ -49,7 +49,7 @@ Five decisions shape everything a client does with it:
 - **There is one error body per shape.** Every refusal carries an `error` code and the values it refuses,
   never a message; the statuses and the body shapes are listed in chapter 3.
 
-<!-- evidence: docs/specs/basket/log.md:96, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:291-308, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:121-155, docs/specs/browsing-delivery/15-basket-handoff.md:11-28 -->
+<!-- evidence: docs/specs/basket/log.md:96, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:165-175, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:71-87, docs/specs/browsing-delivery/15-basket-handoff.md:11-28 -->
 
 ### 1.2 What this service is not
 
@@ -59,4 +59,4 @@ reservation: nothing it does holds stock, and an add is a statement of intent. I
 checkout creates one order and archives the basket behind it, and the order's later life — pick list, parcels,
 carrier states — belongs to fulfilment, which this API never reads back.
 
-<!-- evidence: docs/specs/browsing-delivery/09-mock-provider.md:1-12, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:121-130, services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:4-14 -->
+<!-- evidence: docs/specs/browsing-delivery/09-mock-provider.md:1-12, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:78, services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:3 -->

@@ -36,7 +36,7 @@ conformant to any modelling standard — the shapes are chosen for a reader, not
 | confirm | `POST …/confirmation` | the order: its identity, fulfilment's reference and the amount paid | `409` stale or concurrent, `422` not ready, price changed, payment, `502`/`503` fulfilment |
 | read the page again | `GET /checkouts/{basketId}` | the same order, the same reference — never a second one | nothing: the read always answers |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:98-167, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:117-177, docs/specs/checkout/11-checkout-http-api.md:12-16 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:59-77, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:68-95, docs/specs/checkout/11-checkout-http-api.md:12-16 -->
 
 ### 4.4 What leaves the service, and what does not
 
@@ -49,4 +49,4 @@ Neither in-process crossing is asynchronous, and the outbound one is not either:
 and no outbox, which is why the customer's own request is what refreshes availability and what carries the
 order.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-18, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:272-281, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:15-22, services/shopping/k8s/base/configmap.yaml:9-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-6, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:151-157, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9, services/shopping/k8s/base/configmap.yaml:9-10 -->

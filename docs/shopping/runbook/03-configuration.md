@@ -45,7 +45,7 @@ first request. The checkout follows the same rule for the delivery catalogue and
 entry without a name, a kind or an amount, a blank method code, or a fault value nobody declared is refused
 while the bean is created.
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:99-109, services/shopping/src/main/java/shop/shopping/browsing/BrowsingConfiguration.java:81-107, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:85-134, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-23 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:99-109, services/shopping/src/main/java/shop/shopping/browsing/BrowsingConfiguration.java:32-52, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:37-53, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-16 -->
 
 ### 3.2 What arrives from a Secret
 
@@ -77,7 +77,7 @@ an offer's price — the basket's number comes from the seed, the checkout's fro
 inconsistency of this deployment an operator has to know about before reading the two slices' numbers side by
 side.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:85, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:37-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:42, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:52-63 -->
 
 ### 3.4 The four provider fault profiles
 
@@ -101,7 +101,7 @@ removing the entry by name: a plain re-apply of the overlay is **not** a revert,
 entry is in neither `last-applied-configuration` nor the overlay, and stays. No profile of any slice has been
 applied yet; the table above is a reading of the adapters, not a recorded observation.
 
-<!-- evidence: services/shopping/k8s/overlays/k3d/faults/README.md:1-8, services/shopping/k8s/overlays/k3d/faults/README.md:25-45, services/shopping/k8s/overlays/k3d/faults/catalogue-unavailable.yaml:33-35, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:5-42 -->
+<!-- evidence: services/shopping/k8s/overlays/k3d/faults/README.md:1-8, services/shopping/k8s/overlays/k3d/faults/README.md:25-45, services/shopping/k8s/overlays/k3d/faults/catalogue-unavailable.yaml:33-35, services/shopping/src/main/java/shop/shopping/browsing/ProviderFault.java:3-11 -->
 
 ### 3.5 What the service never reads
 
@@ -111,4 +111,4 @@ of this shop carries. A key for any of them would be a key nothing reads. The pr
 endpoint this increment **added** — the retired fixture needed none, and the three read routes cannot work
 without it.
 
-<!-- evidence: services/shopping/k8s/base/configmap.yaml:9-10, services/shopping/src/main/java/shop/shopping/checkout/FixtureCustomerData.java:14-20, services/shopping/src/main/java/shop/shopping/tools/FeatureConfiguration.java:19-30, services/shopping/src/main/resources/application.yml:91-103 -->
+<!-- evidence: services/shopping/k8s/base/configmap.yaml:9-10, services/shopping/src/main/java/shop/shopping/checkout/FixtureCustomerData.java:14, services/shopping/src/main/java/shop/shopping/tools/FeatureConfiguration.java:19-30, services/shopping/src/main/resources/application.yml:91-103 -->

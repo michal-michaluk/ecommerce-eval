@@ -1,8 +1,8 @@
 ## 7 Write path and read models
 
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:34-39 -->
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:87-90 -->
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:64 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:27-29 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:72-75 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:42 -->
 
 A command changes the process through one aggregate, and nothing else in the service writes that state.
 `OrderFulfillmentProcess` is package-private and is reachable only from the service that owns the
@@ -49,4 +49,4 @@ Each projection handler follows the same four steps — find-or-create the row, 
 carries, recompute the row's state from its own facts, save — so replaying an event cannot double-count a
 fact and the order of arrival cannot change the outcome. A projection can be rebuilt by replaying the
 events it consumes; nothing in the repository schedules such a rebuild, which is `GAP-9`.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:41-44, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:109-124 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:26-29, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:91-104 -->

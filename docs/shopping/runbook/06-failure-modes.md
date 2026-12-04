@@ -39,7 +39,7 @@ handover, so nothing is ordered and nothing is lost.
 **What to do** — tell the client to retry after re-reading; that is the contract. If `409` is frequent for one
 customer, look for a client retry loop with two tabs open.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:270-272, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:272-308, docs/specs/basket/log.md:132 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:139, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:151-175, docs/specs/basket/log.md:132 -->
 
 ### 6.4 Requests answer `503 OFFER_READ_UNAVAILABLE`
 
@@ -50,7 +50,7 @@ row and reports `unavailable` with `stale: true`.
 **What to do** — nothing in this service. The provider (today: the fixture) is the failing dependency; the
 row is blocked from handover until a read succeeds, which is the recorded decision.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:320-335, docs/specs/basket/log.md:113 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:185-191, docs/specs/basket/log.md:113 -->
 
 ### 6.5 Every request answers `401`
 
@@ -61,7 +61,7 @@ provider is down and the issuer's keys cannot be fetched.
 default names `keycloak.invalid`, a domain reserved by RFC 2606, precisely so this failure is a start-up
 failure in a deployment that states nothing rather than a silent trust in a stranger.
 
-<!-- evidence: services/shopping/src/main/resources/application.yml:25-26, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:93-104 -->
+<!-- evidence: services/shopping/src/main/resources/application.yml:25-26, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:72-81 -->
 
 ### 6.6 Every basket and checkout request answers `403`, but `/actuator/env` works
 
@@ -72,7 +72,7 @@ that shape, and so is a customer token minted with the wrong client scope.
 **What to do** — read the token's `scope` claim. The service demands `SCOPE_customer` and has no second
 authority; there is no role to grant.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/Scopes.java:10, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:73-90 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/Scopes.java:5, services/shopping/src/main/java/shop/shopping/AppConfiguration.java:52-69 -->
 
 ### 6.7 An add answers `404 OFFER_NOT_FOUND` for an offer that exists
 
@@ -97,7 +97,7 @@ and only an identical retry is allowed.
 byte-identical order and fulfilment answers `200 duplicate` if the first call had landed. Do **not** delete the
 checkout's row to "unstick" it: that row is the only copy of an order that may already exist.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:36-57, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:200-229, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:299-300 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:86-113, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:118-147, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:156-157 -->
 
 ### 6.9 A confirmation answers `502 FULFILMENT_REFUSED`
 
@@ -111,7 +111,7 @@ is what a failed offer read produces; `ORDER_HASH_CONFLICT` means a different or
 fulfilment already holds, which needs both sides' records rather than a retry. Nothing here is retryable
 unchanged.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:210-227, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:221-229, docs/specs/checkout/prove-of-done.md:74 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:141-157, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:139-147, docs/specs/checkout/prove-of-done.md:74 -->
 
 ### 6.10 Every confirmation answers `422 CHECKOUT_NOT_READY`
 
@@ -125,7 +125,7 @@ a recipient is not a contradiction: the form shows the last used recipient, and 
 checkout **holds** — the customer has to save it. If the reason is `OFFER_DETAILS_MISSING` for every checkout,
 the catalogue fixture or the offer read is the failing dependency, not the customer.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:14-24, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:19-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:325-345 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10, services/shopping/src/main/java/shop/shopping/checkout/GuardReason.java:7-22, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:225-239 -->
 
 ### 6.11 A `PATCH` answers `422 CHECKOUT_NOT_OPEN`
 
@@ -136,7 +136,7 @@ rendered read-only.
 **What to do** — nothing. If the customer wants to change something after a `502`, the checkout is already back
 to `open` and the edit will succeed.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:513-524, docs/specs/checkout/11-checkout-http-api.md:106-109 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:381-392, docs/specs/checkout/11-checkout-http-api.md:106-109 -->
 
 ### 6.12 A failed provider read answers `503` on the offer page and an uncoded `500` everywhere else
 
@@ -153,7 +153,7 @@ page can answer `503` and `500` for two halves of the same outage.
 **What to do** — check the provider first, and check the address the pod actually holds: a pod that lost
 `browsing.provider.base-url` answers the packaged default `127.0.0.1:8090`, which in a cluster is nothing.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:88-98, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:105-124, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:20-28, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:45-51 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:52-62, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:43-60, services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:15-17, services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:23 -->
 
 ### 6.13 Offers read at the wrong price on one page and not another
 
@@ -167,7 +167,7 @@ and both are behaving as built.
 documents. A fault profile still left on the Deployment (`browsing.provider.fault`) is the other cause of the
 same symptom and is the one to rule out first.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:74-91, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:44-50, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:455-461 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:37-40, services/shopping/src/main/java/shop/shopping/browsing/ProviderOfferClient.java:52-63, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:331-337 -->
 
 ### 6.14 What has no signal at all
 

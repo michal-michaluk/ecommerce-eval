@@ -39,7 +39,7 @@ never reached this pod, and whose checkout was then released or lost — has no 
 and no documented procedure in this repository. Closing it needs a read of fulfillment's orders by hash,
 which is outside this service's API.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:174-202, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:21-27 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:92-120, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9 -->
 
 **GAP-6 — The management surface is wider than an operator needs.** `/actuator/env` and `/actuator/prometheus`
 are readable by any caller who holds a valid token of the realm, including a customer token, because the
@@ -48,7 +48,7 @@ is exposed — the Secret arrives as environment variables the endpoint reports 
 configuration is. Recording it here is the honest form; narrowing the rule is a change to the service, not to
 this manual.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:64-67, services/shopping/src/main/resources/application.yml:47-50 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:50-51, services/shopping/src/main/resources/application.yml:47-50 -->
 
 **GAP-7 — A probe path and a scenario disagree.** The filter chain permits `/actuator/info` to everyone while
 the service's own healthcheck scenario asserts `401` for an anonymous call to it. One of the two is stale:
@@ -58,4 +58,4 @@ so no operational behaviour depends on it — but a reader who trusts the scenar
 matrix, and the integrator guide's operational chapter inherits the contradiction from this repository rather
 than resolving it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:64-66, services/shopping/e2e/healthcheck.hurl:10-12 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/AppConfiguration.java:50-51, services/shopping/e2e/healthcheck.hurl:10-12 -->
