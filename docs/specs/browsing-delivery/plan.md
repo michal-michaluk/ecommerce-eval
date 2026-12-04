@@ -7,7 +7,7 @@ Session: `2026-12-03T20:11Z` · spec `docs/specs/browsing-delivery/` on `main` (
 - Spec ticket: [#167 browsing and delivery estimate — specification session](https://github.com/michal-michaluk/ecommerce-eval/issues/167) (closed **done**)
 - Plan ticket: [#184 browsing and delivery estimate — implementation plan](https://github.com/michal-michaluk/ecommerce-eval/issues/184)
 - Element issues: #168–#182 (children of #167)
-- Impl: sub-tasks created by `implement`, report + PR links appended here
+- Impl: sub-tasks #185–#205 (21 nodes: 19 planned + `offer-product-number` and `review-fixes`, both forced during execution), report [#206](https://github.com/michal-michaluk/ecommerce-eval/issues/206), branch `feat/browsing-delivery` (62 commits), PR opened from it
 
 ## Baseline
 
