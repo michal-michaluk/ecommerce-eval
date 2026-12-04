@@ -350,6 +350,10 @@ class DeliveryEstimateTest {
         /** One row of `the shipment names the blocked line`: a date or a reason, and the lines that carried the reason. */
         public record BlockedRow(
                 int caseNumber, Shipment shipment, LocalDate etaDate, EstimateReason reason, List<BlockedItem> blockedItems) {
+
+            public BlockedRow {
+                blockedItems = List.copyOf(blockedItems);
+            }
         }
 
         /** One row of `two shipments are answered independently`: no aggregate column exists to compare them by. */

@@ -248,6 +248,10 @@ class QuotedEtaTest {
 
         /** One row of `the occasion decorates the day, it never replaces it`: the parts the sentence is composed from. */
         public record WordingRow(int caseNumber, EstimateAnswer answer, String occasion, List<String> parts, boolean lineShown) {
+
+            public WordingRow {
+                parts = List.copyOf(parts);
+            }
         }
 
         /** One row of `cost and its condition are stated together`: the rate, the amount, its condition and its label. */
