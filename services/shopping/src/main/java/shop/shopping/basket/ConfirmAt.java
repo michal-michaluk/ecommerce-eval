@@ -36,9 +36,9 @@ record ConfirmAt(Clock clock, boolean honoured) {
     /**
      * The instant the basket's estimates are computed from.
      *
-     * <p>A stated text {@code LocalDateTime} cannot read is a malformed probe and not a business input: element 12 RULE-4 names
-     * no refusal for it, so it is left to {@link LocalDateTime#parse} and answers the framework's error exactly as the offer
-     * route does — one behaviour for one parameter, and a code the specification would have to name before either route answers it.
+     * <p>A stated text {@code LocalDateTime} cannot read is a malformed probe and not a business input: element 12 RULE-4 names no
+     * refusal for it, so it is left to {@link LocalDateTime#parse} and the service's one advice answers it {@code 400} naming
+     * {@code confirm_at} — one behaviour for one parameter, and the same one the offer route gives it.
      *
      * @param zone   the zone the estimate is read in — the configuration's {@code time_zone}
      * @param stated the request's {@code confirm_at}, absent when it names none

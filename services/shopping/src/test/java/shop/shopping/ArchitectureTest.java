@@ -110,38 +110,37 @@ class ArchitectureTest {
             ArchitectureDescription.modelIsolation(CHECKOUT, sharedModelExposed);
 
     /**
-     * The browsing slice's six rules, filled by the slice's read adapters: `ProviderOfferClient` and `ProviderConfigurationClient`
-     * implement the shared ports, `ProviderHttpClient` is the one wire, and `BrowsingConfiguration` binds the provider block without
-     * naming any of them. Each still tolerates an empty selection ({@code allowEmptyShould}) because the slice is built one element
-     * at a time, but none is vacuous: an adapter-named class holding a `RestClient` return type or field in a model-named file
-     * turned {@code browsingModelDependencies} red, which is why the adapters carry the {@code *Client} suffix. A temporary public
-     * browsing model type accessed from {@code shop.shopping} turned {@code browsingModelIsolation} red, and a browsing type naming
-     * a public basket class turned {@code browsingDependsOnNoBasketType} red; both probes were removed, because the references they
-     * need are exactly the code the rules forbid.
+     * The browsing slice's six rules, filled by the slice's read adapters and its one service: `ProviderOfferClient` and
+     * `ProviderConfigurationClient` implement the shared ports, `ProviderHttpClient` is the one wire, `ProviderResultSetClient`
+     * reads the two result sets, `BrowsingService` is the three use cases the controllers bind, and `BrowsingConfiguration` binds the
+     * provider block without naming any of them. All six select classes of every role the classifier names, so none tolerates an
+     * empty selection ({@code arch-unit.md:195}, {@code archunit.no-weakening}): an adapter-named class holding a `RestClient` return
+     * type or field in a model-named file turned {@code browsingModelDependencies} red, which is why the adapters carry the
+     * `*Client` suffix, and a temporary public browsing model type accessed from `shop.shopping` turned `browsingModelIsolation` red.
      */
     @ArchTest
     public static final ArchRule browsingAdaptersDependencies =
-            ArchitectureDescription.adaptersDependencies(BROWSING, sharedModelUsed).allowEmptyShould(true);
+            ArchitectureDescription.adaptersDependencies(BROWSING, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule browsingServicesDependencies =
-            ArchitectureDescription.servicesDependencies(BROWSING, sharedModelUsed).allowEmptyShould(true);
+            ArchitectureDescription.servicesDependencies(BROWSING, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule browsingModelDependencies =
-            ArchitectureDescription.modelDependencies(BROWSING, sharedModelUsed).allowEmptyShould(true);
+            ArchitectureDescription.modelDependencies(BROWSING, sharedModelUsed);
 
     @ArchTest
     public static final ArchRule browsingAdaptersIsolation =
-            ArchitectureDescription.adaptersIsolation(BROWSING).allowEmptyShould(true);
+            ArchitectureDescription.adaptersIsolation(BROWSING);
 
     @ArchTest
     public static final ArchRule browsingServicesIsolation =
-            ArchitectureDescription.servicesIsolation(BROWSING, ArchitectureDescription.mediators).allowEmptyShould(true);
+            ArchitectureDescription.servicesIsolation(BROWSING, ArchitectureDescription.mediators);
 
     @ArchTest
     public static final ArchRule browsingModelIsolation =
-            ArchitectureDescription.modelIsolation(BROWSING, sharedModelExposed).allowEmptyShould(true);
+            ArchitectureDescription.modelIsolation(BROWSING, sharedModelExposed);
 
     @ArchTest
     public static final ArchRule sharedModelDependsOnNoSlice =
@@ -153,10 +152,9 @@ class ArchitectureTest {
      * compiler already refuses most of it — every slice is package-private — and these rules are the assertion that the contract
      * they meet through is the shared model one, which is what a widened visibility would break first.
      *
-     * <p>The two directions out of browsing keep their {@code allowEmptyShould} for a reason of their own — the slice is built one
-     * element at a time — but they are not vacuous today: the five browsing classes of the read layer mean both rules select a
-     * subject, and a browsing type naming a public basket class turned the first of them red. The four directions out of the basket
-     * and the checkout check non-vacuously for the same reason.
+     * <p>None of the six directions is vacuous: the browsing slice holds classes, so both directions out of it select a subject — a
+     * browsing type naming a public basket class turned the first of them red — and the four directions out of the basket and the
+     * checkout check non-vacuously for the same reason.
      *
      * <p>The basket-versus-checkout pair is not vacuous either: it was exercised once with a {@code public} checkout record named
      * from a basket type, and it failed as it should. That experiment cannot be kept as a test — the reference it needs is exactly
@@ -176,14 +174,12 @@ class ArchitectureTest {
     @ArchTest
     public static final ArchRule browsingDependsOnNoBasketType =
             noClasses().that().resideInAPackage(BROWSING + "..")
-                    .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..")
-                    .allowEmptyShould(true);
+                    .should().dependOnClassesThat().resideInAnyPackage(BASKET + "..");
 
     @ArchTest
     public static final ArchRule browsingDependsOnNoCheckoutType =
             noClasses().that().resideInAPackage(BROWSING + "..")
-                    .should().dependOnClassesThat().resideInAnyPackage(CHECKOUT + "..")
-                    .allowEmptyShould(true);
+                    .should().dependOnClassesThat().resideInAnyPackage(CHECKOUT + "..");
 
     @ArchTest
     public static final ArchRule basketDependsOnNoBrowsingType =

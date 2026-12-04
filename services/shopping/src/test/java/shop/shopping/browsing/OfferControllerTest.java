@@ -137,6 +137,20 @@ class OfferControllerTest {
         assertThat(PROVIDER.reads()).isZero();
     }
 
+    /**
+     * A {@code confirm_at} the deployment honours and no calendar time reads is the caller's argument, not a failed calculation: the
+     * route answers {@code 400} naming the parameter, never the uncoded {@code 500} a parse behind no handler leaves (RULE-4,
+     * {@code http.rejection-status}).
+     */
+    @Test
+    void refusesAProbeNoCalendarTimeReads() throws Exception {
+        MockHttpServletResponse response = read("/offers/17215270927?confirm_at=yesterday");
+
+        assertThat(response.getStatus()).isEqualTo(400);
+        JsonAssert.assertThat(HttpFixture.body(response)).isExactlyLike("""
+                { "errors": [ { "field": "confirm_at", "message": "a probe names a local date time as 2026-12-02T17:40" } ] }""");
+    }
+
     private MockHttpServletResponse read(String route) throws Exception {
         return HttpFixture.asCustomer(mvc, customer, get(route));
     }

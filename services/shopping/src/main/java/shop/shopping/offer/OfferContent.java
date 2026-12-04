@@ -37,8 +37,9 @@ import java.util.Objects;
  * @param variants      the dimensions and the current selection — required, a single-variant offer when there is nothing to choose
  * @param price         the current amount, a prior one only when it is a reduction, and a badge; absent when unpriced
  * @param availability  whether the hand-off is offered — required, three states only (D9)
- * @param stock         the warehouse's count for the basket's decision; absent when the warehouse did not answer, and never a
- *                      component of anything a page receives (D25)
+ * @param stock         the warehouse's count, the provider's own {@code stock{units}}; read by no production code while the basket
+ *                      keeps its own offer read (spec C14), absent when the warehouse did not answer, and never a component of
+ *                      anything a page receives (D25)
  * @param seller        who sells it; absent when the provider states no seller
  * @param fulfilment    the warehouse and custom-order flag the estimate needs; absent when the provider states neither
  * @param media         the pictures in display order, the first being the main image

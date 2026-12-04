@@ -228,10 +228,13 @@ for probe in ('?confirm_at=2026-12-02T17:40', ''):
 (no probe) -> {"eta_date": "2026-12-07", "line_shown": true, "cutoff": "kup do 18:00", "cost": {"amount": "0,00", "currency": "PLN"}, "free_when": "SMART"}
 ```
 
-**P2 — the basket routes read the same probe type, not a copy of it.** `confirm_at` is a request parameter on
-`BasketController.java:37`, `BasketItemsController.java:48` and `:56`, and `BasketSelectionController.java:43`; the type those
-routes hand it to is the constructor dependency `ConfirmAt` of `ShipmentEstimates.java:57`, and the offer route's decision is
-`EstimateProbe.java` — one probe, one basket consumer of it, one rule (element 12 RULE-4).
+**P2 — the basket routes read the same probe rule through their own type, not through a copy of the rule.** `confirm_at` is a
+request parameter on `BasketController.java:37`, `BasketItemsController.java:48` and `:56`, and `BasketSelectionController.java:43`;
+the type those routes hand it to is the constructor dependency `ConfirmAt` of `ShipmentEstimates.java:57`, and the offer route's
+decision is `EstimateProbe.java`. Those are **two** types, deliberately: a slice is closed against its neighbours (D5, D6), so a
+shared probe would have to live in a shared model package and `delivery/` owns no such type. What makes them one rule is the key
+and its meaning, not a shared class — both read `browsing.estimate.confirm-at-probe`, both read the stated text as a wall-clock
+time in the configuration's zone, and both leave a text no calendar time reads to the service's one advice (element 12 RULE-4).
 
 **P3 — the deployment honours it.** `.agents/skills/run-apps/manifests/shopping/kustomization.yaml:33` sets
 `BROWSING_ESTIMATE_PROBE=true`, while the shipped default is `false`
@@ -264,9 +267,25 @@ one process, 24 steps, `24 passed`, exit `0`). Two of its lines, verbatim:
 
 ## Known gaps this document does not claim
 
-- **`docs/shopping/integrator/13-contract.md:42` still states the retired range** ("derives `est_from`/`est_to` as today+2 and
-  today+4 in `Europe/Warsaw`"). The code, the `application.yml` keys, the configmap and the goldens all moved off it; that
-  integrator row did not, and it is a documentation defect of the shopping slice, not of any row above.
+- **The five documentation defects the branch review found in `docs/shopping/**`.** They were enumerated against the tree as this
+  document left it; the `documentation` node regenerated that docset in parallel, and each one is now checked against the current
+  tree. All five are **closed by that pass**:
+  - `system/02-architecture.md:3,21,57` — now "three slices" (`:3`), and §2.1 (`:11-41`) is the browsing chapter: the three read
+    routes, `ResultSetView`/`OfferView`, the three adapters plus `ProviderHttpClient`, `EstimateProbe` and `BrowsingConfiguration`;
+    `OfferSnapshotRead` appears nowhere in `docs/shopping/**` and `ShipmentEstimates` is described as the grouping (`:53`), not as one
+    "latest `to`";
+  - `business/03-business-rules.md:101-110` — §3.8 now states one computed date per seller shipment, the `confirm_at` probe, the
+    five named reasons and "no basket-level date, no latest day and no window" (`:103-112`);
+  - `runbook/03-configuration.md:20-22,37` — the rows name `browsing.provider.base-url`, `.fault`, `.connect-timeout`/`.read-timeout`
+    and `browsing.estimate.confirm-at-probe`, each with its own failure;
+  - `integrator/13-contract.md:42` — that line is now an evidence comment; the chapter states **three** contracts, one per slice
+    (`:3-9`), and the retired range survives only as the note that records its retirement (`:44-47`);
+  - `diagrams/slices.mmd` — regenerated: the browsing slice and its three read routes are drawn beside the other two.
+- **Two stale slice counts survive that pass**, found while checking the five above and not on the review's list.
+  `runbook/01-purpose.md:5` still says the manual is written "for both slices, basket and checkout", and
+  `system/03-context.md:47-48` still names "every basket and checkout route" for the customer scope, while
+  `AppConfiguration.java:78-80` gives that same scope the three browsing routes. Both are one-line corrections for whoever owns the
+  regenerated docset.
 - **The spec's own DoD8 parenthetical is corrected here, not there.** `spec.md:309` still reads "not yet possible: no mock listens
   on `8090` until implementation"; the implementation landed and the row passes. The spec is a closed session's artefact, so the
   correction lives in this record and the sentence stays for whoever reopens it.

@@ -17,7 +17,8 @@ import java.util.Optional;
  * per-read sequence this port does not carry.
  *
  * <p>It is a read and only a read. No operation on it reserves, holds or caps anything (R6, DoD17): a count of units travels on
- * {@link OfferContent#stock()} for the basket's availability decision, and a reservation would need the warehouse, which no read
+ * {@link OfferContent#stock()}, which no production code reads while the basket's availability decision reads its own observation
+ * (spec C14) and is the field the decision will read once it moves here, and a reservation would need the warehouse, which no read
  * touches.
  *
  * <p><strong>An unknown offer is an empty answer, never an invented one.</strong> The provider refuses an offer it does not hold

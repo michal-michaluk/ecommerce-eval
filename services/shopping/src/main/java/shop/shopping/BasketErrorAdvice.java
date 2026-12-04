@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -43,10 +44,10 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
  *
  * <p>It owns every status the contract states, the {@code 400} included. The two authentication failures stay the framework's —
  * a missing token is {@code 401} and a missing scope {@code 403}, both with empty bodies — and so are {@code 406} and
- * {@code 415}, which describe the envelope rather than the command. A body the command cannot take is the one exception: a
- * violated constraint on the command record ({@code @Valid}) and a body that does not read as the command are both answered
- * {@code 400} with element 07's {@code {"errors": [{"field", "message"}]}}, because the framework's own error page reports the
- * servlet's path and not the component the client has to fix.
+ * {@code 415}, which describe the envelope rather than the command. A body or a probe the caller wrote is the one exception: a
+ * violated constraint on the command record ({@code @Valid}), a body that does not read as the command and a {@code confirm_at}
+ * no calendar time reads are all answered {@code 400} with element 07's {@code {"errors": [{"field", "message"}]}}, because the
+ * framework's own error page reports the servlet's path and not the component the client has to fix.
  *
  * <p>The remaining statuses are the advice's too: {@code 404} for an identity nobody knows, {@code 422} for a command the service
  * refuses (the recorded deviation D44 — the contract of record writes it as {@code 422}, not as the doctrine's {@code 409}),
@@ -65,13 +66,6 @@ import tools.jackson.databind.exc.UnrecognizedPropertyException;
  * search with no text at all, {@code 422} (element 05 RULE-1/RULE-3, element 11 RULE-2/RULE-3). {@code PAGE_OUT_OF_RANGE} carries the
  * page and the count the result set holds, so the client can walk back to a page that exists; {@code NO_RESULTS} carries the applied
  * facets as the search built them, because that object is the browsing slice's own and no slice type may cross into this advice.
- *
- * <p>Two wire details of that slice are open, and stated here because this class is where the next node meets them. Element 14 RULE-4
- * spells the envelope {@code { code, ... }} while this advice renders {@code error}, the key the 48 landed basket and checkout steps
- * assert; the three browsing goldens were written against RULE-4 and will not match until one of the two moves — the codes and the
- * statuses they assert are what this advice delivers. And {@code OFFER_NOT_FOUND} answers {@code offerId} here, as the basket's step
- * asserts, where the offer page's step names the same value {@code offer_number}: one code, two wire names, and neither the advice nor
- * the goldens can hold both.
  *
  * <p>Two refusals are absent on purpose. {@code CHECKOUT_NOT_READY} is not in the switch because it is not an error at all: the
  * guard raises no {@code Error} (element 10 rule 5), so the confirm handler renders the verdict as a {@code 422} with
@@ -94,6 +88,10 @@ class BasketErrorAdvice {
     private static final String NOT_A_COMPONENT = " is not a component of this command";
 
     private static final String UNREADABLE_COMMAND = "the body does not read as this command";
+
+    private static final String CONFIRM_AT = "confirm_at";
+
+    private static final String A_LOCAL_DATE_TIME = "a probe names a local date time as 2026-12-02T17:40";
 
     /**
      * One status and one body per refusal this service raises.
@@ -149,6 +147,22 @@ class BasketErrorAdvice {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<Object> unreadable(HttpMessageNotReadableException failure) {
         return malformed(List.of(complaintOf(failure)));
+    }
+
+    /**
+     * {@code 400} for a {@code confirm_at} probe no calendar time reads — element 12 RULE-4's one parameter that is parsed rather
+     * than bound, so a text like {@code yesterday} reaches no converter and would otherwise leave as an uncoded {@code 500}.
+     *
+     * <p>It is the caller's argument, so it is answered with the component to fix, exactly as a body that does not read is
+     * ({@code http.rejection-status}). The two probes are the only place in this service a {@link DateTimeParseException} can leave:
+     * the provider's own dates and times are refused where they are parsed, as an unreadable answer and not as the client's mistake.
+     *
+     * @param failure the text the probe refused, kept out of the wire body as every other parser's text is
+     * @return element 07's {@code errors[]}, one entry naming {@code confirm_at}
+     */
+    @ExceptionHandler(DateTimeParseException.class)
+    ResponseEntity<Object> unreadableProbe(DateTimeParseException failure) {
+        return malformed(List.of(new Complaint(CONFIRM_AT, A_LOCAL_DATE_TIME)));
     }
 
     /**

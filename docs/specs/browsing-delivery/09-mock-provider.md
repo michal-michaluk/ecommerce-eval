@@ -47,7 +47,7 @@ two documents, which is a contract change and is left to the owner (§C11).
 | RULE-4 | The mock holds no price arithmetic, no calendar logic and no quantile — its five goldens contain no computed value, only literals the configuration states |
 | RULE-5 | Folders in the golden are the wire contract: a real catalog must satisfy them unchanged, or the golden changes first |
 | RULE-6 | The result-set answers carry `total`, `facets[]` and `items[]` only. `page_size` and `pages` are ours and derived on every answer (element 05 RULE-1) — the provider states no page arithmetic. The seeded facet column is example data, not the capture's 13 groups |
-| RULE-7 | The offer object carries `stock{units}` for the basket's availability decision; D9 keeps it off the PDP wire, so no view ever receives a count |
+| RULE-7 | The offer object carries `stock{units}`, the count the basket's availability decision will read once it shares the one offer read (element 13 change 3, spec C13) — **no production code reads it today**, the decision reading the basket's own observation instead (spec C14) — and D9 keeps it off the PDP wire, so no view ever receives a count |
 
 ## Not this element
 

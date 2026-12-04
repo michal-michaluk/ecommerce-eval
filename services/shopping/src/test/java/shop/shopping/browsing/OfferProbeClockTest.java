@@ -38,10 +38,10 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
  * {@code prototypes/offer-api.prove.md} step 1 states, and the assertion holds because the parameter decides and not the wall.
  *
  * <p><strong>The whole chain is proved, without a context.</strong> {@code quotesTheGoldensDate…} holds the decision,
- * {@code answersTheClocksDayOnTheRoute…} holds the route to it — the handler as {@code browsing-http-api} wires it, over the real
- * adapters — and {@code shipsTheProbeOff…} holds the shipped {@code application.yml} to the {@code false} the route is proved with,
- * because an inverted or renamed key would otherwise pass every other gate. The one thing left to {@code OfferControllerTest} is
- * the serialized body with the flag on, which is the same view type either way.
+ * {@code answersTheClocksDayOnTheRoute…} holds the use case to it — the slice's service as {@code browsing-http-api} wires it, over
+ * the real adapters — and {@code shipsTheProbeOff…} holds the shipped {@code application.yml} to the {@code false} the route is
+ * proved with, because an inverted or renamed key would otherwise pass every other gate. The one thing left to
+ * {@code OfferControllerTest} is the serialized body with the flag on, which is the same view type either way.
  */
 class OfferProbeClockTest {
 
@@ -97,7 +97,7 @@ class OfferProbeClockTest {
         return OfferView.of(offer(), configuration(), probe, CONFIRM_AT, DeliveryRates.defaultRates()).eta();
     }
 
-    private static OfferController page(EstimateProbe probe) {
+    private static BrowsingService page(EstimateProbe probe) {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer provider = MockRestServiceServer.bindTo(builder).build();
         provider.expect(requestTo(ProviderFixture.BASE_URL + "/offers/" + OFFER))

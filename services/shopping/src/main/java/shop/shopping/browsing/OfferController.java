@@ -6,20 +6,16 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import shop.shopping.delivery.DeliveryRates;
-import shop.shopping.error.ShoppingException;
-import shop.shopping.offer.OfferContent;
-
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 /**
  * {@code GET /offers/{offerNumber}} — element 03's page: element 04's object and element 06's sentence in one answer
  * (element 12).
  *
- * <p><strong>One request paints the whole page.</strong> Reading the offer and then a second route for its date is the defect
- * RULE-1 names, so this handler reads the offer, reads the configuration the date is walked with and answers both in one
- * {@link OfferView}: the body carries {@code eta} whether or not there is a day, and an un-arrivable date travels inside it as
- * {@code line_shown: false} with its reason (RULE-2, D15, D20).
+ * <p><strong>One request paints the whole page</strong>, and {@link BrowsingService#offer} paints it: the offer, the configuration
+ * the date is walked with and the {@link OfferView} carrying both, so a second route for the date is the defect RULE-1 names. The
+ * body carries {@code eta} whether or not there is a day, and an un-arrivable date travels inside it as {@code line_shown: false}
+ * with its reason (RULE-2, D15, D20).
  *
  * <p><strong>An offer nobody sells is the only HTTP absence.</strong> The provider's {@code 404 OFFER_NOT_FOUND} becomes
  * {@code 404 OFFER_NOT_FOUND} with the number that was asked for (RULE-3), rendered by the service's one advice; an offer that
@@ -33,26 +29,11 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 @RequiredArgsConstructor
 class OfferController {
 
-    /**
-     * The country the estimate is read for: element 09's configuration route is asked by country and PL is the one the deployment's
-     * pages sell in (its own golden states it). One country is one configuration, and a page that answered for another would quote
-     * another calendar's dates; a deployment holding several needs the key element 09 does not yet state.
-     */
-    private static final String COUNTRY = "PL";
-
-    private final ProviderOfferClient offers;
-
-    private final ProviderConfigurationClient configurations;
-
-    private final EstimateProbe probe;
-
-    private final DeliveryRates rates;
+    private final BrowsingService browsing;
 
     @GetMapping(path = "/offers/{offerNumber}", produces = APPLICATION_JSON_VALUE)
     OfferView offer(@PathVariable String offerNumber,
             @RequestParam(name = "confirm_at", required = false) String confirmAt) {
-        OfferContent content = offers.read(offerNumber)
-                .orElseThrow(() -> new ShoppingException(ShoppingException.Error.OFFER_NOT_FOUND, offerNumber));
-        return OfferView.of(content, configurations.read(COUNTRY).orElse(null), probe, confirmAt, rates);
+        return browsing.offer(offerNumber, confirmAt);
     }
 }

@@ -43,17 +43,18 @@ public final class ProviderFixture {
     }
 
     /**
-     * The offer page over one HTTP client — the route as {@code browsing-http-api} wires it, so a test drives the handler and the
-     * probe together without a Spring context.
+     * The offer page's use case over one HTTP client — the slice as {@code browsing-http-api} wires it, so a test drives the service
+     * and the probe together without a Spring context.
      *
      * @param http  the client both provider reads answer through
      * @param fault how the provider answers
      * @param probe the confirmation instant the page quotes with
-     * @return the route, its two reads and the estimate's rate table
+     * @return the slice's service, its three reads and the estimate's rate table
      */
-    static OfferController offerPage(RestClient http, ProviderFault fault, EstimateProbe probe) {
+    static BrowsingService offerPage(RestClient http, ProviderFault fault, EstimateProbe probe) {
         BrowsingConfiguration.ProviderProperties settings = settings(fault);
-        return new OfferController(new ProviderOfferClient(ProviderHttpClient.over(http, settings), settings),
+        return new BrowsingService(new ProviderOfferClient(ProviderHttpClient.over(http, settings), settings),
+                new ProviderResultSetClient(ProviderHttpClient.over(http, settings)),
                 new ProviderConfigurationClient(ProviderHttpClient.over(http, settings)), probe,
                 DeliveryRates.defaultRates());
     }
