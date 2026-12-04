@@ -5,10 +5,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The carrier vocabulary of elements 03 and 14: our reference and the carrier's identity never merge, a registration answers
- * the sequence it will print, and an unmapped carrier status is a value rather than an error.
- */
 class CarrierValuesTest {
 
     @Test

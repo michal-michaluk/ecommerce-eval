@@ -28,15 +28,6 @@ import static shop.shopping.basket.OfferAvailabilityFixture.anOfferOnSaleWithSto
 import static shop.shopping.basket.OfferAvailabilityFixture.anOfferOnSaleWithoutStock;
 import static shop.shopping.basket.OfferAvailabilityFixture.everyStock;
 
-/**
- * Element 06's interface scenarios I1–I7, one test per row, each pinning the three components of the outcome: the status, the
- * reason behind it and whether the read is stale.
- *
- * <p>Three further tests pin what no row isolates: the blocking set of D33 — {@code outOfStock} and {@code unavailable} block
- * the handover, {@code stale} on its own never does — the totality the policy claims, every combination of offer state, stock
- * answer and read instant landing on one of the five named outcomes, and the two edges of the stock answer: the last unit left
- * is still available and a count no warehouse sends leaves none left.
- */
 class OfferAvailabilityDecisionTest {
 
     @Test

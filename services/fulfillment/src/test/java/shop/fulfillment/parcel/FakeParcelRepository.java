@@ -11,14 +11,6 @@ import shop.fulfillment.kernel.LabelDocument;
 import shop.fulfillment.kernel.LegState;
 import shop.fulfillment.kernel.ParcelId;
 
-/**
- * The {@link ParcelRepository} port backed by maps: the same find-or-create lifecycle the adapter has, without a database, so a
- * unit test asserts the use case and not the storage.
- *
- * <p>It mirrors the three things a test has to see — what was stored, how many writes the use case made, and which labels were
- * kept — and it drains the aggregate's buffer on save the way the adapter does, so the events a test asserts on are the ones
- * that were published.
- */
 class FakeParcelRepository implements ParcelRepository {
 
     final Map<String, ParcelEditor> parcels = new LinkedHashMap<>();

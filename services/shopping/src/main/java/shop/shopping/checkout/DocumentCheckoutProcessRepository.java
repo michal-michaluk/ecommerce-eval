@@ -25,21 +25,6 @@ import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.tools.JsonConfiguration;
 
-/**
- * The {@link CheckoutProcessRepository} document adapter: one row per basket, with the accepted handover, the two decisions and the
- * frozen order as JSONB documents and the fields a query reads — the state, the revision, the digest, the order's identity and
- * the amount the confirmation answered — promoted to columns (element 15 §Options).
- *
- * <p>The document is the snapshot, never a cache: a read answers the row, which is the only authority for a receipt, and a
- * restart replays the same {@code checkoutId} rather than minting a second one (T4). The order body is stored as the document it
- * is, so the retry of a {@code confirmed} checkout re-sends it byte-identically and fulfilment answers {@code 200 duplicate}
- * (RULE-12); the text the aggregate holds is its serialised form, which is why the conversion lives here in the adapter and not in
- * the model.
- *
- * <p>{@code @Version} is the concurrency story, not the state (RULE-13, basket D62): a {@code Confirm} running while another holds
- * the row loses the write and answers {@code CONCURRENT_MODIFICATION}, so nothing is decided twice. The write is flushed here
- * instead of at commit, because a lost update is invisible to the caller otherwise.
- */
 @Repository
 class DocumentCheckoutProcessRepository implements CheckoutProcessRepository {
 
@@ -61,7 +46,6 @@ class DocumentCheckoutProcessRepository implements CheckoutProcessRepository {
         write(checkout.toSnapshot());
     }
 
-    /** The aggregate rebuilt from its stored row: the same values, ready for the next command. */
     private static CheckoutProcessEditor rehydrate(CheckoutProcessEntity entity) {
         return CheckoutProcessEditor.restore(entity.snapshot());
     }

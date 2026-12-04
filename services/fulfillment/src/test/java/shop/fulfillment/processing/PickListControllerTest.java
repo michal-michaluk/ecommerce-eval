@@ -22,10 +22,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * Element 10's route over the real chain: the walk of an assigned order with its locations, the state word of a position,
- * and the scopes the matrix keeps out.
- */
 @IntegrationTest
 class PickListControllerTest {
 

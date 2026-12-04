@@ -25,17 +25,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.checkout.CheckoutApiFixture.BASKET_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.CUSTOMER_ID;
 
-/**
- * DoD34: two confirmations of one checkout, in flight together, leave exactly one order.
- *
- * <p>The state set cannot be the gate — {@code confirmed} is what a retry of an unanswered fulfilment reads, so a second caller may
- * legitimately find it (element 11 §4 "Why {@code confirmed} is a retry and not a {@code 409}"). The row's {@code @Version} is:
- * the attempt that loses the write answers {@code 409 CONCURRENT_MODIFICATION} and writes nothing, and an attempt that arrives after
- * the winner committed finds {@code ordered} and answers the stored order with {@code duplicate: true} (basket D62, RULE-13). Both
- * halves are accepted here, because which one happens is scheduling; what is not accepted is a second order.
- *
- * <p>Nothing runs in the test's transaction: each attempt must commit its own, or no version would ever conflict.
- */
 @IntegrationTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({FixedClockFixture.class, CheckoutApiFixture.Ports.class})
@@ -60,11 +49,6 @@ class CheckoutConcurrencyTest {
         stored.save(CheckoutProcessFixture.aFilledCheckout());
     }
 
-    /**
-     * Both tables this class commits into. Nothing runs in the test's transaction here, so the order it places leaves a
-     * {@code last_recipient} row behind — which is what the next visit prefills from (element 05 RULE-1) — and a class reading a
-     * checkout that holds no recipient would otherwise answer it.
-     */
     @AfterEach
     void leavesNoCheckoutBehind() {
         forgetEverything();

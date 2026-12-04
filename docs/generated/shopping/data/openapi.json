@@ -17,7 +17,7 @@
     ],
     "exercised_operations": 0,
     "lines": 17,
-    "operations": 10,
+    "operations": 13,
     "path": "services/shopping/e2e/healthcheck.hurl",
     "requests": 3,
     "variables": [
@@ -42,28 +42,28 @@
     },
     {
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:29"
+        "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:35"
       ],
       "method": "GET",
       "path": "/baskets/{basketId}"
     },
     {
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:40"
+        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45"
       ],
       "method": "PATCH",
       "path": "/baskets/{basketId}/items/{offerId}"
     },
     {
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47"
+        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:53"
       ],
       "method": "PATCH",
       "path": "/baskets/{basketId}/items"
     },
     {
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:35"
+        "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:40"
       ],
       "method": "PATCH",
       "path": "/baskets/{basketId}/selection"
@@ -74,6 +74,27 @@
       ],
       "method": "GET",
       "path": "/baskets"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36"
+      ],
+      "method": "GET",
+      "path": "/catalog/{categoryId}"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:34"
+      ],
+      "method": "GET",
+      "path": "/offers/{offerNumber}"
+    },
+    {
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:30"
+      ],
+      "method": "GET",
+      "path": "/search"
     },
     {
       "evidence": [
@@ -154,18 +175,18 @@
             "application/json"
           ]
         },
-        "description": "It is one of the routes that pull and write (D66, D62): it re-reads the basket's offers, applies each answer through the ingestion path and stores what changed, so two concurrent answers to one basket can report 409 CONCURRENT_MODIFICATION — a retryable answer the client owns. It therefore holds the write model, which is one of element 07 §Recorded deviations, and not the projection. A basket owned by another customer answers 404, exactly as an unknown id does (D68).",
+        "description": "It is one of the routes that pull and write (D66, D62): it re-reads the basket's offers, applies each answer through the ingestion path and stores what changed, so two concurrent answers to one basket can report 409 CONCURRENT_MODIFICATION — a retryable answer the client owns. It therefore holds the write model, which is one of element 07 §Recorded deviations, and not the projection. A basket owned by another customer answers 404, exactly as an unknown id does (D68). <strong>confirm_at is the offer route's probe, not a business input</strong> (element 12 RULE-4, D26): it reaches the estimate only while browsing.estimate.confirm-at-probe is true, which ConfirmAt decides and this route never re-reads. It is here because element 07 already takes the confirmation instant as an input and a golden cannot assert a date that moves every midnight — the payload still carries one answer per shipment either way.",
         "description_evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:17"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:18"
         ],
         "evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:29"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:35"
         ],
         "exercised": false,
         "handler": {
           "name": "read",
           "return_type": "BasketContent",
-          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:30"
+          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:36"
         },
         "method": "GET",
         "not_exercised": true,
@@ -173,12 +194,24 @@
         "parameters": [
           {
             "evidence": [
-              "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:29"
+              "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:35"
             ],
             "in": "path",
             "name": "basketId",
             "observed": [],
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:35"
+            ],
+            "in": "query",
+            "name": "confirm_at",
+            "observed": [],
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -189,10 +222,10 @@
         "request_type": null,
         "requests": [],
         "responses": {},
-        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:29",
+        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:35",
         "summary": "GET /baskets/{basketId} — step 11 of the contract: content, totals and the delivery estimate in one call (D10).",
         "summary_evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:15"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:16"
         ],
         "summary_source": "javadoc"
       }
@@ -263,13 +296,13 @@
         "description": "",
         "description_evidence": [],
         "evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:53"
         ],
         "exercised": false,
         "handler": {
           "name": "remove",
           "return_type": "BasketContent",
-          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:49"
+          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:55"
         },
         "method": "PATCH",
         "not_exercised": true,
@@ -277,12 +310,24 @@
         "parameters": [
           {
             "evidence": [
-              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47"
+              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:53"
             ],
             "in": "path",
             "name": "basketId",
             "observed": [],
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:53"
+            ],
+            "in": "query",
+            "name": "confirm_at",
+            "observed": [],
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -293,10 +338,10 @@
         "request_type": "RemoveItems",
         "requests": [],
         "responses": {},
-        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47",
+        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:53",
         "summary": "Remove",
         "summary_evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:49"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:55"
         ],
         "summary_source": "handler"
       }
@@ -315,13 +360,13 @@
         "description": "",
         "description_evidence": [],
         "evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:40"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45"
         ],
         "exercised": false,
         "handler": {
           "name": "setQuantity",
           "return_type": "BasketContent",
-          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:42"
+          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47"
         },
         "method": "PATCH",
         "not_exercised": true,
@@ -329,7 +374,7 @@
         "parameters": [
           {
             "evidence": [
-              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:40"
+              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45"
             ],
             "in": "path",
             "name": "basketId",
@@ -341,12 +386,24 @@
           },
           {
             "evidence": [
-              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:40"
+              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45"
             ],
             "in": "path",
             "name": "offerId",
             "observed": [],
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45"
+            ],
+            "in": "query",
+            "name": "confirm_at",
+            "observed": [],
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -357,10 +414,10 @@
         "request_type": "UpdateQuantity",
         "requests": [],
         "responses": {},
-        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:40",
+        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45",
         "summary": "Set quantity",
         "summary_evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:42"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47"
         ],
         "summary_source": "handler"
       }
@@ -376,18 +433,18 @@
             "application/json"
           ]
         },
-        "description": "Selection is state and not history (RULE-10), so the command records no event and the answer is the basket the new selection prices (VIEW-1): ship it, the shipment's rows change the totals; ship it for the whole basket, every row does. Deselecting everything is a valid basket with an empty selection — the refusal lives at the handover, not here (RULE-9). Like every route that answers basket content it pulls before it answers (D66), so the rows it returns are the catalog's current answer, not the one they were added with — which is what makes step 15 of the contract possible without a transport. A basket owned by another customer answers 404 BASKET_NOT_FOUND (D68).",
+        "description": "Selection is state and not history (RULE-10), so the command records no event and the answer is the basket the new selection prices (VIEW-1): ship it, the shipment's rows change the totals; ship it for the whole basket, every row does. Deselecting everything is a valid basket with an empty selection — the refusal lives at the handover, not here (RULE-9). Like every route that answers basket content it pulls before it answers (D66), so the rows it returns are the catalog's current answer, not the one they were added with — which is what makes step 15 of the contract possible without a transport. A basket owned by another customer answers 404 BASKET_NOT_FOUND (D68). It takes the offer route's confirm_at probe for the reason the read does (element 12 RULE-4, ConfirmAt): the body it answers carries one delivery estimate per shipment, so a golden states the instant the dates are computed from instead of asserting a day that moves every midnight (D26).",
         "description_evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:21"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:22"
         ],
         "evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:35"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:40"
         ],
         "exercised": false,
         "handler": {
           "name": "select",
           "return_type": "BasketContent",
-          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:37"
+          "source": "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:42"
         },
         "method": "PATCH",
         "not_exercised": true,
@@ -395,12 +452,24 @@
         "parameters": [
           {
             "evidence": [
-              "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:35"
+              "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:40"
             ],
             "in": "path",
             "name": "basketId",
             "observed": [],
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:40"
+            ],
+            "in": "query",
+            "name": "confirm_at",
+            "observed": [],
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -411,10 +480,86 @@
         "request_type": "SelectItems",
         "requests": [],
         "responses": {},
-        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:35",
+        "source": "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:40",
         "summary": "PATCH /baskets/{basketId/selection} — steps 12, 13, 15 and 17 of the contract: the three checkboxes of the screen.",
         "summary_evidence": [
-          "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:19"
+          "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:20"
+        ],
+        "summary_source": "javadoc"
+      }
+    },
+    "/catalog/{categoryId}": {
+      "get": {
+        "captures": [],
+        "declared": {
+          "consumes": [],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "<strong>It binds the route and decides nothing else.</strong> The answer is BrowsingService#catalog's: element 05's composition derives the counts, the order and the page, and the two refusals element 10 states leave as shop.shopping.error.ShoppingException and are rendered once, by the service's one advice (PAGE_OUT_OF_RANGE, NO_RESULTS). The authority is SCOPE_customer and it is demanded by AppConfiguration's matrix before this handler runs, so a caller without it is answered 401/403 and no read happens (RULE-4). <strong>page_size is the deployment's, and a request may override it</strong> (RULE-5): absent, the answer states the configured 60; named, the answer states the override and the page count derived from it. <strong>The two numeric parameters are the framework's to validate.</strong> page and page_size are bound as numbers with a lower bound of one, so a value that is no number and a page or size below the first are answered 400 by the framework — http.framework-status keeps that status where the envelope is described, and a handler that parsed them itself turned the same input into an uncoded 500.",
+        "description_evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:16"
+        ],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "category",
+          "return_type": "ResultSetView",
+          "source": "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:37"
+        },
+        "method": "GET",
+        "not_exercised": true,
+        "operationId": "get-catalog-categoryid",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36"
+            ],
+            "in": "path",
+            "name": "categoryId",
+            "observed": [],
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36"
+            ],
+            "in": "query",
+            "name": "page",
+            "observed": [],
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36"
+            ],
+            "in": "query",
+            "name": "page_size",
+            "observed": [],
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "path": "/catalog/{categoryId}",
+        "request_count": 0,
+        "request_type": null,
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36",
+        "summary": "GET /catalog/{categoryId} — element 01's listing, answered as element 05's ResultSet (element 10).",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:14"
         ],
         "summary_source": "javadoc"
       }
@@ -623,6 +768,134 @@
           "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:73"
         ],
         "summary_source": "handler"
+      }
+    },
+    "/offers/{offerNumber}": {
+      "get": {
+        "captures": [],
+        "declared": {
+          "consumes": [],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "<strong>One request paints the whole page</strong>, and BrowsingService#offer paints it: the offer, the configuration the date is walked with and the OfferView carrying both, so a second route for the date is the defect RULE-1 names. The body carries eta whether or not there is a day, and an un-arrivable date travels inside it as line_shown: false with its reason (RULE-2, D15, D20). <strong>An offer nobody sells is the only HTTP absence.</strong> The provider's 404 OFFER_NOT_FOUND becomes 404 OFFER_NOT_FOUND with the number that was asked for (RULE-3), rendered by the service's one advice; an offer that exists and cannot be shipped is still a page. Authority is SCOPE_customer, demanded by AppConfiguration's matrix before this handler runs (RULE-4). <strong>confirm_at is a probe</strong> (RULE-4): it reaches the calculation only while browsing.estimate.confirm-at-probe is true, which EstimateProbe decides and this route never re-reads.",
+        "description_evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:15"
+        ],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:34"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "offer",
+          "return_type": "OfferView",
+          "source": "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:35"
+        },
+        "method": "GET",
+        "not_exercised": true,
+        "operationId": "get-offers-offernumber",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:34"
+            ],
+            "in": "path",
+            "name": "offerNumber",
+            "observed": [],
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:34"
+            ],
+            "in": "query",
+            "name": "confirm_at",
+            "observed": [],
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "path": "/offers/{offerNumber}",
+        "request_count": 0,
+        "request_type": null,
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:34",
+        "summary": "GET /offers/{offerNumber} — element 03's page: element 04's object and element 06's sentence in one answer (element 12).",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:12"
+        ],
+        "summary_source": "javadoc"
+      }
+    },
+    "/search": {
+      "get": {
+        "captures": [],
+        "declared": {
+          "consumes": [],
+          "produces": [
+            "application/json"
+          ]
+        },
+        "description": "<strong>A facet is a query parameter named after its group</strong> (RULE-1), and BrowsingService#search reads it as one: the selection travels to the provider in the request's own spelling and is echoed in applied[], while the counts beside it are the provider's and are never recomputed here (RULE-4). <strong>Two refusals are the route's own</strong> and both are the service's to raise: a query with no text is 422 QUERY_REQUIRED, never widened to \"everything\" (RULE-3), and a combination the provider answered with nothing is 404 NO_RESULTS carrying the applied facets (RULE-2) — rendered by the service's one advice. page and page_size are bound as numbers with a lower bound of one, so a malformed one is the framework's 400.",
+        "description_evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:15"
+        ],
+        "evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:30"
+        ],
+        "exercised": false,
+        "handler": {
+          "name": "search",
+          "return_type": "ResultSetView",
+          "source": "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:31"
+        },
+        "method": "GET",
+        "not_exercised": true,
+        "operationId": "get-search",
+        "parameters": [
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:30"
+            ],
+            "in": "query",
+            "name": "page",
+            "observed": [],
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "evidence": [
+              "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:30"
+            ],
+            "in": "query",
+            "name": "page_size",
+            "observed": [],
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "path": "/search",
+        "request_count": 0,
+        "request_type": null,
+        "requests": [],
+        "responses": {},
+        "source": "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:30",
+        "summary": "GET /search?q=&<facet>= — element 02's query answer, the same ResultSet body element 10 answers (element 11).",
+        "summary_evidence": [
+          "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:13"
+        ],
+        "summary_source": "javadoc"
       }
     }
   },

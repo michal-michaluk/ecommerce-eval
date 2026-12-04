@@ -31,16 +31,6 @@ import static shop.shopping.basket.BasketPriceFixture.theSecondItemOutOfStock;
 import static shop.shopping.basket.BasketPriceFixture.theThirdItemOfAnotherSeller;
 import static shop.shopping.basket.BasketPriceFixture.twice;
 
-/**
- * Element 04's acceptance table S1–S12, one test per row: the two offers of the capture priced over the selection (S1), the
- * selection being the subject (S2, S12), multiplication before summation (S3), an {@code outOfStock} row counted while
- * selected (S4) and an {@code unavailable} one excluded — from the shipment count too (S5), the SMART variant (S6), the
- * catalog discount reported and never double-counted (S7), one rate per seller shipment (S8), nothing selected as
- * {@code 0,00 zł} (S9) and the two refusals the item and the money types raise themselves (S10, S11).
- *
- * <p>Two further tests pin what no row of the table isolates: the discount line is multiplied by the quantity as well, and a
- * configuration that does not free the SMART channel keeps charging it.
- */
 class BasketPriceCalculationTest {
 
     @Test

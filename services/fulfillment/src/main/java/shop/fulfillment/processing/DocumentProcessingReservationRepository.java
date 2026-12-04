@@ -15,13 +15,6 @@ import shop.fulfillment.kernel.OrderProcessingId;
 import shop.fulfillment.kernel.ProductId;
 import shop.fulfillment.kernel.ReservationId;
 
-/**
- * The {@link ProcessingReservationRepository} adapter: one row per reservation a claim took, keyed by the id we minted.
- *
- * <p>The row is what makes the correlation survive the request that created it — the claim's own list of ids lives for the
- * life of one command — and it is written in the claim's transaction on purpose, so a claim that rolls back leaves no
- * reservation of ours behind (the warehouse side is compensated separately, phase-1 decision 2.5).
- */
 @Repository
 class DocumentProcessingReservationRepository implements ProcessingReservationRepository {
 

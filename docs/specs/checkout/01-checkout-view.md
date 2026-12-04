@@ -118,7 +118,7 @@ configured `listPrice` (**D32**, element 04 RULE-2): the strike renders `listPri
 renders `price`, and an entry without `listPrice` renders **no** strike — `SMART` is the badge, never a computed discount. The
 capture strikes the One Box row only, so every other row renders its configured charged price alone (`COURIER` `14,99 zł` with no
 strike, the fixture-only pair `0,00 zł`; element 04 RULE-2). The promise is the catalogue entry's configured text — static wording, never a computation and
-never the handover's `deliveryEstimate`, which the customer never sees (element 04 RULE-6, `04-delivery-method.md:179-182`, its
+never the handover's `deliveryEstimates`, which the customer never sees (element 04 RULE-6, `04-delivery-method.md:179-182`, its
 Q-04-2, D26). Neither amount is measured from anything: the pair is read from the catalogue entry and from no other source, so
 the view computes no price and no discount (D32, and Q-08-1 closes on the same reading).
 
@@ -225,7 +225,7 @@ not one of the seven (`prototypes/README.md` deviation 3; `checkout.json` `check
 note is part of the order at all is not decided by any material → Q-01-2.
 
 **VIEW-16 — The view computes no date and no availability.** The promise under the delivery method is the catalogue entry's
-configured text (element 04 RULE-6, `04-delivery-method.md:179-182`, D26), never the handover's `deliveryEstimate` — that estimate
+configured text (element 04 RULE-6, `04-delivery-method.md:179-182`, D26), never the handover's `deliveryEstimates` — those answers
 is the range the customer is owed and the customer never sees it; the view reads no catalogue availability and shows no stock state —
 the basket already refused what could not be bought (`docs/specs/basket/log.md:103`, basket D33).
 

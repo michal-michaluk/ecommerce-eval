@@ -1,7 +1,7 @@
 {
   "authentication": {
     "evidence": [
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:58"
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:50"
     ],
     "issuer": {
       "default": "https://keycloak.auth/realms/iot",
@@ -15,86 +15,86 @@
     },
     "mechanism": {
       "chain": "oauth2ResourceServer",
-      "line": 58,
+      "line": 50,
       "scheme": "jwt"
     }
   },
   "evidence": [
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:71",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:72",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:62",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:63",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:64",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:65",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:66",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:67",
     "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:73",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:74",
     "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:76",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:84",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:86",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:88",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:77",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:79",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:81",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:83",
     "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90",
     "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92",
     "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:108",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:110",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:112",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:114",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:116",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:118",
-    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:54"
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:96",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:98",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:100",
+    "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:46"
   ],
   "filter_chain": {
     "evidence": [
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:71",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:72",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:62",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:63",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:64",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:65",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:66",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:67",
       "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:73",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:74",
       "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:76",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:84",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:86",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:88",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:77",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:79",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:81",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:83",
       "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90",
       "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92",
       "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:108",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:110",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:112",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:114",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:116",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:118",
-      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:54"
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:96",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:98",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:100",
+      "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:46"
     ],
     "fallback": {
       "decision": "denyAll",
-      "line": 54,
+      "line": 46,
       "matcher": null
     },
-    "line": 50,
+    "line": 42,
     "path": "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java",
     "rules": [
       {
         "authorities": [],
         "decision": "permitAll",
-        "line": 71,
+        "line": 62,
         "matcher": "/actuator/health/**",
         "method": null
       },
       {
         "authorities": [],
         "decision": "permitAll",
-        "line": 72,
+        "line": 63,
         "matcher": "/actuator/info",
         "method": null
       },
       {
         "authorities": [],
         "decision": "permitAll",
-        "line": 73,
+        "line": 64,
         "matcher": "/error",
         "method": null
       },
       {
         "authorities": [],
         "decision": "authenticated",
-        "line": 74,
+        "line": 65,
         "matcher": "/actuator/**",
         "method": null
       },
@@ -103,7 +103,7 @@
           "SCOPE_shopping-service"
         ],
         "decision": "hasAuthority(SCOPE_shopping-service)",
-        "line": 75,
+        "line": 66,
         "matcher": "/orders",
         "method": "POST"
       },
@@ -112,7 +112,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 76,
+        "line": 67,
         "matcher": "/orders",
         "method": null
       },
@@ -121,7 +121,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 84,
+        "line": 73,
         "matcher": "/processing/{processingId}/assignment",
         "method": "POST"
       },
@@ -130,7 +130,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 86,
+        "line": 75,
         "matcher": "/processing/{processingId}/positions/{productNumber}",
         "method": "POST"
       },
@@ -139,7 +139,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 88,
+        "line": 77,
         "matcher": "/processing/{processingId}/packing",
         "method": "POST"
       },
@@ -148,7 +148,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 90,
+        "line": 79,
         "matcher": "/processing/{processingId}/readiness",
         "method": "POST"
       },
@@ -157,7 +157,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 92,
+        "line": 81,
         "matcher": "/processing/{processingId}/issues",
         "method": "POST"
       },
@@ -167,7 +167,7 @@
           "SCOPE_fulfillment-resolver"
         ],
         "decision": "hasAnyAuthority(SCOPE_fulfillment-employee, SCOPE_fulfillment-resolver)",
-        "line": 94,
+        "line": 83,
         "matcher": "/processing/{processingId}/hold/resume",
         "method": "POST"
       },
@@ -176,7 +176,7 @@
           "SCOPE_fulfillment-resolver"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-resolver)",
-        "line": 108,
+        "line": 90,
         "matcher": "/issues",
         "method": "GET"
       },
@@ -185,7 +185,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 110,
+        "line": 92,
         "matcher": "/processing/{processingId}/pick-list",
         "method": "GET"
       },
@@ -194,7 +194,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 112,
+        "line": 94,
         "matcher": "/processing/{processingId}/pick-workstation",
         "method": "GET"
       },
@@ -203,7 +203,7 @@
           "SCOPE_fulfillment-employee"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-employee)",
-        "line": 114,
+        "line": 96,
         "matcher": "/processing/{processingId}/documents/label",
         "method": "GET"
       },
@@ -212,7 +212,7 @@
           "SCOPE_fulfillment-customer"
         ],
         "decision": "hasAuthority(SCOPE_fulfillment-customer)",
-        "line": 116,
+        "line": 98,
         "matcher": "/processing/{processingId}/state",
         "method": "GET"
       },
@@ -222,7 +222,7 @@
           "SCOPE_fulfillment-resolver"
         ],
         "decision": "hasAnyAuthority(SCOPE_fulfillment-employee, SCOPE_fulfillment-resolver)",
-        "line": 118,
+        "line": 100,
         "matcher": "/processing/{processingId}",
         "method": "GET"
       }

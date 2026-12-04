@@ -20,17 +20,6 @@ import static shop.shopping.basket.BasketFixture.aRefusalOf;
 import static shop.shopping.money.MoneyFixture.PLN;
 import static shop.shopping.money.MoneyFixture.anAmount;
 
-/**
- * Element 07 §Error contract and element 11 §Error advice as one table: every code the service can raise answers the status its
- * contract gives it, and every body carries the code a client branches on — with the domain values that contract names and never
- * the message.
- *
- * <p>Codes no fixture-driven HTTP test can produce are pinned here and nowhere else — {@code CURRENCY_MISMATCH}, because the
- * increment's catalog sells in one currency only, {@code CONCURRENT_MODIFICATION}, because a single-threaded test cannot lose a
- * race, and every checkout refusal, because its route is another node's. Anything neither contract names is rethrown, which is
- * what makes the framework answer {@code 500} without a message — {@code CRM_UNAVAILABLE} included, because the adapter that
- * raises it keeps going.
- */
 class BasketErrorAdviceTest {
 
     final BasketErrorAdvice advice = new BasketErrorAdvice();
@@ -158,6 +147,22 @@ class BasketErrorAdviceTest {
     }
 
     @Test
+    void answersTheBrowseRefusalsInTheSameEnvelopeAndWithNoAdviceOfTheirOwn() {
+        assertRefused(Error.OFFER_NOT_FOUND, 404, """
+                { "error": "OFFER_NOT_FOUND", "offerId": "00000000000" }
+                """, "00000000000");
+        assertRefused(Error.PAGE_OUT_OF_RANGE, 404, """
+                { "error": "PAGE_OUT_OF_RANGE", "page": 99, "pages": 34 }
+                """, 99, 34);
+        assertRefused(Error.NO_RESULTS, 404, """
+                { "error": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }
+                """, List.of(Map.of("group", "Stan", "value", "używane")));
+        assertRefused(Error.QUERY_REQUIRED, 422, """
+                { "error": "QUERY_REQUIRED" }
+                """);
+    }
+
+    @Test
     void rethrowsTheCrmRefusalBecauseTheAdapterThatRaisesItKeepsGoing() {
         assertThatThrownBy(() -> advice.refused(aRefusalOf(Error.CRM_UNAVAILABLE, "ordered", "timeout"), aRoute()))
                 .isInstanceOfSatisfying(ShoppingException.class,
@@ -226,7 +231,6 @@ class BasketErrorAdviceTest {
         return new MockHttpServletRequest("PATCH", "/baskets/B-7f3a/items/OF-1001");
     }
 
-    /** Element 08's reported difference as the refusal carries it: the three movements, each a direction and an amount. */
     private static Map<String, Object> aDifference() {
         return Map.of("productValue", aMovement("dearer", 2000), "delivery", aMovement("same", 0),
                 "totalWithDelivery", aMovement("dearer", 2000));

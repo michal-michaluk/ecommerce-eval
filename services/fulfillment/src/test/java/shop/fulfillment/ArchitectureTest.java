@@ -10,24 +10,6 @@ import com.tngtech.archunit.lang.ArchRule;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-/**
- * The kernel/slice boundary of the fulfillment context, executable.
- *
- * <p>The context is one root package split into six: {@code kernel} is the jointly owned, immutable and public model
- * every slice reads, {@code processing} and {@code parcel} are the slices that own a mutable aggregate each and never see one
- * another, and {@code orders}, {@code customer} and {@code issues} are the read slices that see neither of them — they are fed
- * by the domain events and answer the orders list of element 15, the customer's state view of element 18 and the resolver's
- * issue dashboard of element 17. The six shared rule factories are instantiated once per package.
- *
- * <p>A slice's {@code sharedKernelUsed} is the kernel package — that is the one foreign package it may depend on. A
- * slice's {@code sharedKernelExposed} is the kernel package as well, which subtracts nothing: every type the slice
- * itself owns stays unexposed, so {@code modelIsolation} forbids any class outside the slice from touching it. That
- * one predicate is what forbids an inter-slice edge in both directions and a kernel type reaching back into a slice.
- *
- * <p>The kernel exposes all of itself by design, so its own {@code modelIsolation} has nothing left to check; it stays
- * declared — with {@code allowEmptyShould} — because the kernel-to-slice direction is only visible through the two
- * slices' rules, and deleting it would drop the kernel from this test.
- */
 @AnalyzeClasses(packages = "shop.fulfillment", importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 

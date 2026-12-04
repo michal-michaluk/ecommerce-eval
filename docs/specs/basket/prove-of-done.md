@@ -5,9 +5,9 @@ seed fault that unblocks `DoD18` (below), so the tree carries eight modified ser
 modified.
 Every row below is the corresponding row of [`index.md`](index.md) §Prove Definition of Done — 36 rows, `DoD1` … `DoD30`.
 `scenario:<n>` is step *n* of [`prototypes/basket-api.prove.md`](prototypes/basket-api.prove.md), executed by
-`prototypes/prove-local.sh` (one command: it checks the cluster, mints both realm-`shopping` tokens, derives `est_from`/`est_to`
-as today+2/+4 in Europe/Warsaw — `2026-11-29` / `2026-12-01` on this run — and runs all 24 steps). `05:I<n>` / `06:I<n>` are the
-interface scenarios of elements 05 and 06.
+`prototypes/prove-local.sh` (one command: it checks the cluster, mints both realm-`shopping` tokens and runs all 24 steps; the
+dates a golden asserts come from the `confirm_at` probe, `2026-12-02T17:40` in every step that carries one). `05:I<n>` /
+`06:I<n>` are the interface scenarios of elements 05 and 06.
 
 **Verdict vocabulary — exactly one token per row, so the tally is countable from the table.**
 
@@ -35,7 +35,7 @@ instead of only inside a test.
 | DoD3 | every §Elements link resolves | `test -f` on each of the 10 targets extracted from the §Elements table | `OK` ×10 (`01-basket-view.md` … `10-offer-change-events.md`), 10 files / 10 rows, exit `0` | PASS |
 | DoD3b | both scenarios validate | `prove validate prototypes/*.prove.md` (glob = `basket-api.prove.md`, `offer-catalog-port.prove.md`) | exit `0`, stdout **0 bytes**, stderr empty | PASS |
 | DoD3c | the scenario parses to 24 steps | `prove explain prototypes/basket-api.prove.md --format json` | `status: success`, `data.files[0].steps` length **24**, headings `1. … 24.` | PASS |
-| DoD3bN | a broken variable is refused, not guessed | `t=$(mktemp -t dod3bn.XXXXXX.md); sed 's/- est_from:/- est_gone:/' prototypes/basket-api.prove.md > "$t"; prove validate "$t"` (temp file removed) | exit **3** (the code the row requires); **11** `var.undefined: undefined variable {{est_from}} at step N (line L)` lines, steps 3, 4, 5, 6, 7, 11, 12, 15, 17, 20, 22 | PASS |
+| DoD3bN | a broken variable is refused, not guessed | `t=$(mktemp -t dod3bn.XXXXXX.md); sed 's/- base_url:/- base_gone:/' prototypes/basket-api.prove.md > "$t"; prove validate "$t"` (temp file removed) | exit **3** (the code the row requires); **24** `var.undefined: undefined variable {{base_url}} at step N (line L)` lines, steps 1–24 — the row is anchored on the one variable every step carries, because `est_from`/`est_to` retired with the range they derived | PASS |
 | DoD4 | the service builds | `services/shopping $ ./gradlew build`, then `./gradlew build --rerun-tasks` so no row rests on an `UP-TO-DATE` task | `BUILD SUCCESSFUL`, exit `0`; forced run `12 actionable tasks: 12 executed`, `BUILD SUCCESSFUL in 57s` — with the new seed, its mapping and its six tests | PASS |
 | DoD5 | two items, one shipment | `scenario:4` | 2 items `OF-1001`+`OF-1002`, `productValue 164880`, `delivery 9990`, `totalWithDelivery.amount == 174870` | PASS |
 | DoD6 | the same `PATCH` twice does not double | `scenario:5` | `OF-1001.quantity` still `1`, 2 items, `totalWithDelivery.amount == 174870` | PASS |

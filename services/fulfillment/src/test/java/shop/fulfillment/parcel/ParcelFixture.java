@@ -7,10 +7,6 @@ import java.util.Optional;
 
 import shop.fulfillment.kernel.CarrierPort;
 
-/**
- * The carrier boundary's collaborators, built where a test is allowed to build a wide constructor: the registration block, the
- * service that registers and collects, the status poll and the label projection.
- */
 public class ParcelFixture {
 
     public static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-19T10:00:00Z"), ZoneOffset.UTC);

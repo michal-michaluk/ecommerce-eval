@@ -29,19 +29,6 @@ import shop.fulfillment.tools.JsonConfiguration;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.http.MediaType.APPLICATION_PDF;
 
-/**
- * The one adapter behind {@link CarrierPort}: one carrier's HTTP surface translated into this context's vocabulary, and
- * nothing else.
- *
- * <p>It translates, it never decides. Our reference travels in and the carrier's identity comes back, and the two are never
- * merged; a label request asks for a document and returns the bytes the carrier printed, never bytes we compose; a status the
- * adapter cannot map comes back as {@link LegObservation#unmapped} with its raw payload kept, so the mapping can be corrected
- * later without having lost the fact ({@code 14-carrier-port.md} RULE-6, RULE-7).
- *
- * <p>The carrier's endpoints, its payload shapes and its status vocabulary are adapter detail — no type of the carrier's
- * leaves this class (spec D2, D3). Every credential comes from configuration and appears in no port signature, event or log
- * line (RULE-9).
- */
 class CarrierHttpClient implements CarrierPort {
 
     private static final String PARCELS = "/parcels";
@@ -94,10 +81,6 @@ class CarrierHttpClient implements CarrierPort {
         return Arrays.stream(rows).map(CarrierHttpClient::observationOf).toList();
     }
 
-    /**
-     * One carrier status as an observation: a status we recognise becomes one of our legs, a status we do not becomes an
-     * observation that moves nothing and keeps the payload — an unknown status is a value here, never an error.
-     */
     private static LegObservation observationOf(StatusRow row) {
         String raw = JsonConfiguration.OBJECT_MAPPER.writeValueAsString(row);
         return legOf(row.status())
@@ -105,7 +88,6 @@ class CarrierHttpClient implements CarrierPort {
                 .orElseGet(() -> LegObservation.unmapped(row.occurredAt(), row.status(), raw));
     }
 
-    /** The carrier's codes, in the adapter and nowhere else: the port speaks L1–L6 with our names (RULE-7). */
     private static Optional<Leg> legOf(String carrierStatus) {
         return switch (carrierStatus) {
             case "REGISTERED" -> Optional.of(Leg.L1);
@@ -143,13 +125,6 @@ class CarrierHttpClient implements CarrierPort {
                 .body(type);
     }
 
-    /**
-     * What the deployment configures: the carrier's base URL and the credential this boundary authenticates with. Both come
-     * from configuration and neither is in this repository (RULE-9).
-     *
-     * @param url   the carrier's base URL
-     * @param token the credential, supplied by the deployment's secret
-     */
     record Settings(String url, String token) {
 
         static final String PREFIX = "fulfillment.carrier";
@@ -165,7 +140,6 @@ class CarrierHttpClient implements CarrierPort {
         }
     }
 
-    /** What we send to register one parcel: our reference, both addresses, the parcel's facts, the opaque money. */
     @Builder
     record RegistrationBody(
             String reference,
@@ -193,7 +167,6 @@ class CarrierHttpClient implements CarrierPort {
         }
     }
 
-    /** One postal address on the carrier's wire. */
     record AddressBody(String street, String city, String postalCode, String country) {
 
         static AddressBody of(Address address) {
@@ -205,19 +178,15 @@ class CarrierHttpClient implements CarrierPort {
         }
     }
 
-    /** The identity the carrier assigned and the sequence it will print. */
     record RegistrationAnswer(String waybill, int sequence, int ofTotal) {
     }
 
-    /** The one parcel a collection is booked for, named by our reference and the carrier's identity. */
     record CollectionBody(String reference, String waybill) {
     }
 
-    /** The carrier's opaque booking handle. */
     record CollectionAnswer(String handle) {
     }
 
-    /** One status the carrier reports for one parcel. */
     record StatusRow(String status, Instant occurredAt) {
     }
 }

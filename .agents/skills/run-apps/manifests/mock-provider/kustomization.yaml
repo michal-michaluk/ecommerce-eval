@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# The simulated provider of the browsing slice (element 09, D24): a plain Node container beside
+# shopping, in the namespace shopping. It carries no secrets, no config and no database, so this
+# kustomization adds nothing to the two manifests — the base URL is shopping's own literal
+# (`manifests/shopping/kustomization.yaml`).
+namespace: shopping
+
+resources:
+  - deployment.yaml
+  - service.yaml

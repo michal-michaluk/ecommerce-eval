@@ -9,14 +9,6 @@ import java.util.Optional;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.customer.CustomerId;
 
-/**
- * The {@link BasketRepository} port backed by maps: the same find-or-create lifecycle the adapter has, without a database,
- * so a unit test asserts the use case and not the storage. It drains the aggregate's buffer on save the way the adapter
- * does, so the events a test sees are the ones that were published.
- *
- * <p>{@link #loseTheCreateTo} reproduces what the schema does under a race: the customer's basket appears between the read
- * and the write, and the write is refused — the one branch of the service no single-threaded test would reach.
- */
 class FakeBasketRepository implements BasketRepository {
 
     final Map<String, BasketEditor> baskets = new LinkedHashMap<>();

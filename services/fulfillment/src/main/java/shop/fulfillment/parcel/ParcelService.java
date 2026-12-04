@@ -19,19 +19,6 @@ import shop.fulfillment.kernel.ParcelState;
 import shop.fulfillment.kernel.Parcels;
 import shop.fulfillment.kernel.RegistrationRequest;
 
-/**
- * The parcel side of the lane: one parcel is registered at the very beginning — on the first scan of its order (register
- * D11) — and collected when the order is ready, and nothing physical is recorded before the carrier answered an identity
- * (element 03 RULE-1).
- *
- * <p>It holds no rule. Whether a leg may move, that one processing owns one parcel and that a carrier identity is only ever
- * what a response assigned are the aggregate's and the port's; this class mints our reference, asks the carrier once and
- * stores the result. A registration addressed at a processing that already has a parcel answers that parcel and consumes no
- * second number, so a repeated scan cannot register twice.
- *
- * <p>A deployment with no carrier still boots and is refused loudly: no reference is invented, no placeholder identity is
- * stored, and no parcel record exists until a carrier answered (element 14 RULE-1, spec D14).
- */
 @Service
 @Transactional
 class ParcelService implements Parcels {
@@ -69,7 +56,6 @@ class ParcelService implements Parcels {
         parcels.get(parcelId).ifPresent(this::collect);
     }
 
-    /** Asks the carrier to collect a parcel that has no open collection yet; a parcel already booked books nothing. */
     private void collect(ParcelEditor parcel) {
         ParcelState parcelState = parcel.toParcelState();
         if (parcelState.legState() != LegState.PARCEL_REGISTERED) {

@@ -4,10 +4,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * The warehouse values the tests work with: what a location holds, what a scan confirmed and the note a goods issue
- * answers.
- */
 public class WarehouseFixture {
 
     public static final LocationCode A_SHELF = new LocationCode("A-01-01");

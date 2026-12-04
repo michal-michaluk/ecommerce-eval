@@ -1,6 +1,6 @@
 # Genre provenance — the shopping docset
 
-Authored, not generated. No `<!-- evidence: -->` marker points into this file. One row per genre claim
+Authored, not generated. No `<!-- evidence:  -->` marker points into this file. One row per genre claim
 applied to the shopping docset; the knowledge base is
 `~/.agents/knowledge/enterprise-software-documentation`, and the instantiation of the pipeline is
 `docs/scripts/config.shopping.json`.
@@ -44,9 +44,9 @@ dashboard, no objective, no rotation.
 | operations manual — revision history | `product-user-docs/release-notes-and-changelog` §7.3 | history quoted from version control, with the classification's own uncertainty printed |
 | business guide (whole) | `business-operations/business-domain-overview` §7.3 | actors, capabilities and where responsibility ends, before any rule |
 | business guide — glossary | `requirements/glossary-ubiquitous-language` §7.3 | one definition per term, synonyms rejected explicitly, each term citing its code |
-| business guide — rules | `business-operations/business-rules-and-decision-tables` §7.3 | four labelled parts per rule: Inputs, Output, Configuration, Internal data fetched — twelve basket rules and eight checkout rules, in one table set because they are one process |
+| business guide — rules | `business-operations/business-rules-and-decision-tables` §7.3 | four labelled parts per rule: Inputs, Output, Configuration, Internal data fetched — twelve basket rules, eight checkout rules and three catalogue rules, in one table set because they are one process |
 | integrator guide — checkout bodies | `architecture/integration-catalogue-and-interface-specs` §7.3 | the checkout's whole-page answer and its confirmation stated field by field, including the two fields that are explicitly `null` |
-| integrator guide — two contracts | `systems-services/api-and-integration-documentation` §7.3 | one chapter covering both executable contracts, and naming which refusals each of them cannot reach |
+| integrator guide — three contracts | `systems-services/api-and-integration-documentation` §7.3 | one chapter covering the three executable contracts, and naming which refusals each of them cannot reach |
 | business guide — process maps | `business-operations/end-to-end-process-maps` §7.3 | steps name real route ids; the maps say they are not BPMN |
 | business guide — impact | `risk-resilience/business-impact-analysis` §7.3 | MTPD/RTO/RPO as a gap, never an estimate |
 | all documents — gaps appendix | `operations-support/runbook` §7.6 | an absent capability is a numbered gap, never advice |

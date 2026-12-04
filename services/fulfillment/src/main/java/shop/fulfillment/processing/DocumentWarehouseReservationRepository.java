@@ -17,14 +17,6 @@ import java.util.stream.Collectors;
 
 import shop.fulfillment.kernel.ReservationId;
 
-/**
- * The {@link WarehouseReservationRepository} adapter: one row per reservation this boundary took at the warehouse.
- *
- * <p>The allocation pks live as the comma-separated list the allocate call answered them with, and the goods issue
- * document is stamped here so a repeated {@code issue} answers the same note instead of booking the goods out twice
- * (RULE-5). Nothing of the warehouse's own model is stored beside them: an order pk and an allocation pk are opaque
- * numbers this table correlates, never a type of the warehouse's.
- */
 @Repository
 class DocumentWarehouseReservationRepository implements WarehouseReservationRepository {
 

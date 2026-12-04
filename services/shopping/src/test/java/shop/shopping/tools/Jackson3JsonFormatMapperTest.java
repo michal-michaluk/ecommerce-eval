@@ -6,13 +6,6 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The one adapter Hibernate is told to use for a JSON column (`hibernate-types.properties`): the format mapper between a
- * JSONB document and the record an attribute holds.
- *
- * <p>A {@code CharSequence} is not a {@code String} — Hibernate hands over whatever buffer the driver produced — so both
- * spellings are read, and a document it cannot parse is a failure of the mapping rather than a silent {@code null} attribute.
- */
 class Jackson3JsonFormatMapperTest {
 
     private final Jackson3JsonFormatMapper mapper = new Jackson3JsonFormatMapper();

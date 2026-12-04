@@ -18,10 +18,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-/**
- * {@code GET /baskets} over the real chain: the customer who has no basket is answered the one they always own, a later read
- * answers the same row, and nobody without the customer's scope reaches it (steps 1, 23 and 24 of the contract).
- */
 @IntegrationTest
 @Import(FixedClockFixture.class)
 class BasketsControllerTest {

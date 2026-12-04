@@ -11,11 +11,6 @@ import shop.fulfillment.kernel.WarehouseStock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * A deployment with no warehouse configured: the service boots, the port stays {@code Optional}-wired because no adapter
- * bean exists at all, and the first claim is refused with {@code WAREHOUSE_NOT_WIRED} instead of claiming an order whose
- * stock nobody reserved (element 13 RULE-7, spec D14, phase-1 decision 2.6).
- */
 @IntegrationTest
 class WarehouseWiringTest {
 

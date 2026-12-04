@@ -12,11 +12,6 @@ import shop.fulfillment.kernel.ProcessingState;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Element 15's read model: one row per current order, find-or-create on every event, and the state recomputed from the facts
- * the row holds — so the same events in the other order end in the same row, and a fact the list receives twice is the fact
- * it already had.
- */
 @IntegrationTest
 class OrdersListProjectionTest {
 

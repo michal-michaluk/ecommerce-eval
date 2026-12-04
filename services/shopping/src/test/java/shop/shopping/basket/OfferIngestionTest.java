@@ -54,15 +54,6 @@ import static shop.shopping.basket.OfferCatalogFixture.anOfferSoldBy;
 import static shop.shopping.basket.OfferCatalogFixture.anOfferWhoseStockWasNotRead;
 import static shop.shopping.basket.OfferCatalogFixture.withoutTitle;
 
-/**
- * Element 10's application path in process (D39): one observation applied to one row, availability re-decided by element 06,
- * the snapshot replaced with what the provider said, and the four rules that make the path safe — an event never creates a row
- * (EVT-2), a read after an event still wins (EVT-3), a duplicate delivery costs nothing (EVT-4), and no observation is ever
- * answered with a reservation (EVT-6, DoD17).
- *
- * <p>The second half is D53: the row keeps the price it is sold at and the flattened discount with their kinds stated, and the
- * catalog's list price reaches nothing an aggregate or a line could read.
- */
 class OfferIngestionTest {
 
     final FakeBasketRepository baskets = new FakeBasketRepository();
@@ -211,7 +202,7 @@ class OfferIngestionTest {
         BasketService readingTheCatalog = aServiceOf(aBasketCurrency(), NOW, baskets, catalog, checkout);
         baskets.save(aBasketWith(aFirstItem()));
 
-        readingTheCatalog.setQuantity(BASKET_ID, FIRST_OFFER, 10, aCaller());
+        readingTheCatalog.setQuantity(BASKET_ID, FIRST_OFFER, 10, aCaller(), null);
 
         assertThat(catalog.reads()).singleElement().isEqualTo(List.of(FIRST_OFFER));
         assertThat(catalog.read(List.of(FIRST_OFFER)).get(0).stock())

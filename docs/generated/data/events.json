@@ -2,11 +2,11 @@
   "events": [
     {
       "declared_in": {
-        "line": 18,
+        "line": 11,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:18"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:11"
       ],
       "fields": [
         {
@@ -22,48 +22,48 @@
         {
           "event": "OrderProcessingStarted",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:60"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:43"
           ],
           "handler": "CustomerStateProjection",
-          "line": 60,
+          "line": 43,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "OrderProcessingStarted",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:62"
+            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:44"
           ],
           "handler": "IssueDashboardProjection",
-          "line": 62,
+          "line": 44,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
         },
         {
           "event": "OrderProcessingStarted",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:48"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:33"
           ],
           "handler": "OrdersListProjection",
-          "line": 48,
+          "line": 33,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.OrderProcessingStarted",
       "persisted_as": [],
-      "record_line": 39,
+      "record_line": 31,
       "version": "1",
       "wire_name": "OrderProcessingStarted_v1",
       "wired_type": "OrderProcessingStarted"
     },
     {
       "declared_in": {
-        "line": 19,
+        "line": 12,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:19"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:12"
       ],
       "fields": [
         {
@@ -79,48 +79,48 @@
         {
           "event": "EmployeeAssigned",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:66"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:49"
           ],
           "handler": "CustomerStateProjection",
-          "line": 66,
+          "line": 49,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "EmployeeAssigned",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:67"
+            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:49"
           ],
           "handler": "IssueDashboardProjection",
-          "line": 67,
+          "line": 49,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
         },
         {
           "event": "EmployeeAssigned",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:54"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:39"
           ],
           "handler": "OrdersListProjection",
-          "line": 54,
+          "line": 39,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.EmployeeAssigned",
       "persisted_as": [],
-      "record_line": 43,
+      "record_line": 34,
       "version": "1",
       "wire_name": "EmployeeAssigned_v1",
       "wired_type": "EmployeeAssigned"
     },
     {
       "declared_in": {
-        "line": 20,
+        "line": 13,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:20"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:13"
       ],
       "fields": [
         {
@@ -136,38 +136,38 @@
         {
           "event": "PositionPicked",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:72"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:55"
           ],
           "handler": "CustomerStateProjection",
-          "line": 72,
+          "line": 55,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "PositionPicked",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:61"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:45"
           ],
           "handler": "OrdersListProjection",
-          "line": 61,
+          "line": 45,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.PositionPicked",
       "persisted_as": [],
-      "record_line": 47,
+      "record_line": 37,
       "version": "1",
       "wire_name": "PositionPicked_v1",
       "wired_type": "PositionPicked"
     },
     {
       "declared_in": {
-        "line": 21,
+        "line": 14,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:21"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:14"
       ],
       "fields": [
         {
@@ -183,38 +183,38 @@
         {
           "event": "PositionPacked",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:78"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:61"
           ],
           "handler": "CustomerStateProjection",
-          "line": 78,
+          "line": 61,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "PositionPacked",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:68"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:51"
           ],
           "handler": "OrdersListProjection",
-          "line": 68,
+          "line": 51,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.PositionPacked",
       "persisted_as": [],
-      "record_line": 51,
+      "record_line": 40,
       "version": "1",
       "wire_name": "PositionPacked_v1",
       "wired_type": "PositionPacked"
     },
     {
       "declared_in": {
-        "line": 22,
+        "line": 15,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:22"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:15"
       ],
       "fields": [
         {
@@ -230,38 +230,38 @@
         {
           "event": "ReadyForDeliveryConfirmed",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:96"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:79"
           ],
           "handler": "CustomerStateProjection",
-          "line": 96,
+          "line": 79,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "ReadyForDeliveryConfirmed",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:75"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:57"
           ],
           "handler": "OrdersListProjection",
-          "line": 75,
+          "line": 57,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.ReadyForDeliveryConfirmed",
       "persisted_as": [],
-      "record_line": 55,
+      "record_line": 43,
       "version": "1",
       "wire_name": "ReadyForDeliveryConfirmed_v1",
       "wired_type": "ReadyForDeliveryConfirmed"
     },
     {
       "declared_in": {
-        "line": 24,
+        "line": 17,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:24"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:17"
       ],
       "fields": [
         {
@@ -273,38 +273,38 @@
         {
           "event": "OrderDelivered",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:102"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:85"
           ],
           "handler": "CustomerStateProjection",
-          "line": 102,
+          "line": 85,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "OrderDelivered",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:82"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:63"
           ],
           "handler": "OrdersListProjection",
-          "line": 82,
+          "line": 63,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.OrderDelivered",
       "persisted_as": [],
-      "record_line": 59,
+      "record_line": 46,
       "version": "1",
       "wire_name": "OrderDelivered_v1",
       "wired_type": "OrderDelivered"
     },
     {
       "declared_in": {
-        "line": 25,
+        "line": 18,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:25"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:18"
       ],
       "fields": [
         {
@@ -336,28 +336,28 @@
         {
           "event": "IssueReported",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:72"
+            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:54"
           ],
           "handler": "IssueDashboardProjection",
-          "line": 72,
+          "line": 54,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
         }
       ],
       "java_type": "DomainEvent.IssueReported",
       "persisted_as": [],
-      "record_line": 77,
+      "record_line": 54,
       "version": "1",
       "wire_name": "IssueReported_v1",
       "wired_type": "IssueReported"
     },
     {
       "declared_in": {
-        "line": 26,
+        "line": 19,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:26"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:19"
       ],
       "fields": [
         {
@@ -373,48 +373,48 @@
         {
           "event": "HoldPlaced",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:84"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:67"
           ],
           "handler": "CustomerStateProjection",
-          "line": 84,
+          "line": 67,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "HoldPlaced",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:77"
+            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:59"
           ],
           "handler": "IssueDashboardProjection",
-          "line": 77,
+          "line": 59,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
         },
         {
           "event": "HoldPlaced",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:89"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:69"
           ],
           "handler": "OrdersListProjection",
-          "line": 89,
+          "line": 69,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.HoldPlaced",
       "persisted_as": [],
-      "record_line": 82,
+      "record_line": 58,
       "version": "1",
       "wire_name": "HoldPlaced_v1",
       "wired_type": "HoldPlaced"
     },
     {
       "declared_in": {
-        "line": 27,
+        "line": 20,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:27"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:20"
       ],
       "fields": [
         {
@@ -430,48 +430,48 @@
         {
           "event": "OrderResumed",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:90"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:73"
           ],
           "handler": "CustomerStateProjection",
-          "line": 90,
+          "line": 73,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "OrderResumed",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:82"
+            "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:64"
           ],
           "handler": "IssueDashboardProjection",
-          "line": 82,
+          "line": 64,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
         },
         {
           "event": "OrderResumed",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:96"
+            "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:75"
           ],
           "handler": "OrdersListProjection",
-          "line": 96,
+          "line": 75,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "java_type": "DomainEvent.OrderResumed",
       "persisted_as": [],
-      "record_line": 86,
+      "record_line": 61,
       "version": "1",
       "wire_name": "OrderResumed_v1",
       "wired_type": "OrderResumed"
     },
     {
       "declared_in": {
-        "line": 28,
+        "line": 21,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:28"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:21"
       ],
       "fields": [
         {
@@ -498,18 +498,18 @@
       "handlers": [],
       "java_type": "DomainEvent.StockChanged",
       "persisted_as": [],
-      "record_line": 68,
+      "record_line": 50,
       "version": "1",
       "wire_name": "StockChanged_v1",
       "wired_type": "StockChanged"
     },
     {
       "declared_in": {
-        "line": 29,
+        "line": 22,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:29"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:22"
       ],
       "fields": [
         {
@@ -525,28 +525,28 @@
         {
           "event": "DeliveryNumberGenerated",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:109"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:91"
           ],
           "handler": "CustomerStateProjection",
-          "line": 109,
+          "line": 91,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         }
       ],
       "java_type": "DomainEvent.DeliveryNumberGenerated",
       "persisted_as": [],
-      "record_line": 90,
+      "record_line": 64,
       "version": "1",
       "wire_name": "DeliveryNumberGenerated_v1",
       "wired_type": "DeliveryNumberGenerated"
     },
     {
       "declared_in": {
-        "line": 31,
+        "line": 24,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:31"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:24"
       ],
       "fields": [
         {
@@ -562,28 +562,28 @@
         {
           "event": "CollectionRequested",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:115"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:96"
           ],
           "handler": "CustomerStateProjection",
-          "line": 115,
+          "line": 96,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         }
       ],
       "java_type": "DomainEvent.CollectionRequested",
       "persisted_as": [],
-      "record_line": 94,
+      "record_line": 67,
       "version": "1",
       "wire_name": "CollectionRequested_v1",
       "wired_type": "CollectionRequested"
     },
     {
       "declared_in": {
-        "line": 32,
+        "line": 25,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:32"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:25"
       ],
       "fields": [
         {
@@ -603,38 +603,38 @@
         {
           "event": "DeliveryStateNotified",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:121"
+            "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:101"
           ],
           "handler": "CustomerStateProjection",
-          "line": 121,
+          "line": 101,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         },
         {
           "event": "DeliveryStateNotified",
           "evidence": [
-            "services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:34"
+            "services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:19"
           ],
           "handler": "DeliveryStateListener",
-          "line": 34,
+          "line": 19,
           "method": "handle",
           "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java"
         }
       ],
       "java_type": "DomainEvent.DeliveryStateNotified",
       "persisted_as": [],
-      "record_line": 98,
+      "record_line": 70,
       "version": "1",
       "wire_name": "DeliveryStateNotified_v1",
       "wired_type": "DeliveryStateNotified"
     },
     {
       "declared_in": {
-        "line": 33,
+        "line": 26,
         "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
       },
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:33"
+        "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:26"
       ],
       "fields": [
         {
@@ -653,7 +653,7 @@
       "handlers": [],
       "java_type": "DomainEvent.DeliveryStatusUnrecognised",
       "persisted_as": [],
-      "record_line": 101,
+      "record_line": 72,
       "version": "1",
       "wire_name": "DeliveryStatusUnrecognised_v1",
       "wired_type": "DeliveryStatusUnrecognised"
@@ -663,65 +663,95 @@
     {
       "event": "OrderProcessingStarted",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:60"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:43"
       ],
       "handler": "CustomerStateProjection",
-      "line": 60,
+      "line": 43,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "EmployeeAssigned",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:66"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:49"
       ],
       "handler": "CustomerStateProjection",
-      "line": 66,
+      "line": 49,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "PositionPicked",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:72"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:55"
       ],
       "handler": "CustomerStateProjection",
-      "line": 72,
+      "line": 55,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "PositionPacked",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:78"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:61"
       ],
       "handler": "CustomerStateProjection",
-      "line": 78,
+      "line": 61,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "HoldPlaced",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:84"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:67"
       ],
       "handler": "CustomerStateProjection",
-      "line": 84,
+      "line": 67,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "OrderResumed",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:90"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:73"
       ],
       "handler": "CustomerStateProjection",
-      "line": 90,
+      "line": 73,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "ReadyForDeliveryConfirmed",
+      "evidence": [
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:79"
+      ],
+      "handler": "CustomerStateProjection",
+      "line": 79,
+      "method": "handle",
+      "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
+    },
+    {
+      "event": "OrderDelivered",
+      "evidence": [
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:85"
+      ],
+      "handler": "CustomerStateProjection",
+      "line": 85,
+      "method": "handle",
+      "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
+    },
+    {
+      "event": "DeliveryNumberGenerated",
+      "evidence": [
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:91"
+      ],
+      "handler": "CustomerStateProjection",
+      "line": 91,
+      "method": "handle",
+      "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
+    },
+    {
+      "event": "CollectionRequested",
       "evidence": [
         "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:96"
       ],
@@ -731,137 +761,137 @@
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
-      "event": "OrderDelivered",
-      "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:102"
-      ],
-      "handler": "CustomerStateProjection",
-      "line": 102,
-      "method": "handle",
-      "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
-    },
-    {
-      "event": "DeliveryNumberGenerated",
-      "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:109"
-      ],
-      "handler": "CustomerStateProjection",
-      "line": 109,
-      "method": "handle",
-      "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
-    },
-    {
-      "event": "CollectionRequested",
-      "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:115"
-      ],
-      "handler": "CustomerStateProjection",
-      "line": 115,
-      "method": "handle",
-      "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
-    },
-    {
       "event": "DeliveryStateNotified",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:121"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:101"
       ],
       "handler": "CustomerStateProjection",
-      "line": 121,
+      "line": 101,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
     },
     {
       "event": "OrderProcessingStarted",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:62"
+        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:44"
       ],
       "handler": "IssueDashboardProjection",
-      "line": 62,
+      "line": 44,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
     },
     {
       "event": "EmployeeAssigned",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:67"
+        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:49"
       ],
       "handler": "IssueDashboardProjection",
-      "line": 67,
+      "line": 49,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
     },
     {
       "event": "IssueReported",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:72"
+        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:54"
       ],
       "handler": "IssueDashboardProjection",
-      "line": 72,
+      "line": 54,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
     },
     {
       "event": "HoldPlaced",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:77"
+        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:59"
       ],
       "handler": "IssueDashboardProjection",
-      "line": 77,
+      "line": 59,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
     },
     {
       "event": "OrderResumed",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:82"
+        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:64"
       ],
       "handler": "IssueDashboardProjection",
-      "line": 82,
+      "line": 64,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
     },
     {
       "event": "OrderProcessingStarted",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:48"
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:33"
       ],
       "handler": "OrdersListProjection",
-      "line": 48,
+      "line": 33,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
     },
     {
       "event": "EmployeeAssigned",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:54"
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:39"
       ],
       "handler": "OrdersListProjection",
-      "line": 54,
+      "line": 39,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
     },
     {
       "event": "PositionPicked",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:61"
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:45"
       ],
       "handler": "OrdersListProjection",
-      "line": 61,
+      "line": 45,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
     },
     {
       "event": "PositionPacked",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:68"
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:51"
       ],
       "handler": "OrdersListProjection",
-      "line": 68,
+      "line": 51,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
     },
     {
       "event": "ReadyForDeliveryConfirmed",
+      "evidence": [
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:57"
+      ],
+      "handler": "OrdersListProjection",
+      "line": 57,
+      "method": "handle",
+      "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
+    },
+    {
+      "event": "OrderDelivered",
+      "evidence": [
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:63"
+      ],
+      "handler": "OrdersListProjection",
+      "line": 63,
+      "method": "handle",
+      "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
+    },
+    {
+      "event": "HoldPlaced",
+      "evidence": [
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:69"
+      ],
+      "handler": "OrdersListProjection",
+      "line": 69,
+      "method": "handle",
+      "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
+    },
+    {
+      "event": "OrderResumed",
       "evidence": [
         "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:75"
       ],
@@ -871,52 +901,22 @@
       "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
     },
     {
-      "event": "OrderDelivered",
-      "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:82"
-      ],
-      "handler": "OrdersListProjection",
-      "line": 82,
-      "method": "handle",
-      "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
-    },
-    {
-      "event": "HoldPlaced",
-      "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:89"
-      ],
-      "handler": "OrdersListProjection",
-      "line": 89,
-      "method": "handle",
-      "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
-    },
-    {
-      "event": "OrderResumed",
-      "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:96"
-      ],
-      "handler": "OrdersListProjection",
-      "line": 96,
-      "method": "handle",
-      "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
-    },
-    {
       "event": "DeliveryStateNotified",
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:34"
+        "services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java:19"
       ],
       "handler": "DeliveryStateListener",
-      "line": 34,
+      "line": 19,
       "method": "handle",
       "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DeliveryStateListener.java"
     }
   ],
   "registration": {
     "evidence": [
-      "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:16"
+      "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:9"
     ],
     "interface": "DomainEvent",
-    "line": 16,
+    "line": 9,
     "path": "services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java"
   }
 }

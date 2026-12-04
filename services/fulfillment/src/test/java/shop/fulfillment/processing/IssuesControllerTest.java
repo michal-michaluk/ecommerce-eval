@@ -23,12 +23,6 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Elements 04, 09 and 11 over the real chain: reporting an issue holds the whole order once, a second issue joins the hold it
- * needs no second one, only a resume that leaves nothing open lifts it, and the refusals answer the codes element 11 gives
- * them — {@code NOT_STARTED}, {@code PAST_HANDOVER}, {@code ISSUES_REMAIN} with its count, and the {@code 404} of an issue the
- * order does not account for.
- */
 @IntegrationTest
 @Import(FakePorts.class)
 class IssuesControllerTest {
@@ -283,7 +277,6 @@ class IssuesControllerTest {
         return processingId;
     }
 
-    /** The order has two lines, so one scan leaves a position open — the state an issue is reported in. */
     private String pickingProcessing() {
         return pickingProcessing(OrderFixture.ORDER_HASH);
     }

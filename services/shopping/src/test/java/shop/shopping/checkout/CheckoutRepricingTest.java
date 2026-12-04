@@ -16,26 +16,16 @@ import shop.shopping.handover.HandoverFixture;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 import shop.shopping.money.Totals;
-import shop.shopping.offer.OfferSnapshot;
+import shop.shopping.offer.ItemAvailability;
+import shop.shopping.offer.OfferContent;
+import shop.shopping.offer.OfferIdentity;
+import shop.shopping.offer.OfferPrice;
+import shop.shopping.offer.OfferUnreadable;
+import shop.shopping.offer.OfferVariants;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 08 as a table (RP-1…RP-9): every row states the reads, the chosen method and the three amounts of the handover, so a test
- * reads in the vocabulary of the scenario it proves. Each row asserts the per-line {@code handoverPrice}, {@code currentPrice} and
- * {@code lineTotal}, the three repriced totals, the three signed differences and the blocked set, and every row also proves the
- * identity {@code difference.totalWithDelivery = difference.productValue + difference.delivery} in signed fine units — which is the
- * only form in which it can hold, since {@code Money} may not go negative (RULE-6) and the directions of the three parts differ.
- *
- * <p>The rows are the spec's own: RP-1 a dearer method replacing the handover's delivery (D16), RP-2 a {@code 0,00 zł} delivery,
- * RP-3/RP-4 the checkout screen's {@code 162,92}, RP-5 a failed read that keeps its price and still blocks (RULE-3), RP-6 a removed
- * offer contributing {@code 0} (RULE-4), RP-7 an answer in another currency kept as stale without converting (B-3), RP-8 the
- * tenths digit, RP-9 the default variant before a method is chosen. The rows outside the table pin what a row cannot:
- * {@code lineTotal = currentPrice × quantity} at a quantity above one (RULE-1), an answer that reports no stock still being a
- * priced answer (element 08 §Branches, "no fourth class"), a read that answers about an offer the handover did not select
- * (RULE-2) and the one rounding step staying at the render (RULE-7).
- */
 class CheckoutRepricingTest {
 
     @ParameterizedTest(name = "{0}")
@@ -72,20 +62,80 @@ class CheckoutRepricingTest {
     }
 
     @Test
-    void repricesAgainstTheReadsDiscountAndPassesTheHandoverDiscountValueThrough() {
+    void repricesAgainstTheReadsPriceAndStatesNoDiscountBecauseTheSharedOfferStatesNone() {
         Repricing answer = CheckoutRepricingFixture.aDiscountedHandoverRepriced();
         RepricedLine line = answer.lines().getFirst();
 
         assertThat(line.handoverPrice().amount()).isEqualTo(99890);
         assertThat(line.currentPrice().amount()).isEqualTo(95990);
-        assertThat(line.discount().amount()).isEqualTo(5000);
+        assertThat(line.discount().amount()).isZero();
+        assertThat(line.discount().kind()).isEqualTo(Money.Kind.discount);
         assertThat(line.lineTotal().amount()).isEqualTo(95990);
         assertThat(answer.repricedTotals().discountValue().amount()).isEqualTo(10000);
         assertThat(answer.difference().productValue()).isEqualTo(CheckoutRepricingFixture.cheaper(3900));
     }
 
     @Test
-    void statesAnExplicitRemovalAsAnOmissionSoTheLineBlocksAndKeepsTheHandoverPair() {
+    void carriesTheProductNumberTheProviderStatesAndTheOfferNumberWhenItStatesNone() {
+        Repricing answer = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.pricedWith(CheckoutRepricingFixture.X_WING, "75423", 99890),
+                        CheckoutRepricingFixture.priced(CheckoutRepricingFixture.FALCON, 64990)));
+
+        assertThat(answer.lines()).extracting(RepricedLine::productNumber)
+                .containsExactly("75423", CheckoutRepricingFixture.FALCON);
+        assertThat(answer.lines()).extracting(RepricedLine::name)
+                .containsExactly("LEGO Star Wars X-Wing", "LEGO Sokół Millennium");
+        assertThat(answer.blocked()).isEmpty();
+    }
+
+    @Test
+    void statesARefusedAndAnUnansweredReadAsTheOneFailedLineElement08BNames() {
+        Repricing refused = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
+                        CheckoutRepricingFixture.refused(CheckoutRepricingFixture.FALCON)));
+        Repricing silent = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
+                        CheckoutRepricingFixture.silent(CheckoutRepricingFixture.FALCON)));
+
+        assertThat(refused).isEqualTo(silent);
+        RepricedLine failed = refused.lines().getLast();
+        assertThat(failed.state()).isEqualTo(RepricedLine.State.stale);
+        assertThat(failed.currentPrice().amount()).isEqualTo(64990);
+        assertThat(failed.lineTotal().amount()).isEqualTo(64990);
+        assertThat(failed.productNumber()).isNull();
+        assertThat(refused.difference().productValue()).isEqualTo(CheckoutRepricingFixture.same());
+        assertThat(refused.blocked()).containsExactly(CheckoutRepricingFixture.FALCON);
+    }
+
+    @Test
+    void keepsTheHandoverPairForAnOfferTheProviderStatesNoPriceFor() {
+        Repricing answer = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
+                        CheckoutRepricingFixture.unpriced(CheckoutRepricingFixture.FALCON)));
+        RepricedLine unpriced = answer.lines().getLast();
+
+        assertThat(unpriced.state()).isEqualTo(RepricedLine.State.stale);
+        assertThat(unpriced.currentPrice().amount()).isEqualTo(64990);
+        assertThat(unpriced.lineTotal().amount()).isEqualTo(64990);
+        assertThat(unpriced.productNumber()).isEqualTo(CheckoutRepricingFixture.FALCON);
+        assertThat(answer.blocked()).isEmpty();
+    }
+
+    @Test
+    void statesBothSpellingsOfARemovalAsTheOneUnavailableLine() {
+        Repricing absent = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
+                        CheckoutRepricingFixture.removed(CheckoutRepricingFixture.FALCON)));
+        Repricing flagged = CheckoutRepricingFixture.aHandoverAnsweredBy(
+                List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
+                        CheckoutRepricingFixture.withdrawn(CheckoutRepricingFixture.FALCON)));
+
+        assertThat(flagged).isEqualTo(absent);
+        assertThat(absent.lines().getLast().state()).isEqualTo(RepricedLine.State.unavailable);
+    }
+
+    @Test
+    void statesAnOmissionAsAnUnavailableLineThatBlocksAndKeepsTheHandoverPrice() {
         Repricing answer = CheckoutRepricingFixture.aHandoverAnsweredBy(
                 List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 99890),
                         CheckoutRepricingFixture.removed(CheckoutRepricingFixture.FALCON)));
@@ -104,7 +154,7 @@ class CheckoutRepricingTest {
         Repricing repriced = CheckoutRepricingFixture.aTwoUnitHandoverRepriced(
                 List.of(CheckoutRepricingFixture.priced(CheckoutRepricingFixture.X_WING, 95990)));
         Repricing stale = CheckoutRepricingFixture.aTwoUnitHandoverRepriced(
-                List.of(CheckoutRepricingFixture.unreadable(CheckoutRepricingFixture.X_WING)));
+                List.of(CheckoutRepricingFixture.silent(CheckoutRepricingFixture.X_WING)));
 
         assertThat(repriced.lines().getFirst().lineTotal().amount()).isEqualTo(191980);
         assertThat(repriced.lines().getFirst().handoverPrice().amount()).isEqualTo(99890);
@@ -171,10 +221,6 @@ class CheckoutRepricingTest {
         };
     }
 
-    /**
-     * The handover, the read answers, the chosen method and the expected numbers of every row, all built here because a payload is
-     * wider than two parameters ({@code test.new-needs-factory}).
-     */
     public static final class CheckoutRepricingFixture {
 
         static final String PLN = MoneyFixture.PLN;
@@ -182,7 +228,6 @@ class CheckoutRepricingTest {
         static final String FALCON = "OF-1002";
         static final String SELLER = HandoverFixture.SELLER;
         static final long REVISION = 7;
-        static final Instant READ_AT = Instant.parse("2026-11-26T10:00:00Z");
 
         private static final long BASE_PRODUCT_VALUE = 164880;
         private static final long BASE_DELIVERY = 9990;
@@ -192,8 +237,8 @@ class CheckoutRepricingTest {
 
         static Stream<Row> rows() {
             Handover base = theBaseHandover();
-            List<OfferSnapshot> unchanged = List.of(priced(X_WING, 99890), priced(FALCON, 64990));
-            List<OfferSnapshot> falconAt63030 = List.of(priced(X_WING, 99890), priced(FALCON, 63030));
+            List<OfferAnswer> unchanged = List.of(priced(X_WING, 99890), priced(FALCON, 64990));
+            List<OfferAnswer> falconAt63030 = List.of(priced(X_WING, 99890), priced(FALCON, 63030));
 
             return Stream.of(
                     new Row("RP-1 both unchanged, method 10,49", base, unchanged, aMethod(10490),
@@ -213,7 +258,7 @@ class CheckoutRepricingTest {
                             List.of(RepricedLine.State.repriced, RepricedLine.State.repriced),
                             162920, 0, 162920, difference(cheaper(1960), cheaper(9990), cheaper(11950)), List.of()),
                     new Row("RP-5 OF-1001 read fails, method 10,49", base,
-                            List.of(unreadable(X_WING), priced(FALCON, 63030)), aMethod(10490),
+                            List.of(silent(X_WING), priced(FALCON, 63030)), aMethod(10490),
                             List.of(99890L, 63030L), List.of(99890L, 63030L),
                             List.of(RepricedLine.State.stale, RepricedLine.State.repriced),
                             162920, 10490, 173410, difference(cheaper(1960), dearer(500), cheaper(1460)),
@@ -243,16 +288,16 @@ class CheckoutRepricingTest {
             return handoverOf(List.of(xWingLine(), falconLine()), HandoverFixture.totalsOf(BASE_PRODUCT_VALUE, 0, BASE_DELIVERY));
         }
 
-        static Repricing aHandoverAnsweredBy(List<OfferSnapshot> reads) {
+        static Repricing aHandoverAnsweredBy(List<OfferAnswer> reads) {
             return CheckoutRepricing.reprice(theBaseHandover(), reads, null);
         }
 
         static Repricing aDiscountedHandoverRepriced() {
             Handover handover = handoverOf(List.of(aDiscountedLine()), HandoverFixture.totalsOf(99890, 10000, BASE_DELIVERY));
-            return CheckoutRepricing.reprice(handover, List.of(pricedWithDiscount(X_WING, 95990, 5000)), null);
+            return CheckoutRepricing.reprice(handover, List.of(priced(X_WING, 95990)), null);
         }
 
-        static Repricing aTwoUnitHandoverRepriced(List<OfferSnapshot> reads) {
+        static Repricing aTwoUnitHandoverRepriced(List<OfferAnswer> reads) {
             Handover handover = handoverOf(List.of(aLineOf(X_WING, 99890, 2)),
                     HandoverFixture.totalsOf(199780, 0, BASE_DELIVERY));
             return CheckoutRepricing.reprice(handover, reads, null);
@@ -286,38 +331,59 @@ class CheckoutRepricingTest {
                     "1-2 dni robocze", List.of());
         }
 
-        static OfferSnapshot priced(String offerId, long amount) {
-            return pricedWithDiscount(offerId, amount, 0);
+        static OfferAnswer priced(String offerId, long amount) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.available,
+                    new OfferPrice(new Money(amount, PLN), null, null)));
         }
 
-        static OfferSnapshot pricedWithDiscount(String offerId, long amount, long discount) {
-            return new OfferSnapshot(offerId, productNumberOf(offerId), nameOf(offerId), new Money(amount, PLN),
-                    new Money(discount, PLN, Money.Kind.discount), Availability.available(), READ_AT);
+        static OfferAnswer pricedWith(String offerId, String productNumber, long amount) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, productNumber, ItemAvailability.available,
+                    new OfferPrice(new Money(amount, PLN), null, null)));
         }
 
-        static OfferSnapshot pricedInEur(String offerId, long amount) {
-            return new OfferSnapshot(offerId, productNumberOf(offerId), nameOf(offerId), new Money(amount, "EUR"),
-                    new Money(0, "EUR", Money.Kind.discount), Availability.available(), READ_AT);
+        static OfferAnswer pricedInEur(String offerId, long amount) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.available,
+                    new OfferPrice(new Money(amount, "EUR"), null, null)));
         }
 
-        static OfferSnapshot outOfStock(String offerId, long amount) {
-            return new OfferSnapshot(offerId, productNumberOf(offerId), nameOf(offerId), new Money(amount, PLN),
-                    new Money(0, PLN, Money.Kind.discount), Availability.outOfStock(), READ_AT);
+        static OfferAnswer outOfStock(String offerId, long amount) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.outOfStock,
+                    new OfferPrice(new Money(amount, PLN), null, null)));
         }
 
-        static OfferSnapshot unreadable(String offerId) {
-            return new OfferSnapshot(offerId, null, null, null, null, Availability.unreadable(), null);
+        static OfferAnswer unpriced(String offerId) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.available, null));
         }
 
-        static OfferSnapshot removed(String offerId) {
-            return new OfferSnapshot(offerId, null, null, null, null, Availability.removed(), null);
+        static OfferAnswer withdrawn(String offerId) {
+            return OfferAnswer.answered(offerId, contentOf(offerId, null, ItemAvailability.unavailable,
+                    new OfferPrice(new Money(64990, PLN), null, null)));
+        }
+
+        static OfferAnswer refused(String offerId) {
+            return OfferAnswer.unreadable(offerId, OfferUnreadable.Reason.refused);
+        }
+
+        static OfferAnswer silent(String offerId) {
+            return OfferAnswer.unreadable(offerId, OfferUnreadable.Reason.unanswered);
+        }
+
+        static OfferAnswer removed(String offerId) {
+            return OfferAnswer.absent(offerId);
+        }
+
+        private static OfferContent contentOf(String offerId, String productNumber, ItemAvailability availability,
+                OfferPrice price) {
+            return new OfferContent(new OfferIdentity(offerId, productNumber, nameOf(offerId), null, null, null),
+                    OfferVariants.singleVariant(), price, availability, null, null, null, List.of(), List.of(), null,
+                    null, null, null, null);
         }
 
         private static Handover handoverOf(List<Handover.Line> selection, Totals totals) {
             String basketId = HandoverFixture.BASKET_ID;
             return new Handover(basketId, basketId, HandoverFixture.CUSTOMER_ID, PLN, REVISION, HandoverFixture.CREATED_AT,
                     Handover.contentDigestOf(basketId, HandoverFixture.CUSTOMER_ID, selection, totals), selection, totals,
-                    HandoverFixture.anEstimatedRange());
+                    HandoverFixture.aDeliveryEstimate());
         }
 
         private static Handover.Line xWingLine() {
@@ -338,35 +404,14 @@ class CheckoutRepricingTest {
                     new Money(0, PLN, Money.Kind.discount), new Money(amount, PLN).times(quantity));
         }
 
-        private static String productNumberOf(String offerId) {
-            return offerId.equals(FALCON) ? "75375" : "75423";
-        }
-
         private static String nameOf(String offerId) {
             return offerId.equals(FALCON) ? "LEGO Sokół Millennium" : "LEGO Star Wars X-Wing";
         }
 
-        /**
-         * One row of the table: the inputs to re-price and the numbers element 08 expects — the per-line prices and totals, the
-         * three repriced totals, the three signed differences and the blocked ids.
-         *
-         * @param row            the row's identity, so a failed assertion names RP-1 rather than a payload
-         * @param handover       the accepted payload the basket composed
-         * @param reads          one answer per offer the catalogue answered about
-         * @param method         the method the customer chose, absent while none is chosen
-         * @param currentPrices  the expected {@code currentPrice} of every line, in handover order
-         * @param lineTotals     the expected {@code lineTotal} of every line
-         * @param states         the expected state of every line
-         * @param productValue   the expected {@code repricedTotals.productValue}
-         * @param delivery       the expected {@code repricedTotals.delivery}
-         * @param total          the expected {@code repricedTotals.totalWithDelivery}
-         * @param difference     the three expected differences, direction and amount
-         * @param blocked        the expected blocked offer ids
-         */
         record Row(
                 String row,
                 Handover handover,
-                List<OfferSnapshot> reads,
+                List<OfferAnswer> reads,
                 DeliveryMethod method,
                 List<Long> currentPrices,
                 List<Long> lineTotals,

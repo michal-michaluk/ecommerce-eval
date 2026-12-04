@@ -8,10 +8,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static shop.fulfillment.kernel.ProcessingFixture.EMPLOYEE;
 import static shop.fulfillment.kernel.ProcessingFixture.OTHER_EMPLOYEE;
 
-/**
- * The decision table of element 07, row by row: exclusivity is granted, refused or a no-op, and the states after picking are
- * past a claim whatever the assignee says.
- */
 class AssignmentGuardTest {
 
     @Test

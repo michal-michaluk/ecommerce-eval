@@ -14,9 +14,9 @@ customer view, and that the parcel carries a carrier identifier before the first
 
 | Actor | What this actor does here | Where the right is granted |
 | --- | --- | --- |
-| Warehouse employee | lists current orders, claims one order, reads the pick list, confirms each position by scanning, packs, marks the order ready for delivery, reports a warehouse problem, prints the parcel label | `fulfillment-employee` scope on `/orders`, the processing reads and every processing command <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75-76, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:84-94, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:110-114 --> |
-| Issue resolver | reads the read-only dashboard of every open issue, opens an order's processing state, and resumes a held order once the issues are closed | `fulfillment-resolver` scope on `GET /issues`, `GET /processing/{processingId}` and `POST …/hold/resume` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:108, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:118 --> |
-| Customer | follows the processing and delivery states of an order; reads only, and sees neither the assignee nor the issue | `fulfillment-customer` scope on `GET /processing/{processingId}/state` only <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:116, docs/specs/fulfillment/11-fulfillment-http-api.md:60-64 --> |
+| Warehouse employee | lists current orders, claims one order, reads the pick list, confirms each position by scanning, packs, marks the order ready for delivery, reports a warehouse problem, prints the parcel label | `fulfillment-employee` scope on `/orders`, the processing reads and every processing command <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:66-67, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:73-83, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92-96 --> |
+| Issue resolver | reads the read-only dashboard of every open issue, opens an order's processing state, and resumes a held order once the issues are closed | `fulfillment-resolver` scope on `GET /issues`, `GET /processing/{processingId}` and `POST …/hold/resume` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:83, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:100 --> |
+| Customer | follows the processing and delivery states of an order; reads only, and sees neither the assignee nor the issue | `fulfillment-customer` scope on `GET /processing/{processingId}/state` only <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:98, docs/specs/fulfillment/11-fulfillment-http-api.md:60-64 --> |
 
 The issue resolver is a role the specification introduces, not one the event-storming board carries: the board's only
 actors are the employee and the customer, and the resolver exists because the narration gives the warehouse problem to
@@ -41,7 +41,7 @@ because the order carries no customer identity. The operator recorded this as an
   <!-- evidence: docs/specs/fulfillment/spec.md:76 -->
 - **The seller party.** The seller's name, address and tax id print on the carrier label but are configuration, not
   order content, so no actor maintains them per order.
-  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierRegistration.java:14-27 -->
+  <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierRegistration.java:14-20 -->
 
 ### The twelve capabilities, in two value streams
 
@@ -81,7 +81,7 @@ note is not part of the delivered system because no invoicing contract supplies 
 The figure is a Mermaid flow of the participants; it is not a BPMN-conformant model and carries no pools, gateways or
 message semantics. The four ports it draws are the only ways out of the service, and the two inbound reads are polls
 because neither the warehouse nor the first carrier can notify us.
-<!-- evidence: docs/specs/fulfillment/spec.md:50-52, services/fulfillment/src/main/java/shop/fulfillment/kernel/WarehouseStock.java:15-16, services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierPollingIntegration.java:13-18 -->
+<!-- evidence: docs/specs/fulfillment/spec.md:50-52, services/fulfillment/src/main/java/shop/fulfillment/kernel/WarehouseStock.java:5, services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierPollingIntegration.java:11-12 -->
 
 ### Where the responsibility ends
 
@@ -99,4 +99,4 @@ specified elsewhere and only their contracts live here.
 
 No money is computed, compared or stored anywhere in this domain; an amount appears only as an opaque value handed over
 by its owner.
-<!-- evidence: docs/specs/fulfillment/spec.md:76, services/fulfillment/src/main/java/shop/fulfillment/kernel/CarrierPort.java:14-15 -->
+<!-- evidence: docs/specs/fulfillment/spec.md:76, services/fulfillment/src/main/java/shop/fulfillment/kernel/RegistrationRequest.java:14-15 -->

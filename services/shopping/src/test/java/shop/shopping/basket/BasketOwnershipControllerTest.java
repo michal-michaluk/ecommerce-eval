@@ -22,17 +22,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 
-/**
- * Element 07 §Ownership (D68) over the real chain: {@code SCOPE_customer} says <em>a</em> customer, never <em>this</em> customer,
- * so every route compares the basket's {@code customerId} with the token's subject — and a basket owned by somebody else answers
- * exactly what an unknown id answers, {@code 404 BASKET_NOT_FOUND}, never a {@code 403} that would confirm the id exists and never
- * an answer that echoes the owner.
- *
- * <p>All five routes that carry an id are here because the check lives in the slice's load path and not in a controller: if one
- * route skipped it, this class would be the only thing that noticed.
- */
 @IntegrationTest
-@Import(FixedClockFixture.class)
+@Import({FixedClockFixture.class, BasketEstimateConfiguration.class})
 @TestPropertySource(properties = {"basket.delivery.rate=9990", "basket.delivery.free-when-smart=true"})
 class BasketOwnershipControllerTest {
 

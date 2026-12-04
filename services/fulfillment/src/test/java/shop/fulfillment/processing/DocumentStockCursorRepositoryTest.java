@@ -8,10 +8,6 @@ import shop.fulfillment.kernel.StockCursor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The stock-change watermark as the row that survives a restart: one value, written after a page was published, read back
- * by the next poll.
- */
 @IntegrationTest
 class DocumentStockCursorRepositoryTest {
 

@@ -3,6 +3,7 @@ package shop.shopping.basket;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 import shop.shopping.JsonAssert;
@@ -11,17 +12,13 @@ import shop.shopping.handover.Handover;
 import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.delivery.DeliveryRates;
+import shop.shopping.delivery.EstimateAnswer;
 import shop.shopping.handover.HandoverAnswer;
+import shop.shopping.handover.ShipmentEstimate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.FROM;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.LATE_EVENING;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.aFixedClockAt;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.aRequestOf;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.anEstimate;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.TO;
-import static shop.shopping.basket.BasketDeliveryEstimateFixture.anEstimatedRange;
+import static shop.shopping.basket.BasketFixture.ANKER;
 import static shop.shopping.basket.BasketFixture.BASKET_ID;
 import static shop.shopping.basket.BasketFixture.CUSTOMER_ID;
 import static shop.shopping.basket.BasketFixture.EUR;
@@ -32,6 +29,7 @@ import static shop.shopping.basket.BasketFixture.SECOND_OFFER;
 import static shop.shopping.basket.BasketFixture.THIRD_OFFER;
 import static shop.shopping.basket.BasketFixture.aBasketWith;
 import static shop.shopping.basket.BasketFixture.aCaller;
+import static shop.shopping.basket.BasketFixture.aCatalog;
 import static shop.shopping.basket.BasketFixture.aFirstItem;
 import static shop.shopping.basket.BasketFixture.aLastKnown;
 import static shop.shopping.basket.BasketFixture.aSecondItem;
@@ -39,6 +37,7 @@ import static shop.shopping.basket.BasketFixture.aServiceAt;
 import static shop.shopping.basket.BasketFixture.aServiceCharging;
 import static shop.shopping.basket.BasketFixture.aServiceOf;
 import static shop.shopping.basket.BasketFixture.aServiceWith;
+import static shop.shopping.basket.BasketFixture.UGREEN;
 import static shop.shopping.basket.BasketFixture.aThirdItemOfAnotherSeller;
 import static shop.shopping.basket.BasketFixture.anArchivedBasketWith;
 import static shop.shopping.basket.BasketFixture.anItemPricedIn;
@@ -50,15 +49,6 @@ import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
 import static shop.shopping.handover.HandoverFixture.totalsIn;
 import static shop.shopping.handover.HandoverFixture.totalsOf;
 
-/**
- * Element 09 rule by rule through the primary port: only handable rows cross and a refusal leaves the basket untouched (HAND-1),
- * unselected rows are absent rather than zero (HAND-2), the basket creates no order (HAND-3), unchanged content is the same
- * handover and is not sent twice (HAND-4), the prices cross as the basket computed them (HAND-5), and the basket is never
- * cleared or locked (HAND-6).
- *
- * <p>The answer asserted here is the shape of record — steps 18–19 of the contract — so the selection is the offer ids, the
- * totals are element 04's four amounts, and neither {@code checkoutId} nor {@code deliveryEstimate} is published.
- */
 class BasketHandoverTest {
 
     final FakeBasketRepository baskets = new FakeBasketRepository();
@@ -223,17 +213,24 @@ class BasketHandoverTest {
     }
 
     @Test
-    void answersTheSameHandoverOnEitherSideOfTheWarsawMidnight() {
+    void answersTheSameHandoverWhenOnlyTheEstimateMoved() {
+        FixtureOfferCatalog catalog = aCatalog();
+        catalog.sells(FIRST_OFFER, 9);
         baskets.save(aBasketWith(aFirstItem()));
-        Instant afterMidnight = LATE_EVENING.plusSeconds(3_600);
+        Instant beforeTheCutoff = Instant.parse("2026-11-26T16:00:00Z");
+        Instant afterTheCutoff = Instant.parse("2026-11-26T17:00:00Z");
 
-        HandoverAnswer beforeMidnight = aServiceAt(LATE_EVENING, baskets, checkout).handOver(BASKET_ID, aCaller());
-        HandoverAnswer acrossTheDay = aServiceAt(afterMidnight, baskets, checkout).handOver(BASKET_ID, aCaller());
+        HandoverAnswer before = BasketEstimateFixture.aServiceDatedAt(beforeTheCutoff, baskets, catalog, checkout).handOver(BASKET_ID, aCaller());
+        HandoverAnswer after = BasketEstimateFixture.aServiceDatedAt(afterTheCutoff, baskets, catalog, checkout).handOver(BASKET_ID, aCaller());
 
-        assertThat(anEstimate().estimate(aRequestOf(aFixedClockAt(LATE_EVENING), aFirstItem())))
-                .isNotEqualTo(anEstimate().estimate(aRequestOf(aFixedClockAt(afterMidnight), aFirstItem())));
-        assertThat(acrossTheDay).isEqualTo(beforeMidnight);
-        assertThat(checkout.accepted).hasSize(1);
+        assertThat(after).isEqualTo(before);
+        assertThat(BasketEstimateFixture.aServiceDatedAt(afterTheCutoff, baskets, catalog, checkout).render(BASKET_ID, aCaller(), null)
+                .deliveryEstimates()).extracting(BasketContent.DeliveryEstimateView::etaDate)
+                        .containsExactly(LocalDate.of(2026, 11, 30));
+        assertThat(checkout.accepted).singleElement().satisfies(handover ->
+                assertThat(handover.deliveryEstimates()).containsExactly(ShipmentEstimate.of(
+                        FixtureOfferCatalog.SELLER, EstimateAnswer.dated(LocalDate.of(2026, 11, 26), 1,
+                                "PL-2026w47", LocalDate.of(2026, 11, 27), 1))));
     }
 
     @Test
@@ -308,7 +305,7 @@ class BasketHandoverTest {
     }
 
     @Test
-    void publishesTheOneDeliveryRangeOfABasketOfTwoShipments() {
+    void handsOverOneAnswerPerShipmentAndNoBasketLevelDate() {
         BasketId basketId = service.basketOf(CUSTOMER_ID).basketId();
         service.addToBasket(basketId, aFirstItem());
         service.addToBasket(basketId, aThirdItemOfAnotherSeller());
@@ -317,6 +314,7 @@ class BasketHandoverTest {
 
         assertThat(answer.totals()).isEqualTo(totalsOf(2 * 99890, 0, 2 * 9990));
         assertThat(checkout.accepted).singleElement().satisfies(handover ->
-                assertThat(handover.deliveryEstimate()).isEqualTo(anEstimatedRange(FROM, TO)));
+                assertThat(handover.deliveryEstimates()).extracting(ShipmentEstimate::seller)
+                        .containsExactly(UGREEN, ANKER));
     }
 }

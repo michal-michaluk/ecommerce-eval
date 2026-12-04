@@ -3,12 +3,6 @@ package shop.fulfillment.e2e;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * The variables the hurl suite reads: the URL the service answers on and the five tokens of element 11's matrix.
- *
- * <p>No request names a fixed processing id — the suite captures the one the handover minted, so a run asserts the same
- * things whatever year it happens in and whatever the sequence has already handed out.
- */
 final class FulfillmentE2eVariables {
 
     static final int APP_PORT = 18091;

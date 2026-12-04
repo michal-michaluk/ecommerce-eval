@@ -23,14 +23,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 06 over the real chain: the carrier's document is served as {@code application/pdf}, a reprint is the document we
- * already stored — the carrier is asked once — and a parcel that does not exist yet answers a refusal rather than an empty
- * page.
- *
- * <p>It drives the routes of the wire, so the parcel it prints is the one a scan registered, exactly as a warehouse employee
- * would have produced it.
- */
 @IntegrationTest
 class ParcelLabelControllerTest {
 

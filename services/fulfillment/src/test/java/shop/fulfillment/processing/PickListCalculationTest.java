@@ -19,11 +19,6 @@ import shop.fulfillment.kernel.WarehouseFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 10's calculation: one line per pending position, one stop per (position, location) numbered across the whole
- * walk, a shortfall for what the shelf cannot cover, and no list at all when the warehouse answered nothing about a
- * product.
- */
 class PickListCalculationTest {
 
     static final Instant GENERATED_AT = Instant.parse("2026-11-19T12:00:00Z");

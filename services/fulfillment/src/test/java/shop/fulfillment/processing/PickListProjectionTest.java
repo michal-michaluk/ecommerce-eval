@@ -26,10 +26,6 @@ import shop.fulfillment.kernel.WarehouseStock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 10's query handler: one warehouse read per position still to be walked, the pure calculation behind it, and no
- * list at all when the warehouse fails, answers nothing or is not wired.
- */
 class PickListProjectionTest {
 
     static final Instant NOW = Instant.parse("2026-11-19T12:00:00Z");
@@ -159,7 +155,6 @@ class PickListProjectionTest {
         return ProcessingFixture.PROCESSING_ID.value();
     }
 
-    /** One product on two shelves: a single location cannot cover three units, both together can. */
     static class OneProductTwoShelves extends FakeWarehouseStock {
 
         @Override
@@ -168,7 +163,6 @@ class PickListProjectionTest {
         }
     }
 
-    /** Two products, one shelf each: the second one holds exactly the units its position asks for. */
     static class TwoProducts extends FakeWarehouseStock {
 
         @Override
@@ -179,7 +173,6 @@ class PickListProjectionTest {
         }
     }
 
-    /** A warehouse that answers no observation at all for a product — a protocol failure, never "no stock". */
     static class AnsweringNothing extends FakeWarehouseStock {
 
         @Override
@@ -188,7 +181,6 @@ class PickListProjectionTest {
         }
     }
 
-    /** A warehouse that cannot be reached. */
     static class Failing implements WarehouseStock {
 
         @Override

@@ -12,11 +12,11 @@ of steps and facts: they are not BPMN-conformant, carry no pools, gateways or me
 | Step | Owner of the step | Named operation or fact |
 | --- | --- | --- |
 | 1 | checkout | `POST /orders` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeController.java:28 --> |
-| 2 | fulfillment | `OrderProcessingStarted` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:39 --> |
+| 2 | fulfillment | `OrderProcessingStarted` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:31 --> |
 | 3 | warehouse employee | `GET /orders` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListController.java:25 --> |
 | 4 | warehouse employee | `POST /processing/{processingId}/assignment` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentController.java:31 --> |
-| 5 | fulfillment | `EmployeeAssigned` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:43 --> |
-| 6 | warehouse | reserve, placed inside the claim <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/WarehouseReservationsIntegration.java:36-45 --> |
+| 5 | fulfillment | `EmployeeAssigned` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:34 --> |
+| 6 | warehouse | reserve, placed inside the claim <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/WarehouseReservationsIntegration.java:24-28 --> |
 
 ### 4.2 Picking and packing
 
@@ -25,13 +25,13 @@ of steps and facts: they are not BPMN-conformant, carry no pools, gateways or me
 | Step | Owner of the step | Named operation or fact |
 | --- | --- | --- |
 | 1 | warehouse employee | `GET /processing/{processingId}/pick-list` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/PickListController.java:23 --> |
-| 2 | warehouse | the stock reading behind the list <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/PickListProjection.java:73-83 --> |
+| 2 | warehouse | the stock reading behind the list <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/PickListProjection.java:53-62 --> |
 | 3 | warehouse employee | `POST /processing/{processingId}/positions/{productNumber}` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:41 --> |
-| 4 | carrier | registration on the first scan <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelService.java:83-89 --> |
-| 5 | fulfillment | `DeliveryNumberGenerated` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:90 --> |
-| 6 | fulfillment | `PositionPicked` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:47 --> |
+| 4 | carrier | registration on the first scan <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelService.java:69-75 --> |
+| 5 | fulfillment | `DeliveryNumberGenerated` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:64 --> |
+| 6 | fulfillment | `PositionPicked` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:37 --> |
 | 7 | warehouse employee | `POST /processing/{processingId}/packing` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:48 --> |
-| 8 | fulfillment | `PositionPacked` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:51 --> |
+| 8 | fulfillment | `PositionPacked` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:40 --> |
 | 9 | warehouse employee | `GET /processing/{processingId}/pick-workstation` shows the same positions and counters <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/PickWorkstationController.java:24 --> |
 
 ### 4.3 Hand-over and delivery tracking
@@ -41,18 +41,18 @@ of steps and facts: they are not BPMN-conformant, carry no pools, gateways or me
 | Step | Owner of the step | Named operation or fact |
 | --- | --- | --- |
 | 1 | warehouse employee | `POST /processing/{processingId}/readiness` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:54 --> |
-| 2 | fulfillment | `ReadyForDeliveryConfirmed` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:55 --> |
-| 3 | carrier | the collection booking <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:94 --> |
-| 4 | warehouse | the goods issue, stored on the reservation row <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/WarehouseGoodsIssueIntegration.java:40-54 --> |
-| 5 | carrier | the status read behind every leg <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierPollingIntegration.java:44-61 --> |
-| 6 | fulfillment | `DeliveryStateNotified` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:98 --> |
-| 7 | fulfillment | `OrderDelivered`, on the last leg only <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:59 --> |
+| 2 | fulfillment | `ReadyForDeliveryConfirmed` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:43 --> |
+| 3 | carrier | the collection booking <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:67 --> |
+| 4 | warehouse | the goods issue, stored on the reservation row <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/WarehouseGoodsIssueIntegration.java:24-33 --> |
+| 5 | carrier | the status read behind every leg <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/CarrierPollingIntegration.java:24-40 --> |
+| 6 | fulfillment | `DeliveryStateNotified` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:70 --> |
+| 7 | fulfillment | `OrderDelivered`, on the last leg only <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:46 --> |
 | 8 | customer | `GET /processing/{processingId}/state` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:26 --> |
 | 9 | warehouse employee | `GET /processing/{processingId}/documents/label` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelController.java:24 --> |
 
 A carrier status we cannot map is not a leg: it is recorded as `DeliveryStatusUnrecognised` with its raw payload, and the
 parcel's leg state stays where it was.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:101-102, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:152-158 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:72-73, services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelEditor.java:107-113 -->
 
 ### 4.4 Exception handling and resume
 
@@ -61,12 +61,12 @@ parcel's leg state stays where it was.
 | Step | Owner of the step | Named operation or fact |
 | --- | --- | --- |
 | 1 | warehouse employee | `POST /processing/{processingId}/issues` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:60 --> |
-| 2 | fulfillment | `IssueReported` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:77 --> |
-| 3 | fulfillment | `HoldPlaced` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:82 --> |
+| 2 | fulfillment | `IssueReported` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:54 --> |
+| 3 | fulfillment | `HoldPlaced` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:58 --> |
 | 4 | issue resolver | `GET /issues` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:26 --> |
 | 5 | employee or resolver | `POST /processing/{processingId}/hold/resume` <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:68 --> |
-| 6 | fulfillment | `OrderResumed`, carrying the state resumed to <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:86 --> |
+| 6 | fulfillment | `OrderResumed`, carrying the state resumed to <!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/DomainEvent.java:61 --> |
 
 The dashboard offers no action: no resolve endpoint, no resolve command and no issue lifecycle exist, and the closing
 timestamp is written by the resume alone.
-<!-- evidence: docs/specs/fulfillment/spec.md:82, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:278-285 -->
+<!-- evidence: docs/specs/fulfillment/spec.md:82, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:204-211 -->

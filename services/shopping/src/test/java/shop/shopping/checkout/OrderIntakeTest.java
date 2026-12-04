@@ -25,17 +25,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * Element 12 §Answers and D38 at the port's own boundary: every answer fulfilment gives becomes exactly one of the facts the
- * checkout holds — an {@link Intake}, or one of the port's two refusals — with a stubbed HTTP layer, so no status code is read
- * anywhere but inside the adapter.
- *
- * <p>The split the checkout's state depends on is the point of these tests: a <strong>definite</strong> answer ({@code 422},
- * {@code 409}, any other {@code 4xx}) releases the order, while an <strong>unknown</strong> one ({@code 5xx}) or a rejected
- * credential ({@code 401}, {@code 403}) keeps it frozen. A refusal that lost its code or its {@code missing[]} would still look
- * like a refusal here, which is why each one asserts the two details the error advice renders as {@code code} and
- * {@code missing[]} (element 11 §4).
- */
 class OrderIntakeTest {
 
     static final String FULFILMENT = "http://fulfilment.test";
@@ -215,26 +204,10 @@ class OrderIntakeTest {
                         MediaType.APPLICATION_JSON));
     }
 
-    /**
-     * The shipped block, with the two timeouts stated per test.
-     *
-     * @param connectTimeout the connect timeout, as {@code application.yml} spells it
-     * @param readTimeout    the read timeout, as {@code application.yml} spells it
-     * @return the block the adapter reads
-     */
     static FulfilmentIntakeConfiguration.FulfilmentProperties settings(String connectTimeout, String readTimeout) {
         return settings(FULFILMENT, connectTimeout, readTimeout);
     }
 
-    /**
-     * The {@code checkout.fulfilment.*} block as the pod binds it, read through the real binder so a renamed key fails here
-     * instead of on the first confirm — and with a base URL a test may point at a socket of its own.
-     *
-     * @param baseUrl        fulfilment's base URL, whose {@code /orders} is the one route and whose {@code /token} is the realm
-     * @param connectTimeout the connect timeout, as {@code application.yml} spells it
-     * @param readTimeout    the read timeout, as {@code application.yml} spells it
-     * @return the block the adapter reads
-     */
     static FulfilmentIntakeConfiguration.FulfilmentProperties settings(String baseUrl, String connectTimeout,
             String readTimeout) {
         MockEnvironment environment = new MockEnvironment()

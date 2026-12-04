@@ -16,12 +16,6 @@ import shop.fulfillment.kernel.StockCursor;
 import shop.fulfillment.kernel.WarehouseFixture;
 import shop.fulfillment.kernel.WarehouseStock;
 
-/**
- * The warehouse port as a test double: one shelf with a fixed quantity, every allocation recorded by product and by id, every
- * release recorded, and a failure the test can place on any reserve call — so a test proves both the happy claim and that a
- * warehouse failure takes the allocations already made back. It is public because the e2e harness wires it as the application's
- * warehouse bean (spec D14: the port plus an in-test fake, no HTTP).
- */
 public class FakeWarehouseStock implements WarehouseStock {
 
     static final String SHELF = "A-01-01";

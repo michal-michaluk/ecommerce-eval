@@ -13,10 +13,6 @@ import shop.fulfillment.kernel.ProcessingFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 07 with register D11: the guard decides, the service applies, and a granted claim reserves every position at the
- * warehouse — once, never for a repeat, and never leaving an allocation behind when the claim cannot be committed.
- */
 class AssignmentServiceTest {
 
     final FakeOrderProcessingRepository processings = new FakeOrderProcessingRepository();

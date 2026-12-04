@@ -77,5 +77,5 @@ The wire payload is element 07's — `shipments[]` carries only its items and `i
 ## Q / R carried into this element
 
 - **Q10 / Q11 / Q12 answered (D18):** empty-basket copy; `Niedostępny` marking and its exclusion from totals; `USUŃ` scope. The prototype marks each as an assumption, not a fact.
-- **R7 closed (D33):** an out-of-stock item blocks handover instead of lengthening the estimate, so no "longer estimate" value is needed. `BasketDeliveryEstimate` remains interface-only (D16, issue #71) for the plain estimate.
-- **R12** — recorded in `log.md`: only the out-of-stock row label is still a placeholder; the estimate is hardcoded `now + 2 … now + 4` days (D36) and the discount comes flattened from catalog (D22) on the prototype.
+- **R7 closed (D33):** an out-of-stock item blocks handover instead of lengthening the estimate, so no "longer estimate" value is needed. The plain estimate is no longer interface-only: it is element 07's calculation, one answer per seller shipment (`docs/specs/browsing-delivery/07-delivery-estimate.md`).
+- **R12** — recorded in `log.md`: only the out-of-stock row label is still a placeholder; the discount comes flattened from catalog (D22) on the prototype, and the estimate is computed per shipment rather than configured (element 07).

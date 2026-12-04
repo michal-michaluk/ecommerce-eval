@@ -37,14 +37,6 @@ import static shop.shopping.basket.OfferCatalogFixture.anOfferOf;
 import static shop.shopping.basket.OfferCatalogFixture.withoutASeller;
 import static shop.shopping.basket.OfferCatalogFixture.withoutTitle;
 
-/**
- * Element 08's port and its fixture adapter: one batched call, one record per offered id, and every provider outcome mapped to
- * the answer the basket needs instead of to an exception (§Port, §Failure mapping).
- *
- * <p>The negative rows are the point of this adapter — it is the fault injector DoD18 and DoD19 need — so each of the four
- * ways a read can fail the basket is a row here, together with the two malformed answers that must <em>not</em> be repaired:
- * a stock count below zero (D56) and a call the provider refused as mis-addressed.
- */
 class OfferCatalogTest {
 
     final FixtureOfferCatalog catalog = aCatalog();

@@ -29,7 +29,7 @@ the promise wording shown beside it, and the **eligibility inputs** element 09 m
 | `price` | `Money` (`services/shopping/src/main/java/shop/shopping/kernel/Money.java:36`) | configuration only — the amount **charged**; RULE-2 |
 | `listPrice` | `Money` or `null` | configuration only — the amount the page **strikes out** beside `price`; absent means the row renders no strike and enters no total — RULE-2, **D32** |
 | `enabled` | boolean switch | a switched-off entry is not offered and cannot be chosen — RULE-7 |
-| `promise` | display text | configured wording; the authoritative delivery range is the handover's `deliveryEstimate` — RULE-6 |
+| `promise` | display text | configured wording; the authoritative dates are the handover's `deliveryEstimates`, one per seller shipment — RULE-6 |
 | `eligibility` | the content facts this entry may be judged on | **`[]` for every entry today** — RULE-5; Q10, which is element 09's Q9.1 |
 
 A **point** method requires a `pointId` and forbids an address; an **address** method requires an `Address` and forbids a
@@ -176,10 +176,9 @@ A choice is `{ code, pointId | address, price }` and it is **one per checkout** 
   "delivery methods may depend … on content of the basket", `[SRT 88]` "you pick delivery method which is feasible for that
   content"); it never holds a verdict. Two checkouts with the same content and the same configuration therefore get the same
   feasible set — the decision is reproducible, not remembered.
-- **RULE-6 The promise is wording, not a computation.** It is static configured text; the delivery range the customer is owed
-  is the handover's `deliveryEstimate`, which the basket computed (basket element 05, its D24 day range and its D36/D43
-  `today + 2 … today + 4`) and which the client never sees. A promise
-  more precise than that range is deferred (`index.md` §Scope).
+- **RULE-6 The promise is wording, not a computation.** It is static configured text; the dates the customer is owed are the
+  handover's `deliveryEstimates` — one computed answer per seller shipment (element 07 RULE-8), which the client never sees. A
+  promise more precise than those dates is deferred (`index.md` §Scope).
 - **RULE-7 An unknown or switched-off code is refused.** The catalogue is the only authority: a choice naming a code that is
   not configured — retired after the page rendered, or never there — or one that is configured with `enabled: false`, is
   refused as a value the client supplied and the customer re-reads the list. It is never silently mapped to a default, and
@@ -221,7 +220,7 @@ None. A configuration change is not a checkout event — this catalogue is not p
 | ID | Question | Recommendation |
 |---|---|---|
 | Q10 **open** — carried from `log.md`, and the same question as element 09's `Q9.1` | what does the policy decide on? No material carries a product's size, weight or category, so `[SRT 79]`'s washing machine cannot be decided | **Ship the catalogue with `content: []` for every method and let element 09 answer `feasible` for all content** until a product dimension exists. It is the honest reading of a source that never supplies one, it keeps the whole guarded action (`[SRT 86-91]`) working, and it fails in the safe direction: the customer may choose a pickup point for a large item, which is a logistics problem, not a refused purchase. Answering Q10 means adding **one** content fact (the handover gains it, or a catalog read grows a dimension field) and configuring a threshold per method — this element's shape does not change |
-| Q-04-2 | the capture's `promise` "dostawa jutro – kup do 17:50" is a carrier cut-off the customer reads as a commitment; no cut-off exists in this increment | **Keep `promise` as configured wording and never derive it from `deliveryEstimate`**, which the client never sees (RULE-6); element 01 renders the configured text only. A promised date needs the carrier source D3 excludes |
+| Q-04-2 | the capture's `promise` "dostawa jutro – kup do 17:50" is a carrier cut-off the customer reads as a commitment; no cut-off exists in this increment | **Keep `promise` as configured wording and never derive it from `deliveryEstimates`**, which the client never sees (RULE-6); element 01 renders the configured text only. A promised date needs the carrier source D3 excludes |
 
 ## Recommendations
 

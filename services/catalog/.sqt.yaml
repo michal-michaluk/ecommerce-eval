@@ -36,8 +36,8 @@ checks:
 
   # A comment inside a type body is a decomposition signal: the block needs a
   # name, not an explanation. Type grain (not method grain) so a commented-out
-  # static initializer is caught too. Javadoc lives outside the body, so it
-  # stays legal. Side effect: a `//` placed between members is flagged as well.
+  # static initializer is caught too. Javadoc is banned separately (`no-javadoc`).
+  # Side effect: a `//` placed between members is flagged as well.
   - id: no-inline-comments
     language: Java
     severity: warning
@@ -53,3 +53,25 @@ checks:
       any:
         - has: { stopBy: end, kind: line_comment }
         - has: { stopBy: end, kind: block_comment, not: { regex: '^/\*\*' } }
+
+  # Javadoc is banned: prose about code rots faster than the code it describes,
+  # and a name is the only comment that cannot go stale. File grain, so a javadoc
+  # anywhere in the file is caught. Prose belongs in `docs/`.
+  #
+  # One exemption, and only one: a controller. Its javadoc is not a comment but
+  # the published API's summary and description — `docs/scripts/extractors/openapi.py`
+  # reads the first sentence above the handler (or above the class) as the route's
+  # summary and the rest as its description. Remove the block and the route loses
+  # its published wording, so a controller may keep one.
+  - id: no-javadoc
+    language: Java
+    severity: error
+    message: code must not carry javadoc — name things so the code states the rule, and put prose in docs/
+    filter:
+      kind: program
+      not:
+        has:
+          stopBy: end
+          any: [ { kind: annotation }, { kind: marker_annotation } ]
+          has: { field: name, stopBy: neighbor, kind: identifier, regex: '^RestController$' }
+    rule: { has: { stopBy: end, kind: block_comment, regex: '^/\*\*' } }

@@ -9,11 +9,6 @@ import shop.shopping.error.ShoppingException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 03: exact integer money in one currency, one explicit half-up rounding step and {@code pl-PL} rendering. Every
- * refusal is the service's own {@link ShoppingException} (D48), so the error advice can map it to the code the contract
- * promises instead of to a {@code 500}.
- */
 class MoneyTest {
 
     @Test

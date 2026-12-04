@@ -29,17 +29,6 @@ import static shop.shopping.error.ShoppingException.Error.PAYMENT_DECLINED;
 import static shop.shopping.error.ShoppingException.Error.PAYMENT_UNAVAILABLE;
 import static shop.shopping.error.ShoppingException.Error.PRICE_CHANGED;
 
-/**
- * Element 11 §Error advice: every refusal the checkout slice answers the wire with is one constant of the service's single error
- * enum, and each constant owns the message its details render into — so no adapter parses a message and no caller matches on one
- * (D48).
- *
- * <p>{@code CHECKOUT_NOT_READY} is absent on purpose: a guard refusal raises no error at all (element 10 rule 5), because the
- * refusing handler renders that refusal from the verdict it already holds. The reason markers the refusals carry — element 09's
- * and element 10's §Reason codes — are strings on the wire, so they are details here and never constants, and both absences are
- * asserted below: the vocabulary the checkout slice adds is exactly its own codes, plus the two composition preconditions that
- * answer no client at all (element 06 RULE-4, RULE-6).
- */
 class ShoppingExceptionTest {
 
     private static final List<String> BASKET_VOCABULARY = List.of(
@@ -47,6 +36,15 @@ class ShoppingExceptionTest {
             "AMOUNT_WOULD_BE_NEGATIVE", "AMOUNT_KIND_MISMATCH", "AMOUNT_OUT_OF_RANGE", "CURRENCY_UNSUPPORTED",
             "BASKET_NOT_FOUND", "OFFER_NOT_FOUND", "OFFER_UNAVAILABLE", "NOTHING_SELECTED", "BLOCKED_BY_ITEMS",
             "BASKET_INACTIVE", "CONCURRENT_MODIFICATION", "HANDOVER_STALE", "OFFER_READ_UNAVAILABLE");
+
+    private static final List<String> CHECKOUT_VOCABULARY = List.of(
+            "CHECKOUT_FROZEN", "CHECKOUT_NOT_FOUND", "CHECKOUT_NOT_OPEN", "DELIVERY_METHOD_UNKNOWN",
+            "DELIVERY_LOCATION_MISSING", "DELIVERY_METHOD_NOT_FEASIBLE", "INVOICING_DATA_INCOMPLETE",
+            "PRICE_CHANGED", "PAYMENT_UNAVAILABLE", "PAYMENT_AMOUNT_MISMATCH", "PAYMENT_DECLINED",
+            "ORDER_INCOMPLETE", "ORDER_LINE_DUPLICATE", "FULFILMENT_REFUSED", "FULFILMENT_UNAVAILABLE",
+            "CRM_UNAVAILABLE");
+
+    private static final List<String> BROWSING_VOCABULARY = List.of("PAGE_OUT_OF_RANGE", "NO_RESULTS", "QUERY_REQUIRED");
 
     static Stream<Arguments> checkoutRefusals() {
         return Stream.of(
@@ -95,16 +93,33 @@ class ShoppingExceptionTest {
         assertThat(refusal.details()).containsExactlyElementsOf(details);
     }
 
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("browsingRefusals")
+    void rendersTheBrowseRefusalsItsTemplatesName(ShoppingException.Error error, String message, List<Object> details) {
+        ShoppingException refusal = new ShoppingException(error, details.toArray());
+
+        assertThat(refusal.error()).isEqualTo(error);
+        assertThat(refusal.getMessage()).isEqualTo(message);
+        assertThat(refusal.details()).containsExactlyElementsOf(details);
+    }
+
+    static Stream<Arguments> browsingRefusals() {
+        return Stream.of(
+                Arguments.of(ShoppingException.Error.OFFER_NOT_FOUND, "no offer 00000000000",
+                        List.of("00000000000")),
+                Arguments.of(ShoppingException.Error.PAGE_OUT_OF_RANGE, "page 99 is past the last of 34 pages",
+                        List.of(99, 34)),
+                Arguments.of(ShoppingException.Error.NO_RESULTS, "the query applied Stan=używane returned no results",
+                        List.of("Stan=używane")),
+                Arguments.of(ShoppingException.Error.QUERY_REQUIRED, "the query is required", List.of()));
+    }
+
     @Test
-    void addsTheCheckoutVocabularyAndNothingElse() {
+    void addsTheCheckoutAndBrowsingVocabularyAndNothingElse() {
         List<String> vocabulary = Arrays.stream(ShoppingException.Error.values()).map(Enum::name).toList();
 
         assertThat(vocabulary).filteredOn(name -> !BASKET_VOCABULARY.contains(name))
-                .containsExactly("CHECKOUT_FROZEN", "CHECKOUT_NOT_FOUND", "CHECKOUT_NOT_OPEN", "DELIVERY_METHOD_UNKNOWN",
-                        "DELIVERY_LOCATION_MISSING", "DELIVERY_METHOD_NOT_FEASIBLE", "INVOICING_DATA_INCOMPLETE",
-                        "PRICE_CHANGED", "PAYMENT_UNAVAILABLE", "PAYMENT_AMOUNT_MISMATCH", "PAYMENT_DECLINED",
-                        "ORDER_INCOMPLETE", "ORDER_LINE_DUPLICATE", "FULFILMENT_REFUSED", "FULFILMENT_UNAVAILABLE",
-                        "CRM_UNAVAILABLE");
+                .containsExactlyElementsOf(Stream.concat(CHECKOUT_VOCABULARY.stream(), BROWSING_VOCABULARY.stream()).toList());
     }
 
     @Test

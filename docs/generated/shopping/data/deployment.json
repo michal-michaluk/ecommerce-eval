@@ -2,29 +2,21 @@
   "base": {
     "configmap": {
       "evidence": [
-        "services/shopping/k8s/base/configmap.yaml:37",
         "services/shopping/k8s/base/configmap.yaml:38",
-        "services/shopping/k8s/base/configmap.yaml:40",
         "services/shopping/k8s/base/configmap.yaml:39",
         "services/shopping/k8s/base/configmap.yaml:41",
-        "services/shopping/k8s/base/configmap.yaml:42",
-        "services/shopping/k8s/base/configmap.yaml:44",
-        "services/shopping/k8s/base/configmap.yaml:43",
-        "services/shopping/k8s/base/configmap.yaml:54",
+        "services/shopping/k8s/base/configmap.yaml:40",
+        "services/shopping/k8s/base/configmap.yaml:51",
+        "services/shopping/k8s/base/configmap.yaml:50",
+        "services/shopping/k8s/base/configmap.yaml:52",
         "services/shopping/k8s/base/configmap.yaml:53",
-        "services/shopping/k8s/base/configmap.yaml:55",
-        "services/shopping/k8s/base/configmap.yaml:56",
-        "services/shopping/k8s/base/configmap.yaml:36"
+        "services/shopping/k8s/base/configmap.yaml:37"
       ],
       "keys": [
         "JWT_ISSUER_URI",
         "SHOPPING_BASKET_CURRENCY",
         "basket-delivery-free-when-smart",
         "basket-delivery-rate",
-        "basket-estimate-default-days-from",
-        "basket-estimate-default-days-to",
-        "basket-estimate-fallback",
-        "basket-estimate-zone",
         "fulfilment-auth-endpoint",
         "fulfilment-base-url",
         "fulfilment-client-id",
@@ -97,50 +89,6 @@
             "evidence": [
               "services/shopping/k8s/base/deployment.yaml:84"
             ],
-            "name": "SHOPPING_BASKET_ESTIMATE_FROM",
-            "source": {
-              "key": "basket-estimate-default-days-from",
-              "kind": "configmap",
-              "name": "shopping"
-            }
-          },
-          {
-            "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:89"
-            ],
-            "name": "SHOPPING_BASKET_ESTIMATE_TO",
-            "source": {
-              "key": "basket-estimate-default-days-to",
-              "kind": "configmap",
-              "name": "shopping"
-            }
-          },
-          {
-            "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:94"
-            ],
-            "name": "SHOPPING_BASKET_ESTIMATE_ZONE",
-            "source": {
-              "key": "basket-estimate-zone",
-              "kind": "configmap",
-              "name": "shopping"
-            }
-          },
-          {
-            "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:99"
-            ],
-            "name": "SHOPPING_BASKET_ESTIMATE_FALLBACK",
-            "source": {
-              "key": "basket-estimate-fallback",
-              "kind": "configmap",
-              "name": "shopping"
-            }
-          },
-          {
-            "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:104"
-            ],
             "name": "SPRING_CONFIG_ADDITIONAL_LOCATION",
             "source": {
               "kind": "literal",
@@ -149,7 +97,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:106"
+              "services/shopping/k8s/base/deployment.yaml:86"
             ],
             "name": "SHOPPING_CHECKOUT_FULFILMENT_BASE_URL",
             "source": {
@@ -160,7 +108,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:111"
+              "services/shopping/k8s/base/deployment.yaml:91"
             ],
             "name": "SHOPPING_CHECKOUT_FULFILMENT_TOKEN_URI",
             "source": {
@@ -171,7 +119,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:116"
+              "services/shopping/k8s/base/deployment.yaml:96"
             ],
             "name": "SHOPPING_CHECKOUT_FULFILMENT_CLIENT_ID",
             "source": {
@@ -182,7 +130,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:121"
+              "services/shopping/k8s/base/deployment.yaml:101"
             ],
             "name": "SHOPPING_CHECKOUT_FULFILMENT_CLIENT_SECRET",
             "source": {
@@ -193,7 +141,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:126"
+              "services/shopping/k8s/base/deployment.yaml:106"
             ],
             "name": "SPRING_DATASOURCE_URL",
             "source": {
@@ -204,7 +152,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:131"
+              "services/shopping/k8s/base/deployment.yaml:111"
             ],
             "name": "SPRING_DATASOURCE_USERNAME",
             "source": {
@@ -215,7 +163,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:136"
+              "services/shopping/k8s/base/deployment.yaml:116"
             ],
             "name": "SPRING_DATASOURCE_PASSWORD",
             "source": {
@@ -227,7 +175,7 @@
         ],
         "evidence": [
           "services/shopping/k8s/base/deployment.yaml:24",
-          "services/shopping/k8s/base/deployment.yaml:165"
+          "services/shopping/k8s/base/deployment.yaml:145"
         ],
         "image": "shopping:latest",
         "image_pull_policy": "IfNotPresent",
@@ -235,7 +183,7 @@
         "probes": [
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:151"
+              "services/shopping/k8s/base/deployment.yaml:131"
             ],
             "failure_threshold": 6,
             "initial_delay_seconds": null,
@@ -247,7 +195,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:158"
+              "services/shopping/k8s/base/deployment.yaml:138"
             ],
             "failure_threshold": 3,
             "initial_delay_seconds": null,
@@ -259,7 +207,7 @@
           },
           {
             "evidence": [
-              "services/shopping/k8s/base/deployment.yaml:144"
+              "services/shopping/k8s/base/deployment.yaml:124"
             ],
             "failure_threshold": 60,
             "initial_delay_seconds": null,

@@ -14,7 +14,7 @@
 3. `ChangeBasketQuantity` — ± stepper; **not on the board**, required by transcript 63 and `basket.json` (R4).
 4. `BasketContent` — per-seller shipment groups; item = title, one picture, price, attributes.
 5. `BasketPriceCalculation` — "current price of basket including discounts" (board policy).
-6. `BasketDeliveryEstimate` — "delivery time calculation policy"; `now + 2 … now + 4` days fixed by D36 and supplied as configuration (D58), no out-of-stock range.
+6. `BasketDeliveryEstimate` (superseded by element 07's calculation; see [05](05-basket-delivery-estimate.md)) — "delivery time calculation policy": one computed date per seller shipment, from the provider's `delivery-time-configuration`, never a basket-level range. D36/D58's `now + 2 … now + 4` range retired with `basket.estimate.*`.
 7. `OfferAvailabilityDecision` — `available` / `outOfStock` / `unavailable`; every non-available status blocks handover (D33).
 8. `BasketSelection` — per item / per shipment / whole basket, used by remove and by checkout.
 9. `CheckoutHandover` — `go to checkout` passes the selected content to the checkout slice (D4).
@@ -116,7 +116,7 @@ Deliberately absent at this level: `Fulfillment`, `CRM`, `Payment provider`, `DH
 | 2 | Basket | business concept | [02-basket.md](02-basket.md) |
 | 3 | Money | business concept | [03-money.md](03-money.md) |
 | 4 | BasketPriceCalculation | calculation | [04-basket-price-calculation.md](04-basket-price-calculation.md) |
-| 5 | BasketDeliveryEstimate | calculation — interface only | [05-basket-delivery-estimate.md](05-basket-delivery-estimate.md) |
+| 5 | BasketDeliveryEstimate | calculation — reads element 07's calculation, one answer per shipment | [05-basket-delivery-estimate.md](05-basket-delivery-estimate.md) |
 | 6 | OfferAvailabilityDecision | decision — interface only | [06-offer-availability-decision.md](06-offer-availability-decision.md) |
 | 7 | Basket HTTP API | new API | [07-basket-http-api.md](07-basket-http-api.md) |
 | 8 | OfferCatalog + Warehouse read | integration | [08-offer-stock-port.md](08-offer-stock-port.md) |
@@ -134,7 +134,7 @@ Rows are the acceptance contract for the **implementation** (this spec stops at 
 | DoD3 | Artifact | every link in `index.md` §Elements resolves: `test -f` on each target | exit `0`, 10 files |
 | DoD3b | Artifact | `prove validate prototypes/*.prove.md` | exit `0`, empty stdout |
 | DoD3c | Artifact | `prove explain prototypes/basket-api.prove.md --format json` | `status` `success`, `24` steps |
-| DoD3bN | Failure | `sed 's/- est_from:/- est_gone:/' prototypes/basket-api.prove.md > /tmp/b.md; prove validate /tmp/b.md` | exit `3`, `var.undefined` per step carrying `{{est_from}}` |
+| DoD3bN | Failure | `sed 's/- base_url:/- base_gone:/' prototypes/basket-api.prove.md > /tmp/b.md; prove validate /tmp/b.md` | exit `3`, `var.undefined` for `{{base_url}}` on all 24 steps |
 | DoD4 | Artifact | `cd services/shopping && ./gradlew build` | exit `0` |
 | DoD5 | Contract | scenario step 4 (two items in one shipment) | `totals.totalWithDelivery.amount == 174870` |
 | DoD6 | Contract | scenario step 5 (same `PATCH` twice) | `totalWithDelivery.amount == 174870` — quantity did not double |

@@ -45,11 +45,6 @@ import static shop.shopping.basket.BasketFixture.anArchivedBasketFor;
 import static shop.shopping.basket.BasketFixture.anEmptyBasket;
 import static shop.shopping.basket.BasketFixture.anotherBasketId;
 
-/**
- * The basket's document adapter: one JSONB row per basket with the aggregate round-tripping through its snapshot (D41), the
- * schema refusing a second active basket for one customer (D42, RULE-1), a lost update being refused instead of silently
- * applied, and two requests that both found no basket ending with exactly one (DoD22).
- */
 @IntegrationTest
 class DocumentBasketRepositoryTest {
 

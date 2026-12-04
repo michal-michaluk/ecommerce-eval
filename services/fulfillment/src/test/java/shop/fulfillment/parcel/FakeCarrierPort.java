@@ -17,14 +17,6 @@ import shop.fulfillment.kernel.ParcelSequence;
 import shop.fulfillment.kernel.Registration;
 import shop.fulfillment.kernel.RegistrationRequest;
 
-/**
- * The carrier port as a test double: every registration, label, collection and status call recorded, one waybill per
- * registration, and a status list the test decides.
- *
- * <p>It is public because the e2e harness wires it as the application's carrier bean (spec D14: the port plus an in-test fake,
- * no HTTP). A registration answers a waybill per reference, so two orders of one suite get two identities, the way a carrier
- * would assign them.
- */
 public class FakeCarrierPort implements CarrierPort {
 
     static final String WAYBILL = "0234567890123";
@@ -50,7 +42,6 @@ public class FakeCarrierPort implements CarrierPort {
         return this;
     }
 
-    /** One distinct waybill per reference, the number a carrier would consume per registration. */
     CarrierIdentity identityOf(String reference) {
         return identities.computeIfAbsent(reference,
                 registered -> new CarrierIdentity(WAYBILL + "-" + identities.size()));

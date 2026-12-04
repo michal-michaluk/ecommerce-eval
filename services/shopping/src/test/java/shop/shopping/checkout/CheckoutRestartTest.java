@@ -30,20 +30,6 @@ import static shop.shopping.checkout.CheckoutApiFixture.BASKET_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.CUSTOMER_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.routesOf;
 
-/**
- * DoD29 and DoD30 against the row and not the process: an order survives everything that is not the database, and the recipient of
- * that order is what the customer's next checkout resolves to.
- *
- * <p>Nothing runs in the test's transaction, because a restart is the point: each request commits its own work, the row is then read
- * back through the repository and through {@code GET}, and both must answer the same {@code state}, delivery choice, recipient, order
- * body and {@code paidTotal} the freeze stored (element 15 §Change list, D35). The order body is asserted from {@code order_body}
- * itself, because it is what a {@code confirmed} retry re-sends byte-identically (RULE-12).
- *
- * <p><strong>The next visit resolves the recipient the order wrote.</strong> {@code ordered} stores the customer's last used
- * recipient ({@code last_recipient}) in the same transaction, and the next checkout of that customer answers it — the prefill is
- * resolved on the read and never stored, so the row it prefills still holds no recipient until the customer saves one (element 05
- * RULE-1, RULE-8, element 15 T8, D14, D42).
- */
 @IntegrationTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({FixedClockFixture.class, CheckoutApiFixture.Ports.class})

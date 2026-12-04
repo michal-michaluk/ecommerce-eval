@@ -35,23 +35,6 @@ import static shop.shopping.handover.HandoverFixture.aHandover;
 import static shop.shopping.handover.HandoverFixture.aHandoverOf;
 import static shop.shopping.handover.HandoverFixture.aHandoverOfOtherContent;
 
-/**
- * The receiving end of the handover against the row it keeps: element 15's acceptance rows T1–T7, one test per row where the
- * intake can reach them.
- *
- * <p>The row is the authority, so every answer is read back from {@code checkout_process} rather than from this process'
- * memory: T1 opens exactly one {@code open} row, T2's replay leaves its {@code version} and timestamps untouched, T3's stale
- * refusal and T7's frozen refusal leave it byte-identical, T4 answers the same {@code checkoutId} from a second receiver, T5
- * replaces the revision and the digest while the identity stays, and T6's first-insert race answers the winner's receipt.
- *
- * <p>Nothing here runs in the test's transaction: the receiver owns its boundary so that the losing insert of a race can be
- * replayed at all (T6), so its rows and the ones a test seeds are committed. The table is emptied before and after each test,
- * because a committed row survives the rollback the rest of the suite relies on.
- *
- * <p><strong>A newer handover re-validates the delivery and keeps the recipient</strong> (RULE-7, D24): the receiver asks element
- * 09 about the held method for the newer content, and clears the choice on any verdict that is not feasible — a configured
- * exclusion and a method the catalogue no longer offers included. The tests state each answer against the row.
- */
 @IntegrationTest
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class CheckoutServiceTest {
@@ -125,11 +108,6 @@ class CheckoutServiceTest {
         assertThat(theRowOf(BASKET_ID)).isEqualTo(held);
     }
 
-    /**
-     * The receiver owns its boundary, which is what makes the losing insert of a race replayable at all (T6) — and the one thing
-     * the port already tolerates: the basket asks before it stores, so a handover checkout recorded for a basket write that never
-     * landed is harmless, because the repeat is the digest.
-     */
     @Test
     void keepsTheRowItWroteWhenTheCallersTransactionRollsBack() {
         new TransactionTemplate(transactions).executeWithoutResult(status -> {
@@ -294,15 +272,6 @@ class CheckoutServiceTest {
         jdbc.update("delete from checkout_process");
     }
 
-    /**
-     * The losing half of a first-insert race, and only that: the read ran before the winner committed, so it saw no row, and the
-     * insert is refused with the type the JPA repository raises for a duplicate key. Everything after it is the ordinary path
-     * against the winner's row.
-     *
-     * <p>A refused insert cannot be produced in one thread: both {@code save} paths re-read the row by its identity before writing
-     * ({@code DocumentCheckoutProcessRepository.stored}, {@code SimpleJpaRepository.save}), so a duplicate is only reachable in the
-     * interleaving where the winner's commit lands after this read and before the insert — which is what this repository states.
-     */
     static class ReadBeforeTheWinnerCommitted implements CheckoutProcessRepository {
 
         private final CheckoutProcessRepository checkouts;

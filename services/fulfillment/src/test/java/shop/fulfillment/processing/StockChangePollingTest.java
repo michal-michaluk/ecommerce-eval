@@ -20,13 +20,6 @@ import shop.fulfillment.kernel.WarehouseStock;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 13's stock-change read as one job: the page after the stored watermark, one in-process {@code stock changed} per
- * observation, the watermark moved only after the page was published, and nothing at all without a warehouse.
- *
- * <p>It is a unit test and not an {@code @IntegrationTest}: the job holds nothing but the port and the watermark, so the two
- * doubles are the whole world it needs.
- */
 class StockChangePollingTest {
 
     static final Instant NOW = Instant.parse("2026-11-19T12:00:00Z");

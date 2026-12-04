@@ -20,8 +20,9 @@ The seed is deployment configuration, never compiled in and never in `src/main/r
 and a seed there would make every test see offers it never stated. A deployment that states no seed gets an **empty** catalog
 — the shape every test keeps.
 
-A malformed seed (a missing title, picture, price or currency, a stock answer that is neither `notRead` nor a count, or a
-`fault` that is neither `unreadable` nor `none`, or a `fault-after` without a fault) stops the pod while the bean is created,
+A malformed seed (a missing title, picture, price or currency, a blank `warehouse`, a stock answer that is neither `notRead`
+nor a count, or a `fault` that is neither `unreadable` nor `none`, or a `fault-after` without a fault) stops the pod while the
+bean is created,
 like a bad `basket.currency`: an offer that answers `200` and describes nothing would otherwise surface as
 `OFFER_READ_UNAVAILABLE` on the first add.
 
@@ -39,6 +40,12 @@ one digit finer than the currency's minor unit, so `99890` is `99,89 zł` (eleme
 | `OF-9001` | `UGREEN_POLSKA` | 4 990 | 5 990 | EUR | `onSale` | 9 units, always | step 9 — the foreign-currency probe: adding it to a PLN basket must answer `422 CURRENCY_MISMATCH` |
 | `OF-1003` | `UGREEN_POLSKA` | 79 900 | 89 900 | PLN | `onSale` | 9 units, always — and `fault: unreadable` from the **third** read of this offer | **DoD18 only** — the row that renders `unavailable` + `stale: true` (element 06 A4). No contract step names it, so no golden depends on it |
 | `OF-0000` | — | — | — | — | — | — | step 10 — never seeded: an id the fixture does not know is answered as `removed` without a description, which is the `404 OFFER_NOT_FOUND` the step expects |
+
+`warehouse` states where the offer ships from — element 04 `fulfilment`, which element 07's calculation resolves the lane's
+cut-off and transit days by. Every seeded offer states `WAW-1`, the warehouse the deployed `delivery-time-configuration`
+answers a cut-off for (`WAW-1 × DPD × smart`, `18:00`), so a rendered shipment has a date to state; a seed naming none is an
+offer whose shipment answers `NO_LEG_DATA`, exactly as the offer page answers it. `custom-order: true` would make the shipment
+state `CUSTOM_ORDER` instead of walking a lane.
 
 `title` and `picture` are placeholders (`Fixture offer OF-…`, `https://fixture.invalid/…`): every row renders both, so the
 fixture must state them, and the contract ignores them (`$.items[*].title`, `$.items[*].picture`). The list price is stated

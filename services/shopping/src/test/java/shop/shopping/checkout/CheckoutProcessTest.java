@@ -33,11 +33,6 @@ import static shop.shopping.checkout.CheckoutProcessFixture.anInvoicingThatIsNot
 import static shop.shopping.checkout.CheckoutProcessFixture.anInvoicingWithoutTaxId;
 import static shop.shopping.checkout.CheckoutProcessFixture.anOrderedCheckout;
 
-/**
- * The checkout's lifecycle (element 03 RULE-1…RULE-13): the closed state set with its one back-edge, the freeze the payment
- * confirmation performs, the freeze fields a retry replays unchanged, the release that clears them and keeps the customer's data,
- * the recipient that survives a re-price and the guard verdict that is nowhere (D25, D27, D38, DoD28).
- */
 class CheckoutProcessTest {
 
     @Test

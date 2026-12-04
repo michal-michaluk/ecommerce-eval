@@ -13,14 +13,6 @@ import shop.shopping.customer.CustomerId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static shop.shopping.basket.BasketFixture.aFreshCustomer;
 
-/**
- * The read model behind {@code GET /baskets}, driven through its own port: a customer who has no basket gets the one they
- * always own (D29, D42, element 07 §Recorded deviations), a second read answers the same row, and two customers never share one.
- *
- * <p>The row is written from the aggregate's own snapshot by the call that creates or finds the basket, because the four events
- * the aggregate publishes carry no customer, no currency and no state — no handler could build a row this route can answer.
- * What the row holds is what a projection over those events could never disagree about: the identity, the state, the currency.
- */
 @IntegrationTest
 class BasketsProjectionTest {
 
@@ -73,12 +65,6 @@ class BasketsProjectionTest {
         assertThat(versionOf(basketId)).isEqualTo(writtenOnce);
     }
 
-    /**
-     * The row a read has to correct: a basket whose stored row contradicts it is rewritten, and the rewrite is what bumps
-     * {@code version}. The contradiction is planted in the row itself — which is also the only way to tell a version apart from
-     * the constant zero a broken accessor would answer — because the one write that closes a basket refreshes this row in the
-     * same transaction and cannot leave it contradicting the aggregate (element 03 RULE-11, D23).
-     */
     @Test
     void rewritesARowThatContradictsTheBasketAndBumpsItsVersion() {
         CustomerId customer = aFreshCustomer();

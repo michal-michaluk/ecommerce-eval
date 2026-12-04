@@ -1,9 +1,5 @@
 package shop.fulfillment;
 
-/**
- * The handovers element 12 delivers in the route tests, each one a payload the contract has an answer for: the finished
- * order, and the four ways an order arrives and cannot be read.
- */
 public final class HandoverJson {
 
     private static final String HEAD = """

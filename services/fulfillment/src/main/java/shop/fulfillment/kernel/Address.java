@@ -2,9 +2,6 @@ package shop.fulfillment.kernel;
 
 import java.util.List;
 
-/**
- * A postal address: buyer invoicing address on the order, sender or pickup address in carrier configuration.
- */
 public record Address(String street, String city, String postalCode, String country) {
 
     public Address {

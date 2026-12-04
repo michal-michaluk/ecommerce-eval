@@ -27,7 +27,7 @@ delta is the reported difference.
 
 | Output | Values | Meaning |
 |---|---|---|
-| `RepricedLine` | `offerId`, `productNumber`, `name`, `seller`, `quantity`, `handoverPrice`, `currentPrice`, `discount`, `lineTotal`, `state` | the pure repricing type, not a wire type of its own: its members are exactly the per-line fields element 11's `GET` answers (`11-checkout-http-api.md` §1 `lines[]`), so nothing is computed that never surfaces and nothing surfaces that is not computed. `seller`, `quantity` and `handoverPrice` come from the handover row and are present on **every** line — `seller` is a required member there (`kernel/Handover.java:84,93`); only `productNumber` and `name` are gated on an answering read, so a `stale` or `unavailable` row has neither (`14` §Port, `14-offer-price-read.md:46-50`). `currentPrice` and `discount` are **one observation** (see §Formula) — the snapshot's pair when the read answered, the handover's pair when it did not. `state` ∈ `repriced` \| `stale` \| `unavailable`; the state carries the staleness, never a missing number (element 14 §Failure). **No per-line `difference`:** the checkout's `difference` has exactly three components (element 03 RULE-5) and a line's movement is read off `handoverPrice` against `currentPrice` |
+| `RepricedLine` | `offerId`, `productNumber`, `name`, `seller`, `quantity`, `handoverPrice`, `currentPrice`, `discount`, `lineTotal`, `state` | the pure repricing type, not a wire type of its own: its members are exactly the per-line fields element 11's `GET` answers (`11-checkout-http-api.md` §1 `lines[]`), so nothing is computed that never surfaces and nothing surfaces that is not computed. `seller`, `quantity` and `handoverPrice` come from the handover row and are present on **every** line — `seller` is a required member there (`kernel/Handover.java:84,93`); only `productNumber` and `name` are gated on an answering read, so a `stale` or `unavailable` row has neither (`14` §Port, `14-offer-price-read.md:46-50`). `productNumber` is the read's product number when the provider stated one and the offer's number when it did not (§`productNumber` below). `currentPrice` and `discount` are **one observation** (see §Formula) — the snapshot's pair when the read answered, the handover's pair when it did not. `state` ∈ `repriced` \| `stale` \| `unavailable`; the state carries the staleness, never a missing number (element 14 §Failure). **No per-line `difference`:** the checkout's `difference` has exactly three components (element 03 RULE-5) and a line's movement is read off `handoverPrice` against `currentPrice` |
 | `productValue` | `Money` | the sum of the line totals — RULE-1 |
 | `delivery` | `Money` | the chosen method's price, or the handover's `totals.delivery` while no method is chosen — RULE-5 |
 | `totalWithDelivery` | `Money` | `productValue + delivery` — the amount the payment confirmation is compared against (D22) |
@@ -37,6 +37,17 @@ delta is the reported difference.
 
 Every amount is a `Money` in tenths of a grosz (`services/shopping/src/main/java/shop/shopping/kernel/Money.java:36`, basket
 D34): `162,92 zł` is `162920`.
+
+**`productNumber` is the catalogue's when the read states one, and the offer's number when it does not.** Element 04's
+`identity.product_number` is optional and is never filled in from the offer number (`04-offer-content.md` §Fields, browsing C11),
+so the one substitution happens here, on the line: a `repriced` or a `stale` row carries the read's product number when the
+provider stated one and `offerId` otherwise. The guard is gated on the identifier being present at all (element 10 C5), never on
+which of the two it holds — an absent `productNumber` is still what blocks a failed or removed read (RULE-3, RULE-4).
+**The consequence, disclosed rather than hidden:** fulfilment resolves a *product* number
+(`services/fulfillment/src/main/java/shop/fulfillment/kernel/OrderLine.java:12-21`) and refuses a line only when the number is
+blank, so a fallback row posts an offer number where a product number is expected and nothing on the other side notices. Only a
+provider that states its product number makes the two agree, which is why element 14's read exists and why an unstated one is a
+fact worth naming here rather than silently back-filling it into the catalogue's field.
 
 **One shape with element 03.** `CheckoutProcess` keeps exactly these three components under exactly these names —
 `repricedTotals { productValue, discountValue, delivery, totalWithDelivery }` and `difference { productValue, delivery,

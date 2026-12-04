@@ -23,20 +23,12 @@ import shop.shopping.money.Money;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 04's catalogue as configuration: the shipped block carries exactly {@code ALLEGRO_ONE_BOX} and {@code COURIER} in that
- * order (D47), both amounts arrive as stated and neither is derived (RULE-2, D32), {@code 0} is money (RULE-8), {@code kind} is
- * the configured one (RULE-3), the promise is the configured wording (RULE-6), the eligibility facts are declared and not judged
- * (RULE-5), a code that is unknown or switched off answers nothing rather than a default (RULE-7), and a key nobody stated is
- * refused instead of guessed.
- */
 class DeliveryMethodsTest {
 
     private static final String ONE_BOX = "ALLEGRO_ONE_BOX";
     private static final String COURIER = "COURIER";
     private static final String PLN = "PLN";
 
-    /** The shipped block itself, read from the module's main resources — never a test-resource file of the same name. */
     private static final Resource SHIPPED = new FileSystemResource("src/main/resources/application.yml");
 
     @Test

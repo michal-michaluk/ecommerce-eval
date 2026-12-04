@@ -11,13 +11,6 @@ import java.util.Optional;
 
 import shop.fulfillment.kernel.StockCursor;
 
-/**
- * The {@link StockCursorRepository} adapter: one row, one watermark.
- *
- * <p>The row is written after a page was read and published, so a poll that fails leaves the watermark where it was and
- * the next run reads the same window again — the read is idempotent, and re-reading is what the port promises rather than
- * a retry policy of ours (element 13 RULE-6, RULE-7).
- */
 @Repository
 class DocumentStockCursorRepository implements StockCursorRepository {
 

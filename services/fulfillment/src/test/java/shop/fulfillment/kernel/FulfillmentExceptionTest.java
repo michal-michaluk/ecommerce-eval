@@ -7,10 +7,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The one failure type of the context: it carries the error constant, the values the message was built from and — when it
- * wraps one — the cause, so no caller matches on a message.
- */
 class FulfillmentExceptionTest {
 
     @Test

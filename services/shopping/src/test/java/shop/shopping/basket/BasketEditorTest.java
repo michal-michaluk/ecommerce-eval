@@ -37,12 +37,6 @@ import static shop.shopping.handover.HandoverFixture.aRefusal;
 import static shop.shopping.handover.HandoverFixture.theTotalsOfOneItem;
 import static shop.shopping.handover.HandoverFixture.totalsOf;
 
-/**
- * Element 02 rule by rule, through the snapshot the aggregate exposes: what a repeated add does (RULE-4, D19), what a
- * quantity may be (RULE-3) and on which row it may change (D19), what survives an erased offer (RULE-5, RULE-8), what
- * blocking means (RULE-6, D33), what a selection is and is not (RULE-9, RULE-10) and what crosses on handover (element 09
- * HAND-1…HAND-6).
- */
 class BasketEditorTest {
 
     @Test

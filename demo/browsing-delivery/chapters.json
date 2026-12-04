@@ -1,0 +1,34 @@
+{
+  "title": "Browsing and delivery — the DoD, demonstrated",
+  "durationSec": 117.31,
+  "chapters": [
+    {
+      "title": "1. The catalog route: its pages, a page past the end, a read without a token",
+      "t": 1.27
+    },
+    {
+      "title": "2. Search: a query, a facet that narrows it, and its two refusals",
+      "t": 18.83
+    },
+    {
+      "title": "3. An offer's quote, decided by the confirm_at probe",
+      "t": 35.81
+    },
+    {
+      "title": "4. An offer nothing can be promised for",
+      "t": 47.25
+    },
+    {
+      "title": "5. The provider on its own",
+      "t": 59.05
+    },
+    {
+      "title": "6. The prototype: four flows, nine stories, one gate",
+      "t": 70.3
+    },
+    {
+      "title": "7. The live contract, and the goldens it rewrote",
+      "t": 104.12
+    }
+  ]
+}

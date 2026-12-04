@@ -16,11 +16,6 @@ import shop.fulfillment.kernel.ProcessingState;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The document-snapshot adapter of the process aggregate: one JSONB row survives the round trip with the order, the
- * positions and the state it was saved with, the idempotency key answers its processing, the identity sequence mints, and a
- * save publishes what the aggregate recorded — once.
- */
 @IntegrationTest
 class DocumentOrderProcessingRepositoryTest {
 
@@ -163,7 +158,6 @@ class DocumentOrderProcessingRepositoryTest {
         return context.find(DocumentOrderProcessingRepository.OrderProcessingEntity.class, STALE.value());
     }
 
-    /** Writes the aggregate, then leaves it: the row is read back from the database rather than from the first-level cache. */
     private void saved(OrderFulfillmentProcess processing) {
         processings.save(processing);
         entityManager.flush();

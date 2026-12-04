@@ -28,7 +28,7 @@ invention; the fixture below is the executable stand-in, and its behaviour is ob
 OfferSnapshotRead.read(List<OfferId>) → List<OfferSnapshot>      # one batched call per re-pricing
 
 OfferSnapshot = { offerId,
-                  productNumber,        # the catalogue's identifier — this port's name for it, mapped at the adapter (D39); absent when the read did not answer
+                  productNumber,        # the catalogue's identifier — this port's name for it, mapped at the adapter (D39); absent when the read did not answer, and never invented when the provider answers without one
                   name,                 # the catalogue title, same
                   currentPrice: Money,  # the price the offer is sold at now, one unit; absent on a failed read (D52)
                   discount:      Money, # the flattened discount of kind discount, never a rule; absent on a failed read (D52)
@@ -55,13 +55,18 @@ OfferSnapshot = { offerId,
   `422 ORDER_INCOMPLETE` for (`services/fulfillment/src/main/java/shop/fulfillment/kernel/OrderLine.java:12-26`). The read path
   is unaffected: the page still renders, with the handover price and `stale`. That is the one place this port can block a sale,
   and it blocks it before an order exists.
+- **A read that answered without a product number states none, and the line falls back to the offer's number** — that fallback is
+  element 08's (§Output), never this port's: the port answers what the catalogue states, and element 04's
+  `identity.product_number` is optional and is not derived from `offer_number` (browsing element 04 §Fields, correction C11). The
+  port therefore has two absences to keep apart: *no answer* leaves `productNumber` absent and blocks (D52), while *an answer with
+  no product number* forces no refusal — the line still composes, from the offer's number.
 
 ## Fields consumed — and nothing else
 
 | Field | Used for | If absent |
 |---|---|---|
 | `offerId` | matching a snapshot to a handover row | no snapshot answers for it, which is `removed` → `unavailable` with `stale: false` (element 08 B-4/RULE-4) — a failed read answers every requested id (D52), so an absence is never a failure |
-| `productNumber` | element 12's `lines[].productNumber`, and `lines[].productNumber` in the read view | the confirm refuses with `OFFER_DETAILS_MISSING`; the view omits the field |
+| `productNumber` | element 12's `lines[].productNumber`, and `lines[].productNumber` in the read view | the confirm refuses with `OFFER_DETAILS_MISSING`; the view omits the field. An answer that carries no product number is not this absence: element 08's line carries the offer's number instead (§Port, `08-checkout-repricing.md` §Output) |
 | `name` | element 12's `lines[].name` | as above |
 | `currentPrice` | element 08's re-pricing: the price now against the handover's | last known value; never recomputed from a discount rule (basket 08 D22/D40) |
 | `discount` | element 08's discount line | last known value |
@@ -86,35 +91,46 @@ would lie about which one is charged — so the line's own state carries the sta
 
 ## Fixture adapter
 
-`FixtureOfferSnapshotRead` in the checkout slice, seeded per test and per cluster run (D11's pattern, and basket D38's precedent
-for the same provider) — the seed is a constructor parameter (D53), so a test states its own offer set while a deployment keeps
-the two shipped ones below:
+**Retired.** `FixtureOfferSnapshotRead` and the `checkout.catalogue.*` block it read are gone (`583f724`): checkout reads through
+the shared `OfferContentRead`, which `browsing`'s `ProviderOfferClient` implements over element 09's mock provider, so the seed
+that answers this element's goldens is element 09's own
+`docs/specs/browsing-delivery/prototypes/mock/seed.json` — element 04's object, money as element 04's PLN text (`99,89` is
+`99890`, `money/Money.java` D34). A test states its own fakes instead of a seed constructor (`CheckoutApiFixture.Offers`, and the
+answer fixtures of `CheckoutRepricingTest`), which supersedes D53's `Seed(offerId, productNumber, name, currentPrice, currency,
+availability)` shape.
 
-| Seed | What it answers |
+| Seed document | What it answers |
 |---|---|
-| `OF-1001` | `productNumber: "75423"`, `name: "LEGO Star Wars X-Wing"`, `currentPrice: 99890`, `discount: 0`, `available` |
-| `OF-1002` | `productNumber: "75375"`, `name: "LEGO Sokół Millennium"`, `currentPrice: 64990`, `discount: 0`, `available` |
-| an unseeded id | omitted from the answer → `removed` |
-| the fault `catalog: price-changed` | `OF-1001` at `101890` — a re-read that moves the total, i.e. the input `422 PRICE_CHANGED` is decided on; the refusal itself is not asserted by `checkout-api.prove.md` (element 11 Q23) |
-| the fault `catalog: unavailable` | a failed read: every requested id `unavailable` with reason `notRead`, `readAt` absent — no exception leaves the adapter (an observation answers an observation, basket 08 §Port) |
+| `OF-1001` | `identity.product_number: "75423"`, title `LEGO Star Wars X-Wing`, `price.current: "99,89"`, `price.prior: "109,89"`, 9 units, seller `UGREEN_POLSKA`, warehouse `WAW-1`, `available` |
+| `OF-1002` | `identity.product_number: "75375"`, title `LEGO Sokół Millennium`, `price.current: "64,99"`, `price.prior: "69,90"`, 9 units, the same seller and warehouse, `available` |
+| an id the seed does not hold | `404 OFFER_NOT_FOUND` → this port's empty answer → the line is `removed` → `unavailable` (B-4) |
+| the fault `browsing.provider.fault: unreadable` | the provider refuses every call → `OfferUnreadable.refused` → a failed read (B-2, RP-5): the handover's pair stands, `productNumber`/`name` absent, the order blocked |
+| the fault `browsing.provider.fault: unavailable` | no answer at all → `OfferUnreadable.unanswered`, the same failed line |
+| the fault `browsing.provider.fault: price-changed` | every offer answers `price.current: "101,89"` (`ProviderOfferClient.MOVED_PRICE`) — a re-read that moves the total, i.e. the input `422 PRICE_CHANGED` is decided on; the refusal itself is not asserted by `checkout-api.prove.md` (element 11 Q23) |
 
-The two numbers are the basket contract's own offers (`docs/specs/basket/prototypes/basket-api.prove.md` steps 3-4), so one
-fixture serves both contracts and element 11's goldens are the same money the basket hands over.
+The two offers are the basket contract's own (`docs/specs/basket/prototypes/basket-api.prove.md` steps 3-4): the numbers are
+the same, but they are **two seeds**, not one — the basket contract runs against its own ConfigMap fixture
+(`services/shopping/k8s/base/configmap.yaml`, `docs/shopping`'s offer fixture) because that fixture answers a per-read stock queue
+this element does not need, so a change to one price is a change to both documents or the two contracts disagree.
 
-**A seed carries what the answer states, not only the money.** `Seed(offerId, productNumber, name, currentPrice, currency,
-availability)` (D53) is why the three remaining branches element 08 must decide are reachable through this one adapter instead of
-a stub per test: an answer in another currency (B-3, RP-7), an explicit `Availability.removed()` snapshot (B-4, RP-6) and an
-`outOfStock` seed (element 09's feasibility, G-series) are all data. `productNumber` and `name` may be absent in a seed, which is
-the provider that describes nothing. Re-seeding a **cluster** run through `checkout.catalogue.*` waits for the catalogue adapter:
-the `checkout.catalogue` block carries the fault alone, because `application.yml`'s block is written by the checkout-process node
-and this element may not rewrite it (D46, D53).
+**A read states what the provider states, not only the money.** The three branches element 08 must decide beyond the happy path
+are reachable as data: an answer in another currency (B-3, RP-7), an explicit `unavailable` content (B-4, RP-6) and an
+`outOfStock` answer (element 09's feasibility, G-series) — as a fixture in `CheckoutRepricingTest` and, where element 09's object
+can state it, as a document. `productNumber` and `name` may be absent in an answer, which is the provider that describes nothing;
+the line's response is element 08's (§Output), and the one thing this element does not do is put the offer number into the
+catalogue's field.
+
+**One gap the move left open:** `price-changed` moves *every* offer to `101,89`, because the profile carries one amount and not a
+per-offer target, while DoD42 observes `OF-1001` up by `2000` against unchanged neighbours. A run that applies that profile must
+state which of the two it proves, or the profile gains a per-offer target — recorded at `ProviderOfferClient.MOVED_PRICE`, decided
+by its owner.
 
 ## Open questions
 
 | ID | Question | Recommendation |
 |---|---|---|
 | Q20 (new) | when the catalogue publishes `PricesChanged`, may this slice keep a price it read earlier and skip the read on a confirm? | **No — read on every confirm.** A push-to-cache path needs a subscription, a store and an ordering rule for `eventId` (catalog 13 RULE-4/RULE-5), which is a transport decision nobody has taken for shopping; the read is one batch per confirm and the customer is blocked anyway |
-| Q21 (new, **answered — D39**) | the catalogue's offer read has never been implemented, so which field names will it use — `productNumber` or `productId`? | **`productNumber`, in this increment and in the port.** The catalogue's own identity for a product is `ids.productNumber` (`docs/specs/catalog/02-offer.md:14`, uniqueness in RULE-11), fulfilment's line is `productNumber` (`services/fulfillment/src/main/java/shop/fulfillment/kernel/OrderLine.java:12-26`), and `productId` (`PRD-75423`) is a catalogue-scoped id that means nothing to fulfilment. A `productId` in an answer is mapped at the **adapter** (§Port), so the port's name is fixed now and the catalogue's future spelling costs one field rename, not a spec change |
+| Q21 (new, **answered — D39**) | the catalogue's offer read has never been implemented, so which field names will it use — `productNumber` or `productId`? | **`productNumber`, in this increment and in the port.** The catalogue's own identity for a product is `ids.productNumber` (`docs/specs/catalog/02-offer.md:14`, uniqueness in RULE-11), fulfilment's line is `productNumber` (`services/fulfillment/src/main/java/shop/fulfillment/kernel/OrderLine.java:12-26`), and `productId` (`PRD-75423`) is a catalogue-scoped id that means nothing to fulfilment. A `productId` in an answer is mapped at the **adapter** (§Port), so the port's name is fixed now and the catalogue's future spelling costs one field rename, not a spec change. The field is **optional** in element 04, so the question is also what an answer that states none means: nothing blocks (the line carries the offer's number, element 08 §Output, D61) and the catalogue's own number arrives the day the provider states it |
 
 ## Recommendations
 

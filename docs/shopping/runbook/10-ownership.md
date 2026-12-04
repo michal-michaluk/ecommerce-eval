@@ -16,11 +16,11 @@ commitment nobody made.
 | Area | What the repository states |
 |---|---|
 | the service's code and manifests | no owner; the branch and the specification are the only record of who built it |
-| the offer seed | the contract's offers are the browsing slice's data; this increment states them as configuration |
+| the offer seed | the basket's offer read is the one read the provider does not answer, so its seed is the deployment's to keep aligned with the provider's documents |
 | the checkout slice | its own specification (`docs/specs/checkout/`), with a register that records every decision; no owner is named there either |
 | the shared cluster | a workspace property, not this service's: the cluster and its context are created by the workspace's own tooling |
 
-<!-- evidence: services/shopping/docs/offer-fixture.md:11-16, services/shopping/k8s/overlays/k3d/kustomization.yaml:1-13, services/shopping/src/main/java/shop/shopping/checkout/package-info.java:4-9, docs/specs/checkout/log.md:3 -->
+<!-- evidence: services/shopping/docs/offer-fixture.md:11-16, services/shopping/k8s/overlays/k3d/kustomization.yaml:1-13, services/shopping/src/main/java/shop/shopping/checkout/CheckoutService.java:20, docs/specs/checkout/log.md:3 -->
 
 ### 10.2 Escalation, as far as it can be stated
 

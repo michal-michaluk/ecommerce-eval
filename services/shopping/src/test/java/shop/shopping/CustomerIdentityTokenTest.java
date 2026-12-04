@@ -15,14 +15,6 @@ import java.util.List;
 import static org.junit.jupiter.api.TestInstance.Lifecycle.PER_CLASS;
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The identity exercised end to end: a real Keycloak holds the service's own realm document, and
- * Spring Security's default converter — the one a chain installs when it configures none, as
- * {@code AppConfiguration} does — turns the customer token's {@code scope} claim into the authority
- * every customer route will demand (element 07, D27). The service token is valid in the same realm
- * and carries no such authority, which is what DoD16's {@code 403} stands on; a token from a foreign
- * realm never reaches this check because the issuer rejects it first.
- */
 @TestInstance(PER_CLASS)
 class CustomerIdentityTokenTest {
 
