@@ -1,7 +1,7 @@
 {
-  "commits_read": 83,
+  "commits_read": 84,
   "quality": {
-    "conventional": 82,
+    "conventional": 83,
     "conventional_share": 0.988,
     "counts": {
       "chore": 5,
@@ -9,7 +9,7 @@
       "feat": 52,
       "fix": 8,
       "other": 1,
-      "refactor": 5,
+      "refactor": 6,
       "test": 6
     },
     "dropped": {},
@@ -18,10 +18,22 @@
     "other": 1,
     "other_share": 0.012,
     "path_classified": 0,
-    "rows": 83
+    "rows": 84
   },
   "repository": "ecommerce",
   "rows": [
+    {
+      "category": "refactor",
+      "change": "ban javadoc outright and delete every javadoc in the services",
+      "date": "2026-12-04",
+      "evidence": [
+        "git:98aa2ff13e9289c085a69ff7cdde4015d90f87d3"
+      ],
+      "ref": {
+        "sha": "98aa2ff"
+      },
+      "scope": "."
+    },
     {
       "category": "other",
       "change": "demo(browsing-delivery): seven chapters, all thirteen live steps on screen",

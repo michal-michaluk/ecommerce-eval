@@ -33,7 +33,7 @@ Spring Boot 4.1.0, so the line is inert. GAP-14 records it.
 
 ### 5.2 The OpenTelemetry agent
 
-<!-- evidence: services/fulfillment/build.gradle:226, services/fulfillment/build.gradle:228, services/fulfillment/build.gradle:232, services/fulfillment/build.gradle:243, services/fulfillment/build.gradle:244, services/fulfillment/build.gradle:245, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:32, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:34, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:36, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:38, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:40, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:42, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:44, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:46, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:48 -->
+<!-- evidence: services/fulfillment/build.gradle:236, services/fulfillment/build.gradle:238, services/fulfillment/build.gradle:242, services/fulfillment/build.gradle:253, services/fulfillment/build.gradle:254, services/fulfillment/build.gradle:255, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:32, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:34, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:36, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:38, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:40, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:42, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:44, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:46, services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:48 -->
 
 The image always carries `opentelemetry-javaagent.jar` version `2.17.0` and starts the JVM with
 the agent attached, so no overlay can deploy the service without it. The collector address, the
@@ -113,7 +113,7 @@ service itself is listed, so the root level of the framework applies to it.
 The image sets `SPRING_OUTPUT_ANSI_ENABLED` to `never`, so the container log is plain text, and the
 image environment is also where the agent is attached. Both settings arrive with the image, so no
 manifest has to repeat them.
-<!-- evidence: services/fulfillment/build.gradle:247, services/fulfillment/build.gradle:248 -->
+<!-- evidence: services/fulfillment/build.gradle:257, services/fulfillment/build.gradle:258 -->
 
 ### 5.5 What the repository does not define
 

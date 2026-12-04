@@ -2017,7 +2017,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:116"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:98"
       ],
       "access_scope": [
         "SCOPE_fulfillment-customer"
@@ -2025,7 +2025,7 @@
       "chapter": "get-customer-state",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:116",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:98",
         "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:26",
         "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:27"
       ],
@@ -2058,7 +2058,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:108"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90"
       ],
       "access_scope": [
         "SCOPE_fulfillment-resolver"
@@ -2066,7 +2066,7 @@
       "chapter": "get-issues",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:108",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90",
         "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:26",
         "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:27"
       ],
@@ -2097,7 +2097,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:76"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:67"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2105,7 +2105,7 @@
       "chapter": "get-orders",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:76",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:67",
         "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListController.java:25",
         "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListController.java:26"
       ],
@@ -2136,7 +2136,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:114"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:96"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2144,7 +2144,7 @@
       "chapter": "get-label",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:114",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:96",
         "services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelController.java:24",
         "services/fulfillment/src/main/java/shop/fulfillment/parcel/ParcelLabelController.java:25"
       ],
@@ -2177,7 +2177,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:84"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:73"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2185,7 +2185,7 @@
       "chapter": "post-assignment",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:84",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:73",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentController.java:31",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentController.java:32"
       ],
@@ -2220,7 +2220,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:66"
       ],
       "access_scope": [
         "SCOPE_shopping-service"
@@ -2230,7 +2230,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:66",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeController.java:28",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeController.java:29"
       ],
@@ -2263,7 +2263,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:110"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2271,7 +2271,7 @@
       "chapter": "get-pick-list",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:110",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/PickListController.java:23",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/PickListController.java:24"
       ],
@@ -2304,7 +2304,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:112"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2312,7 +2312,7 @@
       "chapter": "get-pick-workstation",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:112",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/PickWorkstationController.java:24",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/PickWorkstationController.java:25"
       ],
@@ -2345,7 +2345,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:86"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2355,7 +2355,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:86",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:41",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:43"
       ],
@@ -2391,7 +2391,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:88"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:77"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2401,7 +2401,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:88",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:77",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:48",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:50"
       ],
@@ -2436,7 +2436,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:79"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2444,7 +2444,7 @@
       "chapter": "post-readiness",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:90",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:79",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:54",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:55"
       ],
@@ -2479,7 +2479,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:81"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee"
@@ -2489,7 +2489,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:92",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:81",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:60",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:62"
       ],
@@ -2524,7 +2524,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:83"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee",
@@ -2535,7 +2535,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:94",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:83",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:68",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingCommandController.java:70"
       ],
@@ -2570,7 +2570,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:118"
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:100"
       ],
       "access_scope": [
         "SCOPE_fulfillment-employee",
@@ -2579,7 +2579,7 @@
       "chapter": "get-processing",
       "consumes": [],
       "evidence": [
-        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:118",
+        "services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:100",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingSnapshotController.java:24",
         "services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingSnapshotController.java:25"
       ],

@@ -15,57 +15,57 @@
   ],
   "adapters": [
     {
-      "line": 178,
+      "line": 146,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java",
       "table": "customer_processing_state"
     },
     {
-      "line": 308,
+      "line": 271,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java",
       "table": "customer_delivery_leg"
     },
     {
-      "line": 149,
+      "line": 125,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java",
       "table": "issue_dashboard"
     },
     {
-      "line": 223,
+      "line": 194,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java",
       "table": "issue_dashboard_order"
     },
     {
-      "line": 125,
+      "line": 100,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java",
       "table": "orders_list"
     },
     {
-      "line": 137,
+      "line": 119,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/parcel/DocumentParcelRepository.java",
       "table": "parcel"
     },
     {
-      "line": 172,
+      "line": 154,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/parcel/DocumentParcelRepository.java",
       "table": "parcel_label"
     },
     {
-      "line": 131,
+      "line": 111,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java",
       "table": "order_processing"
     },
     {
-      "line": 55,
+      "line": 48,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentProcessingReservationRepository.java",
       "table": "processing_reservation"
     },
     {
-      "line": 48,
+      "line": 41,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentStockCursorRepository.java",
       "table": "warehouse_stock_cursor"
     },
     {
-      "line": 61,
+      "line": 53,
       "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentWarehouseReservationRepository.java",
       "table": "warehouse_reservation"
     },
@@ -390,13 +390,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 144,
+          "line": 124,
           "path": "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java"
         }
       ],
       "evidence": [
         "services/fulfillment/src/main/resources/db/changelog/0003-order-processing.yaml:42",
-        "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:144"
+        "services/fulfillment/src/main/java/shop/fulfillment/processing/DocumentOrderProcessingRepository.java:124"
       ],
       "field": "snapshot",
       "field_type": "OrderProcessing",
@@ -413,13 +413,13 @@
       "column_source": "annotation",
       "entity_paths": [
         {
-          "line": 147,
+          "line": 122,
           "path": "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java"
         }
       ],
       "evidence": [
         "services/fulfillment/src/main/resources/db/changelog/0015-orders-list-progress.yaml:17",
-        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:147"
+        "services/fulfillment/src/main/java/shop/fulfillment/orders/OrdersListProjection.java:122"
       ],
       "field": "packedProducts",
       "field_type": "List<String>",
@@ -436,13 +436,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 150,
+          "line": 132,
           "path": "services/fulfillment/src/main/java/shop/fulfillment/parcel/DocumentParcelRepository.java"
         }
       ],
       "evidence": [
         "services/fulfillment/src/main/resources/db/changelog/0006-parcel.yaml:48",
-        "services/fulfillment/src/main/java/shop/fulfillment/parcel/DocumentParcelRepository.java:150"
+        "services/fulfillment/src/main/java/shop/fulfillment/parcel/DocumentParcelRepository.java:132"
       ],
       "field": "snapshot",
       "field_type": "Parcel",
@@ -459,13 +459,13 @@
       "column_source": "annotation",
       "entity_paths": [
         {
-          "line": 192,
+          "line": 160,
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         }
       ],
       "evidence": [
         "services/fulfillment/src/main/resources/db/changelog/0007-customer-state.yaml:33",
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:192"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:160"
       ],
       "field": "order",
       "field_type": "Order",
@@ -482,13 +482,13 @@
       "column_source": "field",
       "entity_paths": [
         {
-          "line": 194,
+          "line": 162,
           "path": "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java"
         }
       ],
       "evidence": [
         "services/fulfillment/src/main/resources/db/changelog/0007-customer-state.yaml:36",
-        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:194"
+        "services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateProjection.java:162"
       ],
       "field": "packedProducts",
       "field_type": "List<String>",
@@ -505,13 +505,13 @@
       "column_source": "annotation",
       "entity_paths": [
         {
-          "line": 237,
+          "line": 208,
           "path": "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java"
         }
       ],
       "evidence": [
         "services/fulfillment/src/main/resources/db/changelog/0013-issue-dashboard-corrections.yaml:29",
-        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:237"
+        "services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardProjection.java:208"
       ],
       "field": "lines",
       "field_type": "List<OrderLine>",
