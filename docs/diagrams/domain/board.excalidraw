@@ -947,9 +947,9 @@
       "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
       "roundness": null,
       "seed": 600731303,
-      "version": 2,
+      "version": 3,
       "versionNonce": 0,
-      "isDeleted": false,
+      "isDeleted": true,
       "boundElements": [],
       "updated": 1796673782474,
       "link": "/attach/docs/diagrams/domain/excalidraw/00-domain-map.png",
@@ -982,9 +982,9 @@
       "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
       "roundness": null,
       "seed": 1935298233,
-      "version": 2,
+      "version": 3,
       "versionNonce": 0,
-      "isDeleted": false,
+      "isDeleted": true,
       "boundElements": [],
       "updated": 1796673782563,
       "link": "/attach/docs/diagrams/domain/excalidraw/00-domain-map.excalidraw",
@@ -992,6 +992,76 @@
       "customData": {
         "board": {
           "path": "docs/diagrams/domain/excalidraw/00-domain-map.excalidraw"
+        }
+      }
+    },
+    {
+      "id": "zhKgza3tADm0DJUI6GCS",
+      "type": "embeddable",
+      "x": 0,
+      "y": -1000,
+      "width": 1600,
+      "height": 814,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [
+        "YPBvIqWytkl2H22mSoVC"
+      ],
+      "frameId": "PZ6ntDuc6b73_TxTdOZd",
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1976385433,
+      "version": 2,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796678589474,
+      "link": "/attach/docs/diagrams/domain/excalidraw/ecommerce-domain.png",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/diagrams/domain/excalidraw/ecommerce-domain.png"
+        }
+      }
+    },
+    {
+      "id": "Lo8Nydp-kiWj-Pine3s3",
+      "type": "embeddable",
+      "x": 1680,
+      "y": -1000,
+      "width": 900,
+      "height": 600,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [
+        "YPBvIqWytkl2H22mSoVC"
+      ],
+      "frameId": "PZ6ntDuc6b73_TxTdOZd",
+      "index": "a0VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+      "roundness": null,
+      "seed": 1858398277,
+      "version": 2,
+      "versionNonce": 0,
+      "isDeleted": false,
+      "boundElements": [],
+      "updated": 1796678589708,
+      "link": "/attach/docs/diagrams/domain/excalidraw/ecommerce-domain.excalidraw",
+      "locked": false,
+      "customData": {
+        "board": {
+          "path": "docs/diagrams/domain/excalidraw/ecommerce-domain.excalidraw"
         }
       }
     }
