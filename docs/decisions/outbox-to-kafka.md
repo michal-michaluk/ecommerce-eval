@@ -23,7 +23,9 @@ and RabbitMQ without the service holding a broker client.
 3. **A sidecar reads the table through PostgreSQL logical replication**, not by polling.
    `cli/pgoutbox` — a vendored `kubeops/pgoutbox` fork (Apache-2.0, pinned `2c129da4`), reshaped so
    the topic comes from the row's `topic` column and the record key from `msg_key`. One process per
-   service database, one replication slot, one publication it owns.
+   service database, one replication slot. The publication is created by the deployment glue
+   (`deploy/pgoutbox/pgoutbox.sh`, `ensure_publication`), not by the sidecar: the sidecar only checks
+   that the one it is configured with exists, and refuses to start otherwise.
 4. **The service holds no broker client.** No `spring-kafka`, no `spring.kafka.*`, no broker address.
    Shopping keeps D39's letter; it gains a table and a sidecar, not a broker dependency.
 5. **One topic per aggregate, compacted:** `fulfillment-process`, `parcel`, `basket`, and `offer`
