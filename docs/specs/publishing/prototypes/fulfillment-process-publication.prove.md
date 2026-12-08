@@ -9,19 +9,17 @@ it. What is added here is only what a REST assertion cannot see: the record on t
 ```bash
 # from this directory; the cluster is expected up (`run-apps deploy`) and the topics to exist
 # (`pgoutbox.sh up <service>`). The token is the only value that cannot live here.
-prove run fulfillment-process-publication.prove.md \
-  --config prove.yaml --env local \
-  --var shopping_token:"$FULFILLMENT_SHOPPING_TOKEN" --var order_hash:"sha256:$(date +%s)"
+prove run fulfillment-process-publication.prove.md --config prove.yaml --env local \
+  --var order_hash:"sha256:$(date +%s)"
 
 prove validate *.prove.md        # offline: no cluster, no token
 prove explain  fulfillment-process-publication.prove.md --format json   # what a step will do
 ```
 
-The token comes from `run-apps auth`, which writes `.agents/runtime/tokens.env`; a per-run `order_hash`
-keeps the call from being a replay.
+The token is step 1: the document logs in as the realm's `shopping` test user, so there is no `--var` at
+all. `order_hash` is minted per run by the shell line above, so the call is never a replay.
 
-Environment values travel as `--var` (`base_url`, `shopping_token`, `order_hash`), and the defaults in
-`**vars:**` below lose to them: a document's `**vars:**` block outranks `prove.yaml`'s `env.local`, so a
+Everything else lives in `**vars:**`.yaml`'s `env.local`, so a
 dropped `--var` shows up as a request against the wrong port or as a replayed order, not as a silent
 fallback. The order hash is minted per run: a fixed hash would make the call a *replay* on the second run
 of the day and the `201` below would never appear again.
@@ -32,10 +30,33 @@ claim; the no-op case lives in `KafkaIntegrationTest`.
 
 **vars:**
 - base_url: http://127.0.0.1:8081
-- shopping_token: override-with---var-shopping_token
+- keycloak: http://127.0.0.1:18081
 - order_hash: override-with---var-order_hash
 
-## 1. A new order is a changed save
+## 1. The token — logging in as the test user
+
+No `--var`: the credentials are the realm's own dev fixtures (username = password, `client_secret` = `secret`),
+the same ones `run-apps auth` mints tokens from. Logging in here is what makes the document self-contained.
+
+**HTTP request: POST {{keycloak}}/realms/iot/protocol/openid-connect/token**
+Content-Type: application/x-www-form-urlencoded
+
+```text request
+grant_type=password&client_id=shopping-service-client&client_secret=secret&username=shopping&password=shopping&scope=openid
+```
+
+**response:**
+Status: 200
+
+```json response
+{}
+```
+
+**capture shopping_token:** $.access_token
+**ignore:**
+- $
+
+## 2. A new order is a changed save
 
 `201`, and the `processingId` the response carries is the key step 2 reads.
 
@@ -69,7 +90,7 @@ Status: 201
 **ignore:**
 - $.processingId
 
-## 2. The snapshot arrives on fulfillment-process
+## 3. The snapshot arrives on fulfillment-process
 
 One record, filtered to this aggregate, byte-equal to the snapshot the save produced.
 

@@ -14,11 +14,41 @@ No step asserts "an unchanged save published nothing": absence is a timeout, not
 `BasketOutboxTest`. Likewise "the topic is compacted" is a property of the topic, not of a message — it is
 asserted where the topic is created (`cli/pgoutbox/scripts/pgoutbox.sh`).
 
+```bash
+# from this directory; the cluster is expected up and the topics to exist already
+prove run basket-publication.prove.md --config prove.yaml --env local
+
+prove validate *.prove.md        # offline: no cluster, no token
+```
+
 **vars:**
 - base_url: http://127.0.0.1:8082
-- customer_token: override-with---var-customer_token
+- keycloak: http://127.0.0.1:18081
 
-## 1. An active basket, created on demand (D29)
+## 1. The token — logging in as the test user
+
+No `--var`: the credentials are the realm's own dev fixtures (username = password, `client_secret` = `secret`),
+the same ones `run-apps auth` mints tokens from. Logging in here is what makes the document self-contained.
+
+**HTTP request: POST {{keycloak}}/realms/shopping/protocol/openid-connect/token**
+Content-Type: application/x-www-form-urlencoded
+
+```text request
+grant_type=password&client_id=customer-client&client_secret=secret&username=customer&password=customer&scope=openid
+```
+
+**response:**
+Status: 200
+
+```json response
+{}
+```
+
+**capture customer_token:** $.access_token
+**ignore:**
+- $
+
+## 2. An active basket, created on demand (D29)
 
 **HTTP request: GET {{base_url}}/baskets**
 Authorization: Bearer {{customer_token}}
@@ -44,7 +74,7 @@ Status: 200
 - $.baskets[*].currency
 - $.baskets[*].state
 
-## 2. Clear the basket — every later golden is deterministic
+## 3. Clear the basket — every later golden is deterministic
 
 A re-run must change something or nothing is published, so the item is removed first. This record carries
 no line, so step 3's filter skips it.
@@ -70,7 +100,7 @@ Status: 200
 **ignore:**
 - $
 
-## 3. Adding a line is a changed save
+## 4. Adding a line is a changed save
 
 **HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-08T12:00**
 Authorization: Bearer {{customer_token}}
@@ -92,7 +122,7 @@ Status: 200
 **ignore:**
 - $
 
-## 4. The snapshot arrives on basket
+## 5. The snapshot arrives on basket
 
 One record for this basket and this line; `revision` is the one field a re-run against an existing basket
 moves, so it is ignored rather than guessed.

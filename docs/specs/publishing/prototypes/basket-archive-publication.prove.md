@@ -18,8 +18,7 @@ archive needs.
 
 ```bash
 # from this directory; the cluster is expected up and the topics to exist already
-prove run basket-archive-publication.prove.md --config prove.yaml --env local \
-  --var customer_token:"$SHOPPING_CUSTOMER_TOKEN"
+prove run basket-archive-publication.prove.md --config prove.yaml --env local
 
 prove validate *.prove.md        # offline: no cluster, no token
 ```
@@ -35,9 +34,32 @@ smallest invoicing block the route accepts: `needed` is `@NotNull`, `buyerName` 
 
 **vars:**
 - base_url: http://127.0.0.1:8082
-- customer_token: override-with---var-customer_token
+- keycloak: http://127.0.0.1:18081
 
-## 1. The basket exists on demand
+## 1. The token — logging in as the test user
+
+No `--var`: the credentials are the realm's own dev fixtures (username = password, `client_secret` = `secret`),
+the same ones `run-apps auth` mints tokens from. Logging in here is what makes the document self-contained.
+
+**HTTP request: POST {{keycloak}}/realms/shopping/protocol/openid-connect/token**
+Content-Type: application/x-www-form-urlencoded
+
+```text request
+grant_type=password&client_id=customer-client&client_secret=secret&username=customer&password=customer&scope=openid
+```
+
+**response:**
+Status: 200
+
+```json response
+{}
+```
+
+**capture customer_token:** $.access_token
+**ignore:**
+- $
+
+## 2. The basket exists on demand
 
 `GET` captures the `basketId` every later call is keyed by, and the one the tombstone must be keyed by. The
 service creates the basket when the customer has none (D29), so this call is also the first record a fresh
@@ -65,7 +87,7 @@ Status: 200
 **ignore:**
 - $.baskets[*].basketId
 
-## 2. An empty basket is what the order starts from
+## 3. An empty basket is what the order starts from
 
 Whatever a basket this customer already owns holds — a previous run, another contract's leftovers — this
 `PATCH` removes it, so the content the order is placed on is the same in every run.
@@ -117,7 +139,7 @@ Status: 200
 }
 ```
 
-## 3. One line is what the order carries
+## 4. One line is what the order carries
 
 A line is required one call earlier than the order: the handover refuses a basket with nothing selected
 `422 NOTHING_SELECTED` (`BasketEditor.java:231-235`, `basket-api.prove.md` step 14), so the order needs one
@@ -226,7 +248,7 @@ Status: 200
 - $.items[*].title
 - $.items[*].picture
 
-## 4. The handover opens the checkout
+## 5. The handover opens the checkout
 
 The checkout is keyed by the same `basketId`, and this call is the only place the current `revision` can be
 read — the confirmation must name it, and a revision the client guessed is refused `409` `HANDOVER_STALE`
@@ -279,7 +301,7 @@ Status: 200
 - $.customerId
 - $.revision
 
-## 5. The delivery is chosen
+## 6. The delivery is chosen
 
 `ALLEGRO_ONE_BOX` is charged `0` and is a code the configuration carries, so the choice is accepted and the
 guard's `DELIVERY_NOT_CHOSEN` reason disappears. The one field the next two steps need is `checkoutId`: it
@@ -342,7 +364,7 @@ Status: 200
 - $.recipient
 - $.guard
 
-## 6. The recipient completes the guard
+## 7. The recipient completes the guard
 
 The guard is satisfied here whatever step 5 found: `ready` is `true` and `missing` is empty, which is what
 makes the next step a placement rather than a `422`.
@@ -420,7 +442,7 @@ Status: 200
 - $.difference
 - $.deliveryOptions
 
-## 7. KUPUJĘ I PŁACZĘ — the order is placed and the basket is archived
+## 8. KUPUJĘ I PŁACZĘ — the order is placed and the basket is archived
 
 `201` and `state: ordered` are the whole point of the sequence: this is the save that archives the basket.
 Its answer names the basket it archived — captured as `confirmedBasketId`, because that is the key the
@@ -468,7 +490,7 @@ Status: 201
 - $.order.placedAt
 - $.order.fulfilment.processingId
 
-## 8. The archive is a tombstone on the topic
+## 9. The archive is a tombstone on the topic
 
 `archived` is the deletion: the listener turns that snapshot into a row with `payload = NULL`, and the
 sidecar publishes a Kafka **tombstone** — the record's value is `null`, which is what makes a compacted
