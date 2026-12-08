@@ -8,8 +8,7 @@ Nothing is deleted anywhere: `CheckoutProcessService.ordered` hands the basket t
 `KafkaIntegration` reads the state off the snapshot and calls `outbox.delete(TOPIC, basketId)` — a row
 whose `payload` is NULL, which the CDC sidecar turns into a record with `valueSize: -1`.
 
-Only the REST half is here; the row and the topic are read by `prove-publications.sh`, because a Kafka step
-in `prove` 1.0.0 answers `transport-unavailable` — *driver "kafka" is not built in this release*. Six of the
+Both halves are here: the confirmation is an HTTP step and the tombstone is a `**kafka expect:**` step.0 answers `transport-unavailable` — *driver "kafka" is not built in this release*. Six of the
 seven calls are the shortest path this service offers to an archived basket — a basket with nothing selected
 is refused at the handover, a checkout without delivery and recipient at the confirmation — and the seventh,
 step 2's clear, is there to make the next golden true whatever a previous run left behind. None of them is
@@ -18,9 +17,11 @@ routes, with 24 steps and their whole bodies. The goldens below are copied from 
 archive needs.
 
 ```bash
-# from docs/specs/publishing — mints the tokens, runs every document, reads every topic
-./prototypes/prove-publications.sh
-prove validate prototypes/*.prove.md           # offline: no cluster, no token
+# from this directory; the cluster is expected up and the topics to exist already
+prove run basket-archive-publication.prove.md --config prove.yaml --env local \
+  --var customer_token:"$SHOPPING_CUSTOMER_TOKEN"
+
+prove validate *.prove.md        # offline: no cluster, no token
 ```
 
 `base_url` and `customer_token` travel as `--var` from the gate; the defaults below are placeholders that

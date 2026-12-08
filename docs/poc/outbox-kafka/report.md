@@ -124,11 +124,11 @@ row + outbox row" without either CDC or a distributed transaction.
 | R-d no loss on broker outage | E1 | **PROVEN** | broker at a dead port → rows stay `published_at IS NULL` (`attempts=1` on the attempted row only); recovery → `relay-once published=2` |
 | R-e no overtaking | E1 | **PROVEN** | `StopOnError`: the failing row stops the batch, later rows of the same batch keep `attempts=0` |
 | R1 atomicity (DB half) | E2 | **PROVEN** | `./gradlew build` green in both services (fulfillment 54 s, shopping 1 m 35 s) including the committed-save / rollback cases in `*KafkaIntegrationTest` |
-| R2 one record per change | E3 | **PROVEN** | gate `prove-publications.sh` — `fulfillment-process: OK — processingId=OP-2026-0015, one row, one record, replay published nothing, cleanup.policy=compact` · `basket: OK — basketId=B-b99ccfbb, snapshot after the changed saves, unchanged save added no row and no record` |
+| R2 one record per change | E3 | **PROVEN** | `prove run` on `fulfillment-process-publication.prove.md` — the record is asserted by a `**kafka expect:**` step, filtered to the captured `processingId` |
 | R3 compaction | E2 | **PROVEN** | `kafka-configs --describe` on `fulfillment-process`, `parcel`, `basket`: `cleanup.policy=compact source=DYNAMIC_TOPIC_CONFIG` — none created by hand |
 | R4 per-service topics | E2 | **PROVEN** | each relay creates only its own service's topics on start (`topic-created topic=fulfillment-process`, `topic-created topic=parcel`; shopping found `basket` present) |
 | R5 adapter shape | E2 | **PROVEN** | `./gradlew test --tests '*Architecture*'` 28/28 and `sqt check` 0 errors in both services |
-| R6 e2e assertion | E4 | **PROVEN** | `prove run` on the three documents in `docs/specs/publishing/prototypes/` — 2 + 4 + 8 steps, each Kafka claim a `**kafka expect:**` step; `prove-publications.sh` only mints the tokens |
+| R6 e2e assertion | E4 | **PROVEN** | `prove run` on the three documents in `docs/specs/publishing/prototypes/` — 2 + 4 + 8 steps, each Kafka claim a `**kafka expect:**` step; the three documents carry their command and the token is the only `--var` |
 | R7 no duplicate per change | E3 | **PROVEN after fix** | the gate's `replay published nothing` / `unchanged save added no row and no record` claims hold for both aggregates. Before the fix a no-op `PATCH` on a basket with items published a byte-identical record (offsets 12 and 13) |
 
 ## Negative control
@@ -207,7 +207,8 @@ nothing was merged into the tree.
 | Rule | Gate that keeps it true |
 |---|---|
 | R1 atomicity | `*KafkaIntegrationTest` (committed save, rollback leaves no row) |
-| R2/R7 one record per change, no duplicate | `docs/specs/publishing/prototypes/prove-publications.sh` |
+| R2 one record per change | `docs/specs/publishing/prototypes/*.prove.md` — a `kafka expect` step per aggregate |
+| R7 no duplicate | `BasketOutboxTest` / `KafkaIntegrationTest` — absence is a timeout, not a claim |
 | R3 compaction | same gate reads `cleanup.policy` back from the broker |
 | R4 per-service topics | each relay config declares only its own |
 | R5 adapter shape | `./gradlew test --tests '*Architecture*'` + `sqt check` |

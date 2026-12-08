@@ -7,11 +7,18 @@ on `fulfillment-process`, keyed by the `processingId` it answered with, and its 
 it. What is added here is only what a REST assertion cannot see: the record on the broker.
 
 ```bash
-# from docs/specs/publishing — mints the token and a fresh order hash, then runs every document
-prove run prototypes/*.prove.md --config prototypes/prove.yaml --env local \
-  --var base_url=http://127.0.0.1:8081 --var shopping_token=… --var order_hash=…
-prove validate prototypes/*.prove.md           # offline: no cluster, no token, no order hash
+# from this directory; the cluster is expected up (`run-apps deploy`) and the topics to exist
+# (`pgoutbox.sh up <service>`). The token is the only value that cannot live here.
+prove run fulfillment-process-publication.prove.md \
+  --config prove.yaml --env local \
+  --var shopping_token:"$FULFILLMENT_SHOPPING_TOKEN" --var order_hash:"sha256:$(date +%s)"
+
+prove validate *.prove.md        # offline: no cluster, no token
+prove explain  fulfillment-process-publication.prove.md --format json   # what a step will do
 ```
+
+The token comes from `run-apps auth`, which writes `.agents/runtime/tokens.env`; a per-run `order_hash`
+keeps the call from being a replay.
 
 Environment values travel as `--var` (`base_url`, `shopping_token`, `order_hash`), and the defaults in
 `**vars:**` below lose to them: a document's `**vars:**` block outranks `prove.yaml`'s `env.local`, so a
@@ -24,7 +31,7 @@ this run produced. That is why no step here asserts "nothing was published" — 
 claim; the no-op case lives in `KafkaIntegrationTest`.
 
 **vars:**
-- base_url: http://127.0.0.1:8080
+- base_url: http://127.0.0.1:8081
 - shopping_token: override-with---var-shopping_token
 - order_hash: override-with---var-order_hash
 

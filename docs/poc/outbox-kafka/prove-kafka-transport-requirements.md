@@ -1,16 +1,16 @@
 # What a Kafka transport in `prove` has to express
 
 > **Resolved.** `prove` 1.1.x now ships a Kafka driver, and the publication contracts are back inside
-> the `.prove.md` documents: `prove-publications.sh` is 42 lines that mint a token and run three
-> documents (14 steps). What is left of this note is the reasoning that produced the requirement —
+> the `.prove.md` documents: there is no runner left: each document carries its own `prove run` line and the
+> token is its only `--var` (14 steps across three documents). What is left of this note is the reasoning that produced the requirement —
 > and the two constructs that were not obvious: a tombstone is the four bytes `null` (a `json` golden
 > literally `null`, and an empty payload does **not** match it), and a step sees only records produced
 > after the run's high watermark, so a document with several records must filter by body.
 
 Written for the session adding `src/transport/kafka.rs` to `prove` (transport SPI,
 `docs/specs/prove/13-transport-spi.md`). Every item below is a claim the ecommerce publication
-contract already makes; the bash gate in `docs/specs/publishing/prototypes/prove-publications.sh`
-(722 lines, 35 claims) exists only because a prove step cannot say these.
+contract already makes; the bash gate that used to live in `docs/specs/publishing/prototypes/` existed only because a prove
+step could not say these; it is deleted.
 
 ## The claims, as they are made today
 
@@ -52,4 +52,4 @@ Minimum for the eight claims above:
   is environment data, not document data.
 
 With those, the publication contract becomes one document per aggregate, `prove run` is the runner,
-and `prove-publications.sh` is deleted rather than shortened.
+and no runner script exists at all.
