@@ -3,8 +3,8 @@
 ## 1. `outbox` table (owned by Liquibase, read by the relay)
 
 Liquibase is the only owner of this DDL. The sidecar **checks** that the table and the publication
-exist at start and exits with a quotable error otherwise — it never creates or alters either. Shape
-after `0017`/`0006` (index) and `0018`/`0007` (`payload` nullable for tombstones):
+exist at start and exits with a quotable error otherwise — it never creates or alters either. Shape after
+`0018`/`0007` (`payload` nullable for tombstones) and `0019`/`0008` (the relay's columns and indexes dropped):
 
 ```sql
 CREATE TABLE IF NOT EXISTS outbox (
@@ -13,12 +13,8 @@ CREATE TABLE IF NOT EXISTS outbox (
     msg_key      TEXT        NOT NULL DEFAULT '',
     payload      BYTEA,          -- NULL = tombstone
     headers      JSONB       NOT NULL DEFAULT '{}',
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-    published_at TIMESTAMPTZ,
-    attempts     INT         NOT NULL DEFAULT 0,
-    last_error   TEXT
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX IF NOT EXISTS outbox_latest_idx ON outbox (topic, msg_key, id DESC);
 ```
 
 | Column | Meaning | Written by |
@@ -27,7 +23,6 @@ CREATE INDEX IF NOT EXISTS outbox_latest_idx ON outbox (topic, msg_key, id DESC)
 | `msg_key` | Kafka record key = aggregate id | service |
 | `payload` | UTF-8 JSON of the `*Message`; **`NULL` = tombstone** | service |
 | `headers` | reserved, `{}` | service |
-| `published_at`, `attempts`, `last_error` | **vestigial** — the CDC sidecar acks with the slot's LSN, nothing writes them | nobody |
 
 The row is **deleted in the same transaction that inserts it**: logical decoding carries both
 records, so the WAL publishes the insert while the table stays empty. Nothing reads the table.

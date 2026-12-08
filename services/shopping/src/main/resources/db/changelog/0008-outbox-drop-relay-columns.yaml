@@ -1,0 +1,20 @@
+databaseChangeLog:
+
+  # The row is deleted in the same transaction that inserts it, and the sidecar reads the table through
+  # logical replication: the WAL is the queue, the slot's LSN is the acknowledgement. There is nothing
+  # left to write `published_at`, `attempts` or `last_error` on, and no reader of either index:
+  # `outbox_pending_idx` existed for a poller's `WHERE published_at IS NULL`, and `outbox_latest_idx`
+  # for an append-guard that compared the last payload of a key — the row it compared against is gone
+  # before anyone could read it. Change detection lives in the aggregate.
+  - changeSet:
+      id: 0008-outbox-drop-relay-columns
+      author: michal.michaluk
+      changes:
+        - sql:
+            sql: |
+              DROP INDEX IF EXISTS outbox_pending_idx;
+              DROP INDEX IF EXISTS outbox_latest_idx;
+              ALTER TABLE outbox
+                  DROP COLUMN IF EXISTS published_at,
+                  DROP COLUMN IF EXISTS attempts,
+                  DROP COLUMN IF EXISTS last_error;

@@ -67,8 +67,10 @@ a silent loss window), and acks were sent per frame instead of at the commit bou
   this key". What prevents a repeat is the write-changed gate in the persistence adapters; compaction
   absorbs an accidental duplicate (at-least-once is visible: a replay after an unacked shutdown
   produced two byte-identical records).
-- The `outbox` table keeps `published_at`, `attempts`, `last_error` as **vestigial columns** — nothing
-  writes them. Dropping them is a follow-up migration, not a correctness issue.
+- The `outbox` table carries only what a reader needs — `topic`, `msg_key`, `payload`, `headers`,
+  `created_at`. The relay's `published_at`, `attempts`, `last_error` and the two indexes that served a
+  poller are dropped (`0019`/`0008`): with the row deleted in the same transaction there is nothing to
+  write them on and no reader for either index.
 - `headers` is decoded but not published; NATS and RabbitMQ have no tombstone concept, so a null
   payload becomes an empty body plus a header marking the delete.
 - One more deployment unit per service, built outside Jib.
@@ -76,6 +78,6 @@ a silent loss window), and acks were sent per frame instead of at the commit bou
 ## Follow-ups
 
 1. `offer` topic + `OfferMessage`: catalog's `OfferEditor` lives on `feat/catalog-service`.
-2. Drop the vestigial columns; alert on replication lag; `max_slot_wal_keep_size` as a backstop.
+2. Alert on replication lag; `max_slot_wal_keep_size` as a backstop.
 3. NATS and RabbitMQ publishers are adapted but have no service using them yet — the first team that
    needs either gets an untested-by-us path; run its gate before relying on it.

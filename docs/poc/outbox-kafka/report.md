@@ -165,8 +165,9 @@ row + outbox row" without either CDC or a distributed transaction.
   `./gradlew build` exit 0; nothing in the code needs changing.
 - **`offer` topic**: catalog's `OfferEditor` lives on `feat/catalog-service`; the relay config and a
   `KafkaIntegration` are the only pieces missing.
-- **No retention, no DLQ, no backoff** (C3): `published_at` rows accumulate; a poison row parks with `attempts`
-  rising. An alert on `max(attempts)` and a retention delete are follow-ups.
+- **No retention, no DLQ, no backoff** — resolved by the shape: the row is deleted in the same transaction, so
+  nothing accumulates and `published_at`/`attempts`/`last_error` are gone (`0019`/`0008`). What is left is the
+  sidecar's own failure mode: a rejected publish stops the process and the slot replays it.
 - **The dedupe is not a mutual-exclusion lock.** Under READ COMMITTED two concurrent writers of the same key can
   both insert; same-key writers are serialised today by the aggregate's `@Version`. A partial unique index would
   close it and needs its own migration.
