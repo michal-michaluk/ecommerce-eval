@@ -7,11 +7,11 @@
 # per run; order_hash: minted per run, so a fresh order is never mistaken for a replay), and the
 # documents' defaults stay inert placeholders.
 #
-# The base_url below is documentation of the intended target, not a value that wins: both documents carry
-# the same key, and the gate's `--var` is the authority. What is left here is the one thing a `--var`
-# cannot express: the HTTP driver's bound.
+# The base_url below is documentation of the intended target, not a value that wins: every document
+# carries the same key, and the gate's `--var` is the authority. What is left here is the one thing a
+# `--var` cannot express: the HTTP driver's bound.
 #
-# Both documents share this file, but not a target: fulfillment speaks on 8081 and shopping on 8082, so
+# The three documents share this file, but not a target: fulfillment speaks on 8081 and shopping on 8082, so
 # the gate passes `--var base_url` once per document. No secret, and no placeholder: config values are
 # never substituted, so a `{{name}}` written here would reach the wire as those literal six characters.
 

@@ -9,7 +9,7 @@ cannot see, and the Kafka half is read back by `prove-publications.sh`, because 
 `prove` 1.0.0 answers `transport-unavailable` — *driver "kafka" is not built in this release*.
 
 ```bash
-# from docs/specs/publishing — mints the token and a fresh order hash, runs both documents, reads the topics
+# from docs/specs/publishing — mints the token and a fresh order hash, runs every document, reads the topics
 ./prototypes/prove-publications.sh
 prove validate prototypes/*.prove.md           # offline: no cluster, no token, no order hash
 ```

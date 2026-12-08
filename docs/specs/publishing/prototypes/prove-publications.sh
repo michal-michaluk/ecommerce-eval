@@ -29,11 +29,13 @@
 # (`--step '<heading>'`), read back, and run the next phase — a capture lives only for the rest of its
 # own file, so the second run rebinds the aggregate id from `--var`.
 #
-# A tombstone has no REST route yet (no aggregate delete endpoint exists), so the last case is
-# **transport-level, not a publication contract**: it inserts a row with a NULL payload into
-# fulfillment's database by hand and asserts that the topic's last record for it carries a null value.
-# Fences, tombstones and the empty-payload contrast all live on one topic of the gate's own, with their
-# own keys, so the vertical scenarios never see them.
+# A tombstone has one REST route after all: a confirmed order archives its basket, and the archive save
+# writes a NULL payload (`CheckoutProcessService.ordered` → `BasketArchiveService` → `KafkaIntegration`), so
+# the basket section ends with that flow — `basket-archive-publication.prove.md` — and reads the tombstone
+# off the aggregate's own topic. What is still **transport-level, not a publication contract** is the last
+# case: it inserts a row with a NULL payload into fulfillment's database by hand, to show the tombstone and
+# an empty payload side by side. Fences, the scratch tombstone and the empty-payload contrast all live on
+# one topic of the gate's own, with their own keys, so the vertical scenarios never see them.
 #
 # A token travels on `prove`'s argv and is visible in `ps` for the length of a run; prove's JSON report
 # carries no request headers, which is why replaying a failed report on stderr leaks nothing.
@@ -51,6 +53,7 @@ kubeconfig="$workspace/.agents/runtime/kubeconfig-shop.yaml"
 config="$here/prove.yaml"
 fulfillment_doc="$here/fulfillment-process-publication.prove.md"
 basket_doc="$here/basket-publication.prove.md"
+archive_doc="$here/basket-archive-publication.prove.md"
 fulfillment_url=http://127.0.0.1:8081
 basket_url=http://127.0.0.1:8082
 broker_bin=/opt/kafka/bin
@@ -76,7 +79,7 @@ usage() {
     cat <<'EOF'
 usage: prove-publications.sh [--help]
 
-Runs both publication contracts against the live cluster, then reads each aggregate's outbox and topic:
+Runs every publication contract against the live cluster, then reads each aggregate's outbox and topic:
 
   fulfillment-process  POST /orders (201), then the same order again (200): the row the first call
                        wrote is gone from `outbox`, the topic's last record is keyed by the
@@ -85,6 +88,9 @@ Runs both publication contracts against the live cluster, then reads each aggreg
   basket               GET /baskets (creates on demand), clear, add a line, then the same PATCH again:
                        no outbox row survives any of them, the last record is the snapshot after the
                        add, and the repeat publishes nothing.
+  basket-archive       the same basket, handed over, given a delivery and a recipient, then confirmed:
+                       the order archives it, no outbox row survives, and the topic's last record for
+                       that basketId is a tombstone (valueSize -1) on a compacted topic.
   publication-tombstone  transport-level, no REST route: a NULL payload inserted into fulfillment's
                        outbox is a Kafka tombstone (valueSize -1), and an empty payload is not
                        (valueSize 0) — on the gate's own topic, with its own scratch keys.
@@ -659,13 +665,44 @@ check BAS-14 "the unchanged save published no record for the basket" \
 check BAS-15 "the unchanged save left the basket's last record where it was" \
     claim key-last-offset "$basket_id" "$last_offset"
 
+# ── basket archive: the one save that publishes no snapshot ────────────────────────────────────
+# The route that reaches it is a confirmed order: `CheckoutProcessService.ordered` hands the basket to
+# `BasketArchiveService`, whose save moves the state to `archived`, and `KafkaIntegration` reads the state
+# off that snapshot and calls `outbox.delete` — a row whose payload is NULL, which the sidecar publishes as
+# a Kafka tombstone. So this half of the section drives `basket-archive-publication.prove.md` up to the
+# `201` and then reads the aggregate's own topic: the archive is a save like any other, and the record it
+# leaves is a deletion rather than a snapshot.
+printf '\n== basket archive (publication contract) ==\n'
+topic=basket
+prove_run --var "base_url:$basket_url" --var "customer_token:$customer_token" \
+    --step "1. The basket exists on demand" \
+    --step "2. An empty basket is what the order starts from" \
+    --step "3. One line is what the order carries" \
+    --step "4. The handover opens the checkout" \
+    --step "5. The delivery is chosen" \
+    --step "6. The recipient completes the guard" \
+    --step "7. KUPUJĘ I PŁACZĘ — the order is placed and the basket is archived" \
+    "$archive_doc"
+pass ARC-1 "prove steps 1-7: a confirmed order archives its basket (201, confirmedBasketId captured)"
+confirmed_basket_id=$(capture_of confirmedBasketId) || die "the confirmation captured no confirmedBasketId" 1
+
+require ARC-2 "the sidecar published everything before the archive's commit — the tombstone is on the topic" \
+    fence shopping archived
+check ARC-3 "the archive left no row in shopping's outbox — a tombstone is a NULL payload, not a kept row" \
+    outbox_empty shopping "$confirmed_basket_id"
+read_topic "$topic" "$records"
+check ARC-4 "the archive published a tombstone: the last record for that basket has valueSize -1" \
+    claim null-value "$confirmed_basket_id"
+check ARC-5 "the tombstone is keyed by the basketId the confirmation answered with" \
+    claim last-key "$confirmed_basket_id"
+check ARC-6 "$topic keeps one value per basketId" check_compacted "$topic"
+
 # ── tombstone: the sidecar, not a REST route ──────────────────────────────────────────────────
-# No REST route archives a basket, so the archive→tombstone path has no publication contract yet:
-# in shopping an archive save is the only thing that produces a NULL payload, and `BasketOutboxTest`
-# pins it at the outbox. This case therefore drives the transport directly — a row with
-# `payload IS NULL` in fulfillment's database, and the record it must become. Its own topic and its own scratch keys, so no vertical
-# scenario ever reads it, and the rows are removed again at the end (deleting a row publishes nothing —
-# only an INSERT does).
+# A NULL payload on a topic of the gate's own: the same tombstone `basket-archive-publication.prove.md` has
+# just produced on `basket`, next to an empty payload that is **not** one, because the console consumer
+# cannot tell the two apart and a reader that guessed would pass a broken sidecar. Its own topic and its own
+# scratch keys, so no vertical scenario ever reads it, and the rows are removed again at the end (deleting a
+# row publishes nothing — only an INSERT does).
 printf '\n== %s (transport, not a publication contract) ==\n' "$scratch_topic"
 check TMB-1 "$scratch_topic is compact, so a tombstone deletes the key" check_compacted "$scratch_topic"
 

@@ -4,15 +4,16 @@ The claim this document makes is one-directional: **a basket save that changes s
 record on `basket`, keyed by the `basketId` it answered with, whose value is the `BasketMessage` snapshot
 after that save; a `PATCH` that changes nothing leaves none.** One exception the transport defines and
 no route below exercises: an **archive** save publishes a record with a null value (a tombstone) instead
-of a snapshot, so the compacted topic forgets the key — pinned by `BasketOutboxTest`, not by this
-document, because no REST route archives a basket yet.** The basket HTTP contract itself is
+of a snapshot, so the compacted topic forgets the key — that save has its own contract,
+`basket-archive-publication.prove.md`, because the only route that reaches it is a confirmed order, and
+driving one costs seven calls this document has no business making.** The basket HTTP contract itself is
 `docs/specs/basket/prototypes/basket-api.prove.md` — 24 steps that own this API far better than a
 publication prototype should try to. This document carries only the four calls the read-back needs, and
 the Kafka half is read by `prove-publications.sh`, because a Kafka step in `prove` 1.0.0 answers
 `transport-unavailable` — *driver "kafka" is not built in this release*.
 
 ```bash
-# from docs/specs/publishing — mints the tokens, runs both documents, reads both topics
+# from docs/specs/publishing — mints the tokens, runs every document, reads every topic
 ./prototypes/prove-publications.sh
 prove validate prototypes/*.prove.md           # offline: no cluster, no token
 ```
