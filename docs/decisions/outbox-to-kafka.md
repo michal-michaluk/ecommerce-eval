@@ -1,66 +1,81 @@
-# D-40 — aggregate snapshots reach Kafka through a transactional outbox and an out-of-process relay
+# D-40 — aggregate snapshots reach the brokers through a transactional outbox read by CDC
 
-**Status:** accepted · **Supersedes part of:** D39 (shopping's "no messaging")
-**Evidence:** `docs/poc/outbox-kafka/report.md`, `architecture.md`, `contracts.md`
+**Status:** accepted, **supersedes** the first increment of this record (a polling relay over the same table)
+**Evidence:** `docs/poc/outbox-kafka/report.md` (§P4, §P6), `architecture.md`, `contracts.md`
 
 ## Context
 
 The services publish each `DomainEvent` and — per `integration-events.md` — each aggregate snapshot
-through Spring's in-process `ApplicationEventMulticaster`. Nothing leaves the process, so no other
-service can react and no read model outside the service can be built.
-
-The rule already demanded the snapshot publication (`event.snapshot-published`,
-`integration.publish-only-on-change`); the implementation lagged it. Measured before this change: 18
-domain-event records published in-process, zero snapshots published, zero brokers touched
-(`git grep publishEvent` on the branch).
+through Spring's in-process `ApplicationEventMulticaster`. Nothing leaves the process. The operator's
+requirement is not just "leave the process": the message must be a *designed document* (`topic`, key =
+aggregate id, `payload`), the write must be one transaction, and the transport must reach Kafka, NATS
+and RabbitMQ without the service holding a broker client.
 
 ## Decision
 
-1. **The service writes an `outbox` row in the same transaction as the business write.** One row per
-   *changed* save: `topic` = the aggregate's topic, `msg_key` = the aggregate id, `payload` = the
-   `*Message` JSON. The table is the shape `github.com/shani8615/go-outbox` expects and is owned by
-   Liquibase, never by the relay.
-2. **A relay outside the service publishes and marks.** `relay/` — one Go binary, `FROM scratch`,
-   one Deployment per service, exactly one replica. It declares each topic `cleanup.policy=compact`,
-   produces with `key = msg_key`, then sets `published_at`. `StopOnError` keeps insert order.
-   The outbox insert is **idempotent per key**: a payload byte-identical to the latest row for the
-   same `(topic, msg_key)` inserts nothing, because "the aggregate changed" and "the record changed"
-   are different predicates and only the second one belongs on a compacted topic.
-3. **The service holds no Kafka client.** No `spring-kafka`, no `spring.kafka.*`, no broker address.
-   Shopping keeps D39's letter; what it gains is a table and a relay, not a broker dependency.
-4. **One topic per aggregate, compacted:** `fulfillment-process` (order processing), `parcel`,
-   `basket`, and `offer` once catalog's aggregate is on a branch.
+1. **The service writes an outbox row in the same transaction as the business write.** One row per
+   changed save: `topic` = the aggregate's topic, `msg_key` = the aggregate id, `payload` = the
+   `*Message` JSON. `payload IS NULL` is a **tombstone**.
+2. **The service deletes the row immediately, in the same transaction.** The row is a write-ahead
+   intent, not storage: logical decoding carries both the `INSERT` and the `DELETE`, so a reader sees
+   the insert even though no row ever exists after commit. Measured: `INSERT`+`DELETE` in one
+   transaction → record on the topic, table empty.
+3. **A sidecar reads the table through PostgreSQL logical replication**, not by polling.
+   `cli/pgoutbox` — a vendored `kubeops/pgoutbox` fork (Apache-2.0, pinned `2c129da4`), reshaped so
+   the topic comes from the row's `topic` column and the record key from `msg_key`. One process per
+   service database, one replication slot, one publication it owns.
+4. **The service holds no broker client.** No `spring-kafka`, no `spring.kafka.*`, no broker address.
+   Shopping keeps D39's letter; it gains a table and a sidecar, not a broker dependency.
+5. **One topic per aggregate, compacted:** `fulfillment-process`, `parcel`, `basket`, and `offer`
+   once catalog's aggregate is on a branch.
 
-## Why this and not the alternatives
+## Why CDC and not the polling relay of the first increment
 
-| Option | Killed by |
-|---|---|
-| Spring Modulith event registry | not CDC and not XA (operator condition); `event_publication` is per-listener rows, and `@ApplicationModuleListener` is after-commit async, which `integration-events.md` forbids |
-| Debezium outbox router | rejected by the operator; also a Connect runtime + replication slot per service |
-| in-house relay (`@Scheduled` + JDBC) | rejected by the operator |
-| `go-outbox` embedded in the service | impossible — Go only, no Java artifact on Maven Central |
+| | polling relay (`published_at`) | CDC (this decision) |
+|---|---|---|
+| transaction | row committed, published later | row is a write-ahead intent, deleted in the same commit |
+| `published_at` / `attempts` / `last_error` | needed as ack and retry state | **redundant** — the slot's LSN is the ack |
+| table growth | unbounded, needs retention | zero: the table is empty after every commit |
+| tombstone | impossible (`payload NOT NULL`, nil becomes `{}`) | native: `NULL` → Kafka null value |
+| failure mode | retries forever in the table | publish error stops the process; the slot replays on restart |
 
-`go-outbox` is a polling relay, not CDC: it satisfies "one transaction over business row + intent"
-without CDC and without a distributed transaction.
+The first increment was proven and then replaced: the operator's requirement ("read by replication",
+"the service decides retention", "tombstone = null") cannot be expressed by a poller.
+
+## Why a vendored fork and not an off-the-shelf product
+
+- `postgres_cdc` in **Redpanda Connect** satisfies this contract in configuration, but it is a
+  **Redpanda Community Licence** enterprise component — it hard-fails without a paid key. Budget was
+  not the constraint; the operator's requirement was open source.
+- **Debezium Server** is the lowest-risk engine on capability (outbox event router, three sinks,
+  Apache-2.0) but is JVM, which the operator excluded.
+- No Go or Rust product does logical replication → Kafka **and** NATS **and** RabbitMQ as a
+  maintained, permissive option (Conduit has no NATS/AMQP connector; Rust has no CDC source at all).
+- Therefore: adopt the fork, pin the commit, and **own only the delta** — topic from a column, key
+  from a column, raw payload bytes, tombstones, INSERT-only. The replication protocol, the LSN
+  bookkeeping, the slot/publication lifecycle and the three publishers stay vendor code.
+
+Two inherited defects were found and fixed while adapting it: the keepalive branch wrote
+`ServerWALEnd` into the stored LSN (the standby status could confirm WAL never sent to a broker —
+a silent loss window), and acks were sent per frame instead of at the commit boundary.
 
 ## Consequences
 
-- A broker outage no longer fails a REST call; it delays a snapshot. Proven: 2 rows survive an
-  outage at `attempts=1` and publish on recovery.
-- A topic is a keyed table of current aggregate state, not an audit log (compaction).
-- **No tombstone**: `payload BYTEA NOT NULL` in the library's schema means a deletion cannot be
-  expressed as a Kafka delete; it publishes a state value.
-- **No prune, no DLQ, no backoff**: published rows accumulate; a poison row parks with `attempts`
-  rising and `last_error` set. Retention and an alert are follow-ups, not solved here.
-- **One more deployment unit per service**, built outside Jib (`relay/scripts/relay.sh`).
-- A 12-day-old single-author dependency pinned at `v0.1.1`. The relay around it is ours, so removal
-  is a contained change.
+- A broker outage no longer delays a REST request; the slot simply holds WAL. The risk moves to the
+  **primary**: a wedged consumer grows `pg_wal` on disk. Alert on the slot, not on a table.
+- Deleting the row in the transaction means the outbox can no longer dedupe by "the last payload for
+  this key". What prevents a repeat is the write-changed gate in the persistence adapters; compaction
+  absorbs an accidental duplicate (at-least-once is visible: a replay after an unacked shutdown
+  produced two byte-identical records).
+- The `outbox` table keeps `published_at`, `attempts`, `last_error` as **vestigial columns** — nothing
+  writes them. Dropping them is a follow-up migration, not a correctness issue.
+- `headers` is decoded but not published; NATS and RabbitMQ have no tombstone concept, so a null
+  payload becomes an empty body plus a header marking the delete.
+- One more deployment unit per service, built outside Jib.
 
 ## Follow-ups
 
-1. `offer` topic + `OfferMessage`: catalog's `OfferEditor` lives on `feat/catalog-service`, not on the
-   branch this landed on.
-2. Retention job for `published_at` rows; alert on `max(attempts)`.
-3. A consumer increment: nothing listens yet (explicitly out of scope).
-4. Catalog's `offer` and any other service: reuse `relay/` unchanged — add a topic to that service's
-   config and a `KafkaIntegration` to the slice.
+1. `offer` topic + `OfferMessage`: catalog's `OfferEditor` lives on `feat/catalog-service`.
+2. Drop the vestigial columns; alert on replication lag; `max_slot_wal_keep_size` as a backstop.
+3. NATS and RabbitMQ publishers are adapted but have no service using them yet — the first team that
+   needs either gets an untested-by-us path; run its gate before relying on it.

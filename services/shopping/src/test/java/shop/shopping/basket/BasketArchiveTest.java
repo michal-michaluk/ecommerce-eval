@@ -16,6 +16,7 @@ class BasketArchiveTest {
 
         assertThat(basket.archive()).isTrue();
         assertThat(aSnapshotOf(basket).state()).isEqualTo(BasketState.archived);
+        assertThat(basket.events).isEmpty();
     }
 
     @Test

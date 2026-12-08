@@ -22,6 +22,10 @@ class KafkaIntegration {
 
     @EventListener
     public void handle(Basket snapshot) {
+        if (snapshot.state() == BasketState.archived) {
+            outbox.delete(TOPIC, snapshot.basketId().value());
+            return;
+        }
         outbox.append(TOPIC, snapshot.basketId().value(), BasketMessage.from(snapshot));
     }
 

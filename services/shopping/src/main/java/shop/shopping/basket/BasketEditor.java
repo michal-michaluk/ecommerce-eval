@@ -132,19 +132,13 @@ class BasketEditor {
 
     private boolean replaceIfObservedAs(BasketItem stored, OfferObservationCommand command) {
         BasketItem refreshed = stored.applying(command);
-        if (refreshed.saysTheSameAs(stored)) {
-            return rememberRead(refreshed, stored);
-        }
-        items.set(items.indexOf(stored), refreshed);
-        revision++;
-        return true;
-    }
-
-    private boolean rememberRead(BasketItem refreshed, BasketItem stored) {
         if (refreshed.equals(stored)) {
             return false;
         }
         items.set(items.indexOf(stored), refreshed);
+        if (!refreshed.saysTheSameAs(stored)) {
+            revision++;
+        }
         return true;
     }
 

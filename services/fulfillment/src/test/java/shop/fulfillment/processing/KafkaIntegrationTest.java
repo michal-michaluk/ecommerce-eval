@@ -36,19 +36,20 @@ class KafkaIntegrationTest {
     EntityManager entityManager;
 
     @Test
-    void appendsOneOutboxRowPerChangedSaveUnderTheAggregateKey() {
+    void publishesOneMessagePerChangedSaveUnderTheAggregateKey() {
         OrderProcessingId processingId = processings.nextIdentity();
 
         processings.save(AggregateFixture.pendingProcessingAs(processingId, OrderFixture.anOrder()));
 
-        assertThat(rowsFor(processingId)).singleElement().satisfies(row -> {
+        assertThat(publishedFor(processingId)).singleElement().satisfies(row -> {
             assertThat(row.get("topic")).isEqualTo(KafkaIntegration.TOPIC);
             assertThat(row.get("msg_key")).isEqualTo(processingId.value());
         });
+        assertThat(rowsFor(processingId)).isZero();
     }
 
     @Test
-    void appendsTheMessageOfTheSnapshotItPublished() {
+    void publishesTheMessageOfTheSnapshotItPublished() {
         OrderProcessingId processingId = processings.nextIdentity();
         OrderFulfillmentProcess processing = AggregateFixture.pendingProcessingAs(processingId, OrderFixture.anOrder());
 
@@ -59,17 +60,17 @@ class KafkaIntegrationTest {
     }
 
     @Test
-    void appendsNoRowForASaveThatChangedNothing() {
+    void publishesNothingForASaveThatChangedNothing() {
         OrderProcessingId processingId = processings.nextIdentity();
         processings.save(AggregateFixture.pendingProcessingAs(processingId, OrderFixture.anOrder()));
 
         processings.save(rehydrated(processingId));
 
-        assertThat(rowsFor(processingId)).hasSize(1);
+        assertThat(publishedFor(processingId)).hasSize(1);
     }
 
     @Test
-    void appendsOneRowForAChangeThatRecordedNoEvent() {
+    void publishesOneMessageForAChangeThatRecordedNoEvent() {
         OrderProcessingId processingId = processings.nextIdentity();
         processings.save(AggregateFixture.pendingProcessingAs(processingId, OrderFixture.anOrder()));
         OrderFulfillmentProcess processing = processings.get(processingId.value()).orElseThrow();
@@ -78,11 +79,11 @@ class KafkaIntegrationTest {
 
         processings.save(processing);
 
-        assertThat(rowsFor(processingId)).hasSize(2);
+        assertThat(publishedFor(processingId)).hasSize(2);
     }
 
     @Test
-    void appendsNoRowForATransactionThatRollsBackAfterTheSave() {
+    void publishesNothingForATransactionThatRollsBackAfterTheSave() {
         OrderProcessingId processingId = processings.nextIdentity();
         TransactionTemplate rolledBack = new TransactionTemplate(transactions);
         rolledBack.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -92,19 +93,20 @@ class KafkaIntegrationTest {
             status.setRollbackOnly();
         });
 
-        assertThat(rowsFor(processingId)).isEmpty();
+        assertThat(publishedFor(processingId)).isEmpty();
     }
 
     @Test
-    void keepsTheRowOfACommittedSave() {
+    void publishesTheMessageOfACommittedSave() {
         OrderProcessingId processingId = processings.nextIdentity();
 
         TestTransaction.transactional(
                 () -> processings.save(AggregateFixture.pendingProcessingAs(processingId, OrderFixture.anOrder())));
 
-        assertThat(rowsFor(processingId)).hasSize(1);
+        assertThat(publishedFor(processingId)).hasSize(1);
+        assertThat(rowsFor(processingId)).isZero();
         TestTransaction.transactional(() -> {
-            jdbc.update("delete from outbox where msg_key = ?", processingId.value());
+            jdbc.update("delete from outbox_capture where msg_key = ?", processingId.value());
             jdbc.update("delete from order_processing where processing_id = ?", processingId.value());
         });
     }
@@ -115,12 +117,18 @@ class KafkaIntegrationTest {
         return processings.get(processingId.value()).orElseThrow();
     }
 
-    private List<Map<String, Object>> rowsFor(OrderProcessingId processingId) {
-        return jdbc.queryForList("select topic, msg_key from outbox where msg_key = ?", processingId.value());
+    private List<Map<String, Object>> publishedFor(OrderProcessingId processingId) {
+        return jdbc.queryForList("select topic, msg_key from outbox_capture where msg_key = ?",
+                processingId.value());
+    }
+
+    private int rowsFor(OrderProcessingId processingId) {
+        return jdbc.queryForObject("select count(*) from outbox where msg_key = ?", Integer.class,
+                processingId.value());
     }
 
     private byte[] payloadFor(OrderProcessingId processingId) {
-        return jdbc.queryForObject("select payload from outbox where msg_key = ?", byte[].class,
+        return jdbc.queryForObject("select payload from outbox_capture where msg_key = ?", byte[].class,
                 processingId.value());
     }
 }

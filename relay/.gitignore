@@ -1,2 +1,0 @@
-# `go build ./...` writes the host binary into the module directory.
-/outbox-relay

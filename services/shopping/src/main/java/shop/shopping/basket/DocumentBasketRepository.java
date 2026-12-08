@@ -70,7 +70,7 @@ class DocumentBasketRepository implements BasketRepository {
 
     private boolean write(Basket snapshot) {
         Optional<BasketEntity> stored = baskets.findById(snapshot.basketId().value());
-        boolean changed = stored.map(row -> !snapshot.equals(row.snapshot())).orElse(true);
+        boolean changed = stored.map(row -> !snapshot.saysTheSameAs(row.snapshot())).orElse(true);
         try {
             baskets.saveAndFlush(stored.orElseGet(() -> new BasketEntity(snapshot)).setSnapshot(snapshot));
         } catch (OptimisticLockingFailureException lost) {

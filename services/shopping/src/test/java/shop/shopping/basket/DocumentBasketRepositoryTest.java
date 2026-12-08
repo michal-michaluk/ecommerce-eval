@@ -44,6 +44,12 @@ import static shop.shopping.basket.BasketFixture.aSecondItem;
 import static shop.shopping.basket.BasketFixture.anArchivedBasketFor;
 import static shop.shopping.basket.BasketFixture.anEmptyBasket;
 import static shop.shopping.basket.BasketFixture.anotherBasketId;
+import static shop.shopping.basket.OfferCatalogFixture.A_LATER_READ_AT;
+import static shop.shopping.basket.OfferCatalogFixture.NO_UNITS;
+import static shop.shopping.basket.OfferCatalogFixture.SOME_UNITS;
+import static shop.shopping.basket.OfferCatalogFixture.aCommandOf;
+import static shop.shopping.basket.OfferCatalogFixture.anOfferOnSaleWithStock;
+import static shop.shopping.basket.OfferCatalogFixture.anOfferOnSaleWithStockReadAt;
 
 @IntegrationTest
 class DocumentBasketRepositoryTest {
@@ -164,6 +170,36 @@ class DocumentBasketRepositoryTest {
     }
 
     @Test
+    void publishesNoSnapshotOfAReReadThatChangesNoContent() {
+        baskets.save(aBasketWith(aFirstItem()));
+        BasketEditor firstRead = baskets.get(BASKET_ID.value()).orElseThrow();
+        assertThat(firstRead.applyObservation(aCommandOf(anOfferOnSaleWithStock(SOME_UNITS)))).isTrue();
+        baskets.save(firstRead);
+        BasketEditor secondRead = baskets.get(BASKET_ID.value()).orElseThrow();
+        int publishedBefore = snapshotsOf(BASKET_ID).size();
+
+        assertThat(secondRead.applyObservation(aCommandOf(anOfferOnSaleWithStockReadAt(SOME_UNITS, A_LATER_READ_AT))))
+                .isTrue();
+        baskets.save(secondRead);
+
+        assertThat(snapshotsOf(BASKET_ID)).hasSize(publishedBefore);
+        assertThat(secondRead.toSnapshot().items()).singleElement()
+                .satisfies(item -> assertThat(item.readAt()).isEqualTo(A_LATER_READ_AT));
+    }
+
+    @Test
+    void publishesOneSnapshotOfAReReadThatMovesTheAvailability() {
+        baskets.save(aBasketWith(aFirstItem()));
+        BasketEditor reloaded = baskets.get(BASKET_ID.value()).orElseThrow();
+        int publishedBefore = snapshotsOf(BASKET_ID).size();
+
+        assertThat(reloaded.applyObservation(aCommandOf(anOfferOnSaleWithStock(NO_UNITS)))).isTrue();
+        baskets.save(reloaded);
+
+        assertThat(snapshotsOf(BASKET_ID)).hasSize(publishedBefore + 1);
+    }
+
+    @Test
     void publishesTheEventsOfOneWriteOnce() {
         BasketEditor basket = anEmptyBasket();
         basket.addToBasket(aFirstItem());
@@ -252,5 +288,11 @@ class DocumentBasketRepositoryTest {
 
     private int countOf(String query, String argument) {
         return jdbc.queryForObject(query, Integer.class, argument);
+    }
+
+    private List<Basket> snapshotsOf(BasketId basketId) {
+        return recorded.of(Basket.class).stream()
+                .filter(snapshot -> snapshot.basketId().equals(basketId))
+                .toList();
     }
 }

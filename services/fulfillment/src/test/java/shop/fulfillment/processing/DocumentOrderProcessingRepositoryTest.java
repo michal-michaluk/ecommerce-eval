@@ -5,7 +5,6 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import shop.fulfillment.IntegrationTest;
 import shop.fulfillment.RecordedEvents;
@@ -32,8 +31,6 @@ class DocumentOrderProcessingRepositoryTest {
     EntityManager entityManager;
     @Autowired
     EntityManagerFactory entityManagerFactory;
-    @Autowired
-    JdbcTemplate jdbc;
 
     @Test
     void roundTripsTheProcessingThroughItsDocument() {
@@ -160,11 +157,8 @@ class DocumentOrderProcessingRepositoryTest {
 
     @Test
     void refusesAStaleWriteOfTheSameRow() {
-        TestTransaction.transactional(() -> {
-            processings.save(AggregateFixture.pendingProcessingAs(STALE,
-                    shop.fulfillment.kernel.OrderFixture.anOrder("sha256:stale-write")));
-            jdbc.update("delete from outbox where msg_key = ?", STALE.value());
-        });
+        TestTransaction.transactional(() -> processings.save(AggregateFixture.pendingProcessingAs(STALE,
+                shop.fulfillment.kernel.OrderFixture.anOrder("sha256:stale-write"))));
         EntityManager first = entityManagerFactory.createEntityManager();
         EntityManager second = entityManagerFactory.createEntityManager();
         try {

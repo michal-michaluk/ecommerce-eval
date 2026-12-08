@@ -3,11 +3,15 @@ package shop.fulfillment.tools;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 import shop.fulfillment.IntegrationTest;
+import shop.fulfillment.TestTransaction;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -26,83 +30,106 @@ class OutboxTest {
     ObjectMapper mapper;
 
     @Test
-    void appendsTheMessageAsJsonUnderTheTopicAndKeyTheRelayPublishes() {
+    void leavesNoRowOfTheMessageItCommitted() {
         String key = UUID.randomUUID().toString();
         Map<String, String> message = message("PARCEL_REGISTERED");
 
+        TestTransaction.transactional(() -> outbox.append(PARCEL, key, message));
+
+        assertThat(rowsOf(PARCEL, key)).isZero();
+        assertThat(capturedPayloads(key)).singleElement().satisfies(payload ->
+                assertThat(payload).isEqualTo(mapper.writeValueAsBytes(message)));
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void leavesNoRowBehindWhenItsCallerBringsNoTransactionOfItsOwn() {
+        String key = UUID.randomUUID().toString();
+
+        outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
+
+        assertThat(rowsOf(PARCEL, key)).isZero();
+        assertThat(capturedPayloads(key)).hasSize(1);
+    }
+
+    @Test
+    void writesTheTopicTheKeyAndTheBytesTheSidecarPublishesAsOneMessage() {
+        String key = UUID.randomUUID().toString();
+        Map<String, String> message = message("PARCEL_IN_TRANSIT");
+
         outbox.append(PARCEL, key, message);
 
-        Map<String, Object> row = jdbc.queryForMap("select id, topic, msg_key, payload, headers::text as headers,"
-                + " created_at, published_at, attempts, last_error from outbox where msg_key = ?", key);
-        assertThat(row.get("id")).isNotNull();
-        assertThat(row.get("topic")).isEqualTo(PARCEL);
-        assertThat((byte[]) row.get("payload")).isEqualTo(mapper.writeValueAsBytes(message));
-        assertThat(row.get("headers")).isEqualTo("{}");
-        assertThat(row.get("created_at")).isNotNull();
-        assertThat(row.get("published_at")).isNull();
-        assertThat(row.get("attempts")).isEqualTo(0);
-        assertThat(row.get("last_error")).isNull();
+        assertThat(capturedRows(key)).singleElement().satisfies(row -> {
+            assertThat(row.get("topic")).isEqualTo(PARCEL);
+            assertThat(row.get("msg_key")).isEqualTo(key);
+        });
+        assertThat(capturedPayloads(key)).singleElement().satisfies(payload ->
+                assertThat(payload).isEqualTo(mapper.writeValueAsBytes(message)));
+        assertThat(rowsOf(PARCEL, key)).isZero();
     }
 
     @Test
-    void appendsNoRowForAPayloadThatRepeatsTheLastOneOfItsKey() {
+    void publishesEveryAppendOfOneKeyAsItsOwnMessageEvenWhenThePayloadRepeats() {
         String key = UUID.randomUUID().toString();
 
         outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
-        outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
-
-        assertThat(rowsOf(PARCEL, key)).isEqualTo(1);
-    }
-
-    @Test
-    void appendsARowForAPayloadThatDiffersFromTheLastOneOfItsKey() {
-        String key = UUID.randomUUID().toString();
-
         outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
         outbox.append(PARCEL, key, message("PARCEL_IN_TRANSIT"));
 
-        assertThat(rowsOf(PARCEL, key)).isEqualTo(2);
+        assertThat(capturedPayloads(key)).hasSize(3);
+        assertThat(rowsOf(PARCEL, key)).isZero();
     }
 
     @Test
-    void appendsThreeRowsWhenThePayloadReturnsToAnEarlierValueOfItsKey() {
-        String key = UUID.randomUUID().toString();
-
-        outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
-        outbox.append(PARCEL, key, message("PARCEL_IN_TRANSIT"));
-        outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
-
-        assertThat(rowsOf(PARCEL, key)).isEqualTo(3);
-    }
-
-    @Test
-    void appendsTheIdenticalPayloadOfEachKeyAndSkipsItsRepeats() {
-        String left = UUID.randomUUID().toString();
-        String right = UUID.randomUUID().toString();
-
-        outbox.append(PARCEL, left, message("PARCEL_REGISTERED"));
-        outbox.append(PARCEL, right, message("PARCEL_REGISTERED"));
-        outbox.append(PARCEL, left, message("PARCEL_REGISTERED"));
-        outbox.append(PARCEL, right, message("PARCEL_REGISTERED"));
-
-        assertThat(rowsOf(PARCEL, left)).isEqualTo(1);
-        assertThat(rowsOf(PARCEL, right)).isEqualTo(1);
-    }
-
-    @Test
-    void appendsTheIdenticalPayloadOfTheSameKeyUnderAnotherTopic() {
+    void publishesTheSameKeyUnderAnotherTopicAsItsOwnMessage() {
         String key = UUID.randomUUID().toString();
 
         outbox.append(PARCEL, key, message("PARCEL_REGISTERED"));
         outbox.append(PROCESS, key, message("PARCEL_REGISTERED"));
 
-        assertThat(rowsOf(PARCEL, key)).isEqualTo(1);
-        assertThat(rowsOf(PROCESS, key)).isEqualTo(1);
+        assertThat(capturedRows(key)).extracting(row -> row.get("topic"))
+                .containsExactlyInAnyOrder(PARCEL, PROCESS);
+        assertThat(rowsOf(PARCEL, key)).isZero();
+    }
+
+    @Test
+    void writesATombstoneThatCarriesNoValueAtAll() {
+        String key = UUID.randomUUID().toString();
+
+        outbox.delete(PARCEL, key);
+
+        assertThat(capturedRows(key)).singleElement().satisfies(row -> {
+            assertThat(row.get("topic")).isEqualTo(PARCEL);
+            assertThat(row.get("msg_key")).isEqualTo(key);
+        });
+        assertThat(capturedPayloads(key)).singleElement().satisfies(payload -> assertThat(payload).isNull());
+        assertThat(rowsOf(PARCEL, key)).isZero();
+    }
+
+    @Test
+    void keepsAnEmptyPayloadDistinctFromATombstone() {
+        String empty = UUID.randomUUID().toString();
+        String tombstone = UUID.randomUUID().toString();
+
+        jdbc.update("insert into outbox (topic, msg_key, payload) values (?, ?, ?)", PARCEL, empty, new byte[0]);
+        jdbc.update("delete from outbox where topic = ? and msg_key = ?", PARCEL, empty);
+        outbox.delete(PARCEL, tombstone);
+
+        assertThat(capturedPayloads(empty)).singleElement().satisfies(payload -> assertThat(payload).isEmpty());
+        assertThat(capturedPayloads(tombstone)).singleElement().satisfies(payload -> assertThat(payload).isNull());
     }
 
     private int rowsOf(String topic, String key) {
         return jdbc.queryForObject("select count(*) from outbox where topic = ? and msg_key = ?",
                 Integer.class, topic, key);
+    }
+
+    private List<Map<String, Object>> capturedRows(String key) {
+        return jdbc.queryForList("select topic, msg_key from outbox_capture where msg_key = ? order by id", key);
+    }
+
+    private List<byte[]> capturedPayloads(String key) {
+        return jdbc.queryForList("select payload from outbox_capture where msg_key = ? order by id", byte[].class, key);
     }
 
     private static Map<String, String> message(String legState) {

@@ -64,10 +64,14 @@ Status: 201
 
 The `processingId` in the golden is the capture from step 1: a replay must answer with the *same*
 aggregate, which is the half a Kafka read-back cannot prove on its own. The absence this step claims is
-read by the gate at its source and only then on the topic: the count of `outbox` rows for that
-`processingId` must not move, the gate waits until the relay has published every row of that aggregate,
-and the topic's record count and the key's last offset must still be where step 1 left them. Reading the
-topic first would be reading it before the relay's next 1 s poll — an absence no read can see.
+read on the topic, and only after the gate knows the sidecar is done with the call: the sidecar decodes
+the WAL, so a row the save wrote cannot be observed by reading the table — the service deletes it in the
+same transaction, and the table is empty after every commit. The gate appends a **fence** row of its own
+after the call and waits for that row's record on its own topic; one producer, one partition, offset
+order, so everything committed before the fence has been published by the time it arrives. Only then does
+the topic's record count for the `processingId` and the key's last offset have to still be where step 1
+left them. Reading the topic straight after the response would be an absence read too early — no evidence
+at all.
 
 **HTTP request: POST {{base_url}}/orders**
 Authorization: Bearer {{shopping_token}}

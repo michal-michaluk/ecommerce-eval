@@ -6,7 +6,7 @@ spring:
     properties:
       hibernate.type.json_format_mapper: shop.fulfillment.tools.Jackson3JsonFormatMapper
   liquibase:
-    change-log: classpath:db/db.changelog.yaml
+    change-log: classpath:db/db.test-changelog.yaml
     drop-first: true
   # One Spring context per distinct test configuration, and the reused PostgreSQL container holds them all at once: a pool of
   # fifteen connections per context exhausts the container's connections before the suite is over. Two are enough for a test.

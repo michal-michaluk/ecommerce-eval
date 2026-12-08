@@ -1,0 +1,13 @@
+databaseChangeLog:
+
+  # A tombstone is a row whose `payload` is SQL NULL: the sidecar turns a NULL bytea into a null Kafka value, which is how a
+  # compacted topic forgets the key of an aggregate that no longer exists. `0016-outbox` declares the column NOT NULL, so a
+  # tombstone has nowhere to be written without this. The empty payload stays distinguishable from it — `bytea` NULL and
+  # `bytea` '' are two different values, and only the first is a delete.
+  - changeSet:
+      id: 0018-outbox-tombstone
+      author: michal.michaluk
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE outbox ALTER COLUMN payload DROP NOT NULL;

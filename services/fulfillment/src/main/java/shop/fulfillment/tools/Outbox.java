@@ -3,10 +3,12 @@ package shop.fulfillment.tools;
 import lombok.AllArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import tools.jackson.databind.ObjectMapper;
 
 @Component
+@Transactional
 @AllArgsConstructor
 public class Outbox {
 
@@ -14,11 +16,17 @@ public class Outbox {
     private final ObjectMapper mapper;
 
     public void append(String topic, String key, Object message) {
-        byte[] payload = mapper.writeValueAsBytes(message);
-        jdbc.update("""
-                insert into outbox (topic, msg_key, payload)
-                select ?, ?, ?
-                where (select payload from outbox where topic = ? and msg_key = ? order by id desc limit 1)
-                    is distinct from ?::bytea""", topic, key, payload, topic, key, payload);
+        writeThenForget(topic, key, mapper.writeValueAsBytes(message));
+    }
+
+    public void delete(String topic, String key) {
+        writeThenForget(topic, key, null);
+    }
+
+    private void writeThenForget(String topic, String key, byte[] payload) {
+        Long id = jdbc.queryForObject("""
+                insert into outbox (topic, msg_key, payload) values (?, ?, ?) returning id""",
+                Long.class, topic, key, payload);
+        jdbc.update("delete from outbox where id = ?", id);
     }
 }

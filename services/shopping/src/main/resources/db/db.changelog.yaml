@@ -50,3 +50,7 @@ databaseChangeLog:
   - include:
       file: db/changelog/0006-outbox-latest-index.yaml
       relativeToChangelogFile: false
+
+  - include:
+      file: db/changelog/0007-outbox-tombstone.yaml
+      relativeToChangelogFile: false

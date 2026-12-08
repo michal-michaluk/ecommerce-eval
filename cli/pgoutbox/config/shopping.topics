@@ -1,0 +1,6 @@
+# The topics shopping's outbox publishes to, one per line. `pgoutbox.sh <service> up` declares each
+# one `cleanup.policy=compact` if it is missing and refuses to touch one that exists, so the
+# declaration lives in version control instead of in a broker's auto-create default (`delete`).
+#
+# Compiled against the services: `basket.KafkaIntegration.TOPIC`.
+basket

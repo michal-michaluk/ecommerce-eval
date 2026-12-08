@@ -1,9 +1,0 @@
-# The shopping service's outbox: one row per basket snapshot.
-brokers: catalog-kafka.catalog.svc.cluster.local:9092
-table: outbox
-batch: 100
-interval: 1s
-topics:
-  - name: basket
-    partitions: 1
-    cleanup.policy: compact

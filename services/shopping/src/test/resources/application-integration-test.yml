@@ -12,7 +12,7 @@ spring:
     properties:
       hibernate.type.json_format_mapper: shop.shopping.tools.Jackson3JsonFormatMapper
   liquibase:
-    change-log: classpath:db/db.changelog.yaml
+    change-log: classpath:db/db.test-changelog.yaml
     drop-first: true
 
 # A delivery rate the stated default is not (9 990) and a SMART rule that does not free it: without a value that differs from

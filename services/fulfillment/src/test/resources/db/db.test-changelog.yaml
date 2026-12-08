@@ -1,0 +1,12 @@
+databaseChangeLog:
+
+  # The integration-test schema: the deployed changelog plus the fixtures a test needs and production must not carry. The
+  # profile points `spring.liquibase.change-log` here, so a migration added to `db/db.changelog.yaml` reaches the suite
+  # automatically.
+  - include:
+      file: db/db.changelog.yaml
+      relativeToChangelogFile: false
+
+  - include:
+      file: db/testfixtures/outbox-capture.yaml
+      relativeToChangelogFile: false

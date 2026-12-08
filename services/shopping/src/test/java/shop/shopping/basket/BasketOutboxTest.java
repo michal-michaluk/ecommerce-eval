@@ -20,6 +20,12 @@ import static shop.shopping.basket.BasketFixture.FIRST_OFFER;
 import static shop.shopping.basket.BasketFixture.aBasketOf;
 import static shop.shopping.basket.BasketFixture.aFirstItem;
 import static shop.shopping.basket.BasketFixture.aFreshCustomer;
+import static shop.shopping.basket.OfferCatalogFixture.A_LATER_READ_AT;
+import static shop.shopping.basket.OfferCatalogFixture.LIST_PRICE;
+import static shop.shopping.basket.OfferCatalogFixture.NO_UNITS;
+import static shop.shopping.basket.OfferCatalogFixture.aCommandOf;
+import static shop.shopping.basket.OfferCatalogFixture.aPriceChangeOf;
+import static shop.shopping.basket.OfferCatalogFixture.anOfferOnSaleWithStockReadAt;
 
 @IntegrationTest
 class BasketOutboxTest {
@@ -34,15 +40,15 @@ class BasketOutboxTest {
     PlatformTransactionManager transactionManager;
 
     @Test
-    void appendsOneRowCarryingTheSnapshotOfAChangedSave() {
+    void publishesTheSnapshotOfAChangedSave() {
         BasketEditor basket = aStoredBasket();
         basket.changeQuantity(FIRST_OFFER, 3);
 
         baskets.save(basket);
 
         Basket snapshot = basket.toSnapshot();
-        assertThat(outboxRowsOf(snapshot)).hasSize(2);
-        Map<String, Object> row = lastRowOf(snapshot);
+        assertThat(publishedOf(snapshot)).hasSize(2);
+        Map<String, Object> row = lastPublishedOf(snapshot);
         assertThat(row).containsEntry("topic", "basket").containsEntry("msg_key", snapshot.basketId().value());
         JsonAssert.assertThat(payloadOf(row)).isExactlyLike("""
                 {
@@ -53,20 +59,21 @@ class BasketOutboxTest {
                   "lines": [{"offerId": "OF-1001", "quantity": 3, "selected": true}],
                   "revision": 1
                 }""", snapshot.basketId().value(), snapshot.customerId().value());
+        assertThat(rowsOf(snapshot)).isZero();
     }
 
     @Test
-    void appendsARowForACreatedBasketThatEmittedNoDomainEvent() {
+    void publishesAMessageForACreatedBasketThatEmittedNoDomainEvent() {
         BasketEditor created = aFreshBasket();
 
         baskets.save(created);
 
         assertThat(created.events).isEmpty();
-        assertThat(outboxRowsOf(created.toSnapshot())).hasSize(1);
+        assertThat(publishedOf(created.toSnapshot())).hasSize(1);
     }
 
     @Test
-    void appendsARowForAnArchiveThatEmittedNoDomainEvent() {
+    void writesTheOnlyRowOfAnArchiveAsATombstone() {
         BasketEditor basket = aStoredBasket();
         BasketEditor reloaded = reloaded(basket);
         assertThat(reloaded.archive()).isTrue();
@@ -74,13 +81,60 @@ class BasketOutboxTest {
         baskets.save(reloaded);
 
         assertThat(reloaded.events).isEmpty();
-        assertThat(outboxRowsOf(basket.toSnapshot())).hasSize(2);
-        JsonAssert.assertThat(payloadOf(lastRowOf(basket.toSnapshot()))).hasFieldsLike("""
-                {"state": "archived"}""");
+        List<byte[]> payloads = payloadsOf(basket.toSnapshot());
+        assertThat(payloads).hasSize(2);
+        assertThat(payloads.get(0)).isNotEmpty();
+        assertThat(payloads.get(1)).isNull();
+        assertThat(rowsOf(basket.toSnapshot())).isZero();
     }
 
     @Test
-    void appendsARowForAnObservedOfferThatEmittedNoDomainEvent() {
+    void writesOneTombstoneWhenAnArchivedBasketIsSavedAgain() {
+        BasketEditor basket = aStoredBasket();
+        BasketEditor reloaded = reloaded(basket);
+        assertThat(reloaded.archive()).isTrue();
+        baskets.save(reloaded);
+        BasketEditor archivedAgain = reloaded(basket);
+
+        assertThat(archivedAgain.archive()).isFalse();
+        baskets.save(archivedAgain);
+
+        List<byte[]> payloads = payloadsOf(basket.toSnapshot());
+        assertThat(payloads).hasSize(2);
+        assertThat(payloads.get(1)).isNull();
+    }
+
+    @Test
+    void publishesNothingForAReReadThatChangesNoContent() {
+        BasketEditor basket = aStoredBasket();
+        BasketEditor firstRead = reloaded(basket);
+        assertThat(firstRead.applyObservation(observedAsOutOfStock())).isTrue();
+        baskets.save(firstRead);
+        BasketEditor secondRead = reloaded(basket);
+
+        assertThat(secondRead.applyObservation(aCommandOf(anOfferOnSaleWithStockReadAt(NO_UNITS, A_LATER_READ_AT))))
+                .isTrue();
+        baskets.save(secondRead);
+
+        assertThat(publishedOf(basket.toSnapshot())).hasSize(2);
+        assertThat(rowsOf(basket.toSnapshot())).isZero();
+        assertThat(storedReadAtOf(basket.toSnapshot())).isEqualTo(A_LATER_READ_AT.toString());
+    }
+
+    @Test
+    void publishesOneRecordForAReReadThatMovesThePrice() {
+        BasketEditor basket = aStoredBasket();
+        BasketEditor reloaded = reloaded(basket);
+
+        assertThat(reloaded.applyObservation(aPriceChangeOf(FIRST_OFFER, A_LATER_READ_AT, LIST_PRICE))).isTrue();
+        baskets.save(reloaded);
+
+        assertThat(publishedOf(basket.toSnapshot())).hasSize(2);
+        assertThat(rowsOf(basket.toSnapshot())).isZero();
+    }
+
+    @Test
+    void publishesAMessageForAnObservedOfferThatEmittedNoDomainEvent() {
         BasketEditor basket = aStoredBasket();
         BasketEditor reloaded = reloaded(basket);
         assertThat(reloaded.applyObservation(observedAsOutOfStock())).isTrue();
@@ -88,23 +142,23 @@ class BasketOutboxTest {
         baskets.save(reloaded);
 
         assertThat(reloaded.events).isEmpty();
-        assertThat(outboxRowsOf(basket.toSnapshot())).hasSize(2);
+        assertThat(publishedOf(basket.toSnapshot())).hasSize(2);
     }
 
     @Test
-    void appendsNothingWhenAReloadedBasketIsSavedUnchanged() {
+    void publishesNothingWhenAReloadedBasketIsSavedUnchanged() {
         BasketEditor basket = aStoredBasket();
         BasketEditor unchanged = reloaded(basket);
 
         baskets.save(unchanged);
 
         assertThat(unchanged.events).isEmpty();
-        assertThat(outboxRowsOf(basket.toSnapshot())).hasSize(1);
+        assertThat(publishedOf(basket.toSnapshot())).hasSize(1);
     }
 
     @Test
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    void appendsNothingWhenTheWriteRollsBack() {
+    void publishesNothingWhenTheWriteRollsBack() {
         BasketEditor basket = aFreshBasket();
         basket.changeQuantity(FIRST_OFFER, 3);
 
@@ -113,7 +167,7 @@ class BasketOutboxTest {
             status.setRollbackOnly();
         });
 
-        assertThat(outboxRowsOf(basket.toSnapshot())).isEmpty();
+        assertThat(publishedOf(basket.toSnapshot())).isEmpty();
     }
 
     private BasketEditor aStoredBasket() {
@@ -134,14 +188,30 @@ class BasketOutboxTest {
         return OfferObservationCommand.of(OfferCatalogFixture.anOfferOnSaleWithStock(OfferCatalogFixture.NO_UNITS));
     }
 
-    private List<Map<String, Object>> outboxRowsOf(Basket snapshot) {
-        return jdbc.queryForList("select topic, msg_key, payload from outbox where msg_key = ? order by id",
+    private List<Map<String, Object>> publishedOf(Basket snapshot) {
+        return jdbc.queryForList("select topic, msg_key, payload from outbox_capture where msg_key = ? order by id",
                 snapshot.basketId().value());
     }
 
-    private Map<String, Object> lastRowOf(Basket snapshot) {
-        List<Map<String, Object>> rows = outboxRowsOf(snapshot);
+    private int rowsOf(Basket snapshot) {
+        return jdbc.queryForObject("select count(*) from outbox where msg_key = ?", Integer.class,
+                snapshot.basketId().value());
+    }
+
+    private Map<String, Object> lastPublishedOf(Basket snapshot) {
+        List<Map<String, Object>> rows = publishedOf(snapshot);
         return rows.get(rows.size() - 1);
+    }
+
+    private List<byte[]> payloadsOf(Basket snapshot) {
+        return jdbc.queryForList("select payload from outbox_capture where msg_key = ? order by id", byte[].class,
+                snapshot.basketId().value());
+    }
+
+    private String storedReadAtOf(Basket snapshot) {
+        return jdbc.queryForObject(
+                "select snapshot -> 'items' -> 0 ->> 'readAt' from basket where basket_id = ?",
+                String.class, snapshot.basketId().value());
     }
 
     private static String payloadOf(Map<String, Object> row) {

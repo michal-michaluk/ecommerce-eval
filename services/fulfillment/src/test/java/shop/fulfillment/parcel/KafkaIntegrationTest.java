@@ -35,19 +35,20 @@ class KafkaIntegrationTest {
     EntityManager entityManager;
 
     @Test
-    void appendsOneOutboxRowPerChangedSaveUnderTheParcelKey() {
+    void publishesOneMessagePerChangedSaveUnderTheParcelKey() {
         ParcelId parcelId = parcels.nextIdentity();
 
         parcels.save(ParcelFixture.aRegisteredParcel(parcelId));
 
-        assertThat(rowsFor(parcelId)).singleElement().satisfies(row -> {
+        assertThat(publishedFor(parcelId)).singleElement().satisfies(row -> {
             assertThat(row.get("topic")).isEqualTo(KafkaIntegration.TOPIC);
             assertThat(row.get("msg_key")).isEqualTo(parcelId.value());
         });
+        assertThat(rowsFor(parcelId)).isZero();
     }
 
     @Test
-    void appendsTheMessageOfTheSnapshotItPublished() {
+    void publishesTheMessageOfTheSnapshotItPublished() {
         ParcelId parcelId = parcels.nextIdentity();
         ParcelEditor parcel = ParcelFixture.aRegisteredParcel(parcelId);
 
@@ -58,17 +59,17 @@ class KafkaIntegrationTest {
     }
 
     @Test
-    void appendsNoRowForASaveThatChangedNothing() {
+    void publishesNothingForASaveThatChangedNothing() {
         ParcelId parcelId = parcels.nextIdentity();
         parcels.save(ParcelFixture.aRegisteredParcel(parcelId));
 
         parcels.save(rehydrated(parcelId));
 
-        assertThat(rowsFor(parcelId)).hasSize(1);
+        assertThat(publishedFor(parcelId)).hasSize(1);
     }
 
     @Test
-    void appendsOneRowForAChangeThatRecordedNoEvent() {
+    void publishesOneMessageForAChangeThatRecordedNoEvent() {
         ParcelId parcelId = parcels.nextIdentity();
         parcels.save(ParcelFixture.aRegisteredParcel(parcelId));
         ParcelEditor parcel = rehydrated(parcelId);
@@ -77,11 +78,11 @@ class KafkaIntegrationTest {
 
         parcels.save(parcel);
 
-        assertThat(rowsFor(parcelId)).hasSize(2);
+        assertThat(publishedFor(parcelId)).hasSize(2);
     }
 
     @Test
-    void appendsNoRowForATransactionThatRollsBackAfterTheSave() {
+    void publishesNothingForATransactionThatRollsBackAfterTheSave() {
         ParcelId parcelId = parcels.nextIdentity();
         TransactionTemplate rolledBack = new TransactionTemplate(transactions);
         rolledBack.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
@@ -91,7 +92,7 @@ class KafkaIntegrationTest {
             status.setRollbackOnly();
         });
 
-        assertThat(rowsFor(parcelId)).isEmpty();
+        assertThat(publishedFor(parcelId)).isEmpty();
     }
 
     private ParcelEditor rehydrated(ParcelId parcelId) {
@@ -100,11 +101,16 @@ class KafkaIntegrationTest {
         return parcels.get(parcelId).orElseThrow();
     }
 
-    private List<Map<String, Object>> rowsFor(ParcelId parcelId) {
-        return jdbc.queryForList("select topic, msg_key from outbox where msg_key = ?", parcelId.value());
+    private List<Map<String, Object>> publishedFor(ParcelId parcelId) {
+        return jdbc.queryForList("select topic, msg_key from outbox_capture where msg_key = ?", parcelId.value());
+    }
+
+    private int rowsFor(ParcelId parcelId) {
+        return jdbc.queryForObject("select count(*) from outbox where msg_key = ?", Integer.class, parcelId.value());
     }
 
     private byte[] payloadFor(ParcelId parcelId) {
-        return jdbc.queryForObject("select payload from outbox where msg_key = ?", byte[].class, parcelId.value());
+        return jdbc.queryForObject("select payload from outbox_capture where msg_key = ?", byte[].class,
+                parcelId.value());
     }
 }

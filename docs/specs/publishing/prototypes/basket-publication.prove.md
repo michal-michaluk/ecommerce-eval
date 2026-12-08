@@ -2,7 +2,10 @@
 
 The claim this document makes is one-directional: **a basket save that changes something leaves exactly one
 record on `basket`, keyed by the `basketId` it answered with, whose value is the `BasketMessage` snapshot
-after that save; a `PATCH` that changes nothing leaves none.** The basket HTTP contract itself is
+after that save; a `PATCH` that changes nothing leaves none.** One exception the transport defines and
+no route below exercises: an **archive** save publishes a record with a null value (a tombstone) instead
+of a snapshot, so the compacted topic forgets the key — pinned by `BasketOutboxTest`, not by this
+document, because no REST route archives a basket yet.** The basket HTTP contract itself is
 `docs/specs/basket/prototypes/basket-api.prove.md` — 24 steps that own this API far better than a
 publication prototype should try to. This document carries only the four calls the read-back needs, and
 the Kafka half is read by `prove-publications.sh`, because a Kafka step in `prove` 1.0.0 answers
@@ -214,11 +217,15 @@ Status: 200
 
 ## 4. The same PATCH is an unchanged save
 
-The response is byte-identical to step 3, so the claim is that this save appends no `outbox` row — a
-snapshot is published per changed save, not per save. The gate asks the database first (rows for this
-`basketId`, before and after), then waits for the relay to drain that aggregate, and only then reads the
-topic. Reading the topic straight after the response would read it before the relay's next 1 s poll, and an
-absence read too early is no evidence at all.
+The response is byte-identical to step 3, so the claim is that this save publishes no `outbox` row — a
+snapshot is published per changed save, not per save. The claim is read on the topic, and only after the
+gate knows the sidecar is done with the call: the sidecar decodes the WAL, and the service deletes its
+row in the same transaction, so the table is empty after every commit and cannot speak about publication.
+The gate appends a **fence** row of its own after the call and waits for that row's record on its own
+topic; one producer, one partition, offset order, so everything committed before the fence has been
+published by the time it arrives. Only then must the record count for this `basketId` and its last offset
+still be where step 3 left them. Reading the topic straight after the response would be an absence read
+too early — no evidence at all.
 
 **HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
