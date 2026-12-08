@@ -20,7 +20,7 @@ only scope `services/shopping` knows (`Scopes.java:10`), so the route needs no n
 
 | Rule | Statement |
 | --- | --- |
-| RULE-1 | The body is the `ResultSet` of element 05 — no view-specific fields, so element 02 can share it; a golden may assert a subset of it |
+| RULE-1 | The body is the `ResultSet` of element 05 — no view-specific fields, so element 02 can share it. A golden asserts the **whole** body: `prove` 1.0.0 compares key sets in both directions and cannot express a subset, and an `ignore:` list would drop the must-shows element 05 RULE-4 exists to pin (C12) |
 | RULE-2 | A page past the end is `404`, never a clamp to the last page (element 05 RULE-1) |
 | RULE-3 | An unknown sort key is not an error: it falls back to `relevance` and states `listed_default_order` |
 | RULE-4 | Missing or scoped-out authority is `401`/`403` **before** any read — the route never reads then refuses |

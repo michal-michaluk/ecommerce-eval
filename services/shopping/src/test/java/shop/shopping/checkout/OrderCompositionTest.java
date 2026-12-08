@@ -31,19 +31,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static shop.shopping.error.ShoppingException.Error.ORDER_INCOMPLETE;
 import static shop.shopping.error.ShoppingException.Error.ORDER_LINE_DUPLICATE;
 
-/**
- * Element 06 §Field mapping and §Failure outcomes as two tables: one row per accepted-checkout component the order keeps, one row
- * per way the content can be incomplete or ambiguous.
- *
- * <p>The mapping rows are the element's own instances — A a pick-up point for a consumer, B an address delivery with company
- * invoicing — plus the two crossed rows that prove the location kind and the invoicing flag are independent axes. Every row
- * asserts <em>every</em> order component, so a field that starts travelling by accident (a price, a seller, a checkout id) has
- * nowhere to hide: the last test pins the document's whole component list.
- *
- * <p>The refusal rows are RULE-4, RULE-6, RULE-7, RULE-9 and RULE-10 one row each, including the two states that are
- * <em>legal</em> everywhere else — {@code nip: null} and a pick-up point without an address — so a refusal is never widened by
- * accident.
- */
 class OrderCompositionTest {
 
     @ParameterizedTest(name = "{0}")
@@ -116,7 +103,6 @@ class OrderCompositionTest {
         return OrderFixture.refusals();
     }
 
-    /** One mapping row: the accepted checkout, its re-priced content and the order every one of its components must become. */
     public static final class OrderFixture {
 
         public static final String X_WING = "75423";
@@ -170,7 +156,6 @@ class OrderCompositionTest {
         private OrderFixture() {
         }
 
-        /** Element 06 instance A: a pick-up point, a consumer, one line. */
         static Order anOrder() {
             return anOrderOf(aFrozenCheckout(aPickup(), aConsumer()), aRepricing(aLine()), PAY_DEFERRED, PLACED_AT);
         }
@@ -179,7 +164,6 @@ class OrderCompositionTest {
             return OrderComposition.compose(frozen, repricing, aConfirmation(paymentMethod), placedAt);
         }
 
-        /** One order as a stored document is read back: the hash it was minted with, never recomputed from this content. */
         static Order storedWith(String orderHash) {
             return new Order(orderHash, PLACED_AT, List.of(new OrderLine(X_WING, X_WING_NAME, 1)),
                     aDeliveryOf(aPickup(), aConsumer()), new OrderPayment(PAY_DEFERRED),
@@ -272,12 +256,10 @@ class OrderCompositionTest {
             return new Repricing(List.of(lines), aTotals(), aDifference(), List.of());
         }
 
-        /** Element 06 instance B's two lines, listed in the order a handover may list them: descending product number. */
         static Repricing theInstanceBLines() {
             return aRepricing(aLine(X_WING, X_WING_NAME, 3), aLine(UGREEN, UGREEN_NAME, 1));
         }
 
-        /** The same two lines ascending, so only their order can differ from {@link #theInstanceBLines()}. */
         static Repricing theAscendingInstanceBLines() {
             return aRepricing(aLine(UGREEN, UGREEN_NAME, 1), aLine(X_WING, X_WING_NAME, 3));
         }
@@ -332,7 +314,6 @@ class OrderCompositionTest {
                             PAY_DEFERRED, "Jan Kowalski", null, OTHER_ADDRESS));
         }
 
-        /** One order per way element 06 RULE-1 says the canonical form can differ, each against {@link #anOrder()}. */
         static Stream<Variation> otherContents() {
             CheckoutProcess frozen = aFrozenCheckout(aPickup(), aConsumer());
             Repricing oneLine = aRepricing(aLine());
@@ -445,7 +426,6 @@ class OrderCompositionTest {
             return new Address("ul. Mineralna 5A", " ", "30-001", "PL");
         }
 
-        /** One mapping row: the order the composition answers and the value every component of it must hold. */
         public record Row(
                 String name,
                 Order order,
@@ -473,7 +453,6 @@ class OrderCompositionTest {
             }
         }
 
-        /** One refusal row: the content that must be refused and the code it must carry. */
         public record Refusal(String name, ShoppingException.Error error, String path, Executable composition) {
 
             void compose() throws Throwable {
@@ -486,7 +465,6 @@ class OrderCompositionTest {
             }
         }
 
-        /** One identity row: the order whose content differs and the way it differs. */
         public record Variation(String name, Order order) {
 
             @Override

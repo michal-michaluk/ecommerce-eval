@@ -49,3 +49,10 @@ day. A front end may render the date alone.
 - RULE-2 versus the capture: Allegro prints `jutro` for an order before a 17:50 cut-off, which equals
   `dispatch 0 + 1 working day`. If a lane is ever configured with `days: 0`, RULE-2 forbids it — the
   configuration must not encode same-day delivery as zero transit days.
+- **The `calendar` label's week numbering needs ratifying.** `PL-2026w48` for a `2026-12-02` dispatch is
+  **one week below ISO-8601** (ISO answers `w49`), and every label of family `a promise is a calendar date…`
+  is consistently ISO − 1. The only numbering that reproduces all six is *week 1 begins on the year's first
+  Monday-based week of seven whole days*, the week and its year taken from the dispatch day — which is what
+  `DeliveryEstimate` publishes. Ratify it here or republish the six labels as ISO: a consumer that knows ISO
+  reads `w48` as 23–29 November. A Sunday-anchored first whole week fits the three observed labels too, so
+  the goldens alone underdetermine the rule.

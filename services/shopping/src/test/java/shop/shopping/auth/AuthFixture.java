@@ -23,24 +23,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * The realm the identity needs, exercised instead of read: one Keycloak holds the service's own
- * {@code shopping-realm.json} and mints the two bearer tokens that document provisions — the
- * customer's, whose {@code scope} claim carries {@code customer}, and the service's, which is valid
- * in the same realm and carries no customer scope (DoD16).
- *
- * <p>The realm is installed once per JVM through the admin API, after the container's own
- * {@code --import-realm}: a reused container serves whatever it imported when it was created, so the
- * file import alone would hand the second run a stale realm. Delete-then-create is what
- * {@code shop.fulfillment.e2e.FulfillmentRealmFixture} does for its own container; here it runs
- * behind a guard, because recreating a realm issues new keys and a {@code JwtDecoder} another test
- * class already built would then reject every token minted before the recreation.
- *
- * <p>A token comes back decoded by the decoder a resource server builds from the issuer, so a test
- * asserts against a signature-validated token rather than a string. The issuer property is set here
- * as well, because a Spring context started after this bean reads the container's address from
- * nowhere else.
- */
 @Slf4j
 @Component
 @Profile("auth-test")

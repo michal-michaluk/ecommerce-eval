@@ -28,16 +28,6 @@ import static shop.shopping.checkout.CheckoutApiFixture.FIRST_OFFER;
 import static shop.shopping.checkout.CheckoutApiFixture.PROCESSING_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.routesOf;
 
-/**
- * Element 11 §4 over the real chain: the seven steps in their own order, the freeze point after the payment confirmation, the
- * {@code 201}/{@code 200} idempotency and every refusal that leaves the checkout where it was.
- *
- * <p>Each test seeds one checkout at one point of its lifecycle and drives the one route. What the refusals are asserted against is
- * the row, not the answer alone: a refusal <em>before</em> step 5 leaves it {@code open} with the recipient and the delivery intact
- * (element 03 RULE-9, RULE-13), a definite fulfilment refusal returns it to {@code open} with the four frozen fields cleared (D38),
- * and an unknown outcome leaves it {@code confirmed} with its order frozen so the retry re-sends the same {@code orderHash}
- * (RULE-12).
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, CheckoutApiFixture.Ports.class})
 class CheckoutConfirmTest {
@@ -87,10 +77,6 @@ class CheckoutConfirmTest {
         farSide.forget();
     }
 
-    /**
-     * The class dirtying the fakes cleans up after itself: {@link CheckoutRestartTest} shares this cached context but holds no
-     * reference to the offers or the policy it moves here (the second class used to fail in the same Gradle invocation, §Known gaps).
-     */
     @AfterEach
     void leavesNoFakeDirtied() {
         farSide.forget();
@@ -129,7 +115,7 @@ class CheckoutConfirmTest {
             assertThat(reported.orderHash()).isEqualTo(orderHash);
             assertThat(reported.total().amount()).isEqualTo(114880);
             assertThat(reported.lines()).singleElement()
-                    .satisfies(line -> assertThat(line.productNumber()).isEqualTo("75423"));
+                    .satisfies(line -> assertThat(line.productNumber()).isEqualTo(FIRST_OFFER));
         });
         assertThat(payments.requests()).singleElement()
                 .satisfies(request -> assertThat(request.amount()).isEqualTo(114880));

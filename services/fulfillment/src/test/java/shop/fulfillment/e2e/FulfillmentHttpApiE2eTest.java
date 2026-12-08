@@ -15,16 +15,6 @@ import shop.fulfillment.processing.FakeWarehouseStock;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The HTTP contract of element 11 is real, including every error path and every scope.
- *
- * <p>The suite of {@code e2e/fulfillment-api.hurl} is the deliverable — this class only gives it the world it needs: the
- * container set of the integration profile comes up as it does for every integration test, the application boots on one
- * fixed port, Keycloak installs the realm of the four scopes, and the run's tokens arrive as variables.
- *
- * <p>The suite is not part of {@code build}: it boots the service and drives hurl against it in minutes, not seconds, so
- * {@code ./gradlew e2eHurl} is the one command that owns it — and a failing request fails that command.
- */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
         properties = "server.port=" + FulfillmentE2eVariables.APP_PORT)
 @ActiveProfiles("integration-test")
@@ -45,10 +35,6 @@ class FulfillmentHttpApiE2eTest {
         }
     }
 
-    /**
-     * The carrier the contract needs, and the only one that exists in this repository (spec D14): registration answers a
-     * waybill, the label answers the carrier's bytes and a collection answers a handle — the real adapter is its own spec.
-     */
     @TestConfiguration
     static class Carrier {
 

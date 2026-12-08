@@ -4,7 +4,7 @@ Both slices store their aggregate as one JSONB document per row. Everything belo
 choice: a change is one row update, a read is one row plus whatever the offers answer, and the columns
 beside the document are the only ones a query can filter on.
 
-<!-- evidence: services/shopping/src/main/resources/db/changelog/0001-basket.yaml:3-4, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:118-129, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:29-42 -->
+<!-- evidence: services/shopping/src/main/resources/db/changelog/0001-basket.yaml:3-4, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:97-108, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:73-109 -->
 
 ### 8.1 A basket command, step by step
 
@@ -18,7 +18,7 @@ beside the document are the only ones a query can filter on.
 5. The repository copies the buffer, clears it, writes the row and then publishes every event once — so a
    failed write cannot publish a fact twice.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:295-308, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:193-201, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:34-36, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:61-71 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:169-175, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:103-111, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:24-25, services/shopping/src/main/java/shop/shopping/basket/DocumentBasketRepository.java:47-56 -->
 
 The ordering in step 5 is the reason the row is written before the events are published: an event that
 reached a listener before the row it describes existed would describe a state nobody can read.
@@ -35,13 +35,13 @@ The checkout has no event buffer and no projection: one command, one row, one tr
 4. The editor decides, the adapter writes the row with its `@Version`, and the answer is the **whole view**
    of that row, re-priced — so a client re-renders from one payload instead of merging its own state.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:121-155, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:530-541, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:39-41 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:71-87, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:381-392, services/shopping/src/main/java/shop/shopping/checkout/DocumentCheckoutProcessRepository.java:45-60 -->
 
 The confirm is the one write whose order a reader must know, because the row's four frozen columns —
 `order_body`, `order_hash`, `placed_at`, `paid_total` — are written together and cleared together. A
 definite fulfilment refusal clears all four and returns the row to `open`; nothing else writes them.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:130-155, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:179-197, services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:54-65 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:71-84, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessEditor.java:98-108, services/shopping/src/main/resources/db/changelog/0003-checkout-process.yaml:54-65 -->
 
 ### 8.3 The revision is not the version
 
@@ -57,7 +57,7 @@ A basket read that finds the same content but a newer `readAt` is stored — the
 discarded — and it consumes no revision, because freshness is not a mutation. On the checkout nothing is
 written by a read at all, so its `@Version` moves only on a real command.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:184-201, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:94-108, docs/specs/basket/log.md:129, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:22-35 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:103-111, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:51, docs/specs/basket/log.md:129, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:11-23 -->
 
 ### 8.4 What a read costs
 
@@ -65,7 +65,7 @@ A basket render is one row read, one batched offer read and, when anything moved
 render is one row read, one batched offer read and no write: the re-pricing and the guard are pure, and the
 verdict is never stored, which is why no column holds it.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:272-281, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:231-245, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:19-20 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:151-157, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:149-163, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcess.java:11-23 -->
 
 Two properties of the read path are worth stating because they are requirements rather than side effects:
 a read that fails greys its row instead of failing the aggregate, so a provider outage still renders; and a
@@ -74,7 +74,7 @@ conversion is impossible by construction. On the checkout the same two facts app
 offer read leaves the line `stale` and still answers a difference, and the confirm — not the read — is what
 refuses `OFFER_DETAILS_MISSING`.
 
-<!-- evidence: docs/specs/basket/log.md:113, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:110-130, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:25-31, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:21-24 -->
+<!-- evidence: docs/specs/basket/log.md:113, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:51-64, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:21-29, services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10 -->
 
 ### 8.5 The one constraint the code does not carry
 

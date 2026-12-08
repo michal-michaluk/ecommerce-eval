@@ -12,6 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -21,20 +22,6 @@ import java.util.Optional;
 import shop.shopping.customer.CustomerId;
 import shop.shopping.error.ShoppingException;
 
-/**
- * The {@link BasketRepository} document-snapshot adapter: one JSONB row per basket holding the aggregate's own snapshot, plus
- * the two columns a query reads without opening the document — the customer it belongs to and whether it is active (D42).
- *
- * <p>One active basket per customer is a rule of the schema, not of the code: the partial unique index on
- * {@code (customer_id) where active} refuses the second one, so two requests that both found no basket cannot both create
- * one. The loser of that race is translated into {@code CONCURRENT_MODIFICATION} and the service re-reads the winner,
- * which is why the write is flushed here instead of at commit — a lost update, or a lost race, is invisible to the caller
- * otherwise.
- *
- * <p>The adapter drains the aggregate's event buffer before writing, so a failed write cannot publish a fact twice, and
- * publishes every event once after the row is written ({@code persistence.drain-events},
- * {@code persistence.publish-after-write}).
- */
 @Repository
 class DocumentBasketRepository implements BasketRepository {
 
@@ -59,34 +46,39 @@ class DocumentBasketRepository implements BasketRepository {
     }
 
     @Override
+    @Transactional
     public void save(BasketEditor basket) {
         List<DomainEvent> emitted = eventsEmittedFrom(basket);
-        write(basket.toSnapshot());
-        emitted.forEach(event -> publisher.publishEvent(event));
+        Basket snapshot = basket.toSnapshot();
+        if (write(snapshot)) {
+            publisher.publishEvent(snapshot);
+        }
+        emitted.forEach(publisher::publishEvent);
     }
 
-    /** Copies the aggregate's buffer and clears it before the write, so a failed save cannot publish a fact twice. */
     static List<DomainEvent> eventsEmittedFrom(BasketEditor basket) {
         List<DomainEvent> emitted = List.copyOf(basket.events);
         basket.events.clear();
         return emitted;
     }
 
-    /** The aggregate rebuilt from its snapshot: the all-args constructor, and a mutable event buffer that starts empty. */
     private static BasketEditor rehydrate(BasketEntity entity) {
         Basket snapshot = entity.snapshot();
         return new BasketEditor(snapshot.basketId(), new ArrayList<>(), snapshot.customerId(), snapshot.currency(),
                 new ArrayList<>(snapshot.items()), snapshot.state(), snapshot.revision(), snapshot.lastHandover());
     }
 
-    private void write(Basket snapshot) {
+    private boolean write(Basket snapshot) {
+        Optional<BasketEntity> stored = baskets.findById(snapshot.basketId().value());
+        boolean changed = stored.map(row -> !snapshot.saysTheSameAs(row.snapshot())).orElse(true);
         try {
-            baskets.saveAndFlush(stored(snapshot));
+            baskets.saveAndFlush(stored.orElseGet(() -> new BasketEntity(snapshot)).setSnapshot(snapshot));
         } catch (OptimisticLockingFailureException lost) {
             throw concurrentModification(snapshot, lost);
         } catch (DataIntegrityViolationException refused) {
             throw isSecondActiveBasket(refused) ? concurrentModification(snapshot, refused) : refused;
         }
+        return changed;
     }
 
     private static ShoppingException concurrentModification(Basket snapshot, RuntimeException cause) {
@@ -94,11 +86,6 @@ class DocumentBasketRepository implements BasketRepository {
                 snapshot.basketId().value());
     }
 
-    /**
-     * Whether the schema refused the row because the customer already has an active basket — the one constraint this
-     * adapter treats as a lost race. Any other violation on the ride (a missing column, a colliding basket identity) is a
-     * real failure and is reported as the failure it is, never as "someone else changed it".
-     */
     private static boolean isSecondActiveBasket(Throwable failure) {
         return causesOf(failure).stream()
                 .filter(SQLException.class::isInstance)
@@ -113,12 +100,6 @@ class DocumentBasketRepository implements BasketRepository {
             causes.add(cause);
         }
         return causes;
-    }
-
-    private BasketEntity stored(Basket snapshot) {
-        return baskets.findById(snapshot.basketId().value())
-                .orElseGet(() -> new BasketEntity(snapshot))
-                .setSnapshot(snapshot);
     }
 
     interface BasketRows extends JpaRepository<BasketEntity, String> {

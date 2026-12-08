@@ -9,10 +9,6 @@ import shop.fulfillment.kernel.OrderProcessingId;
 import shop.fulfillment.kernel.ProcessingFixture;
 import shop.fulfillment.kernel.ProcessingState;
 
-/**
- * The facts the customer view is fed with, built once: one handover, one claim, one hold, one readiness and the delivery legs a
- * carrier reports — so a test states the history it wants instead of the payloads it has to spell.
- */
 public class CustomerFixture {
 
     private CustomerFixture() {

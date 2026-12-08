@@ -5,7 +5,7 @@
 One advice translates the context's single exception type into a status and a code, and it reads the error type and the
 domain values the failure carries — never the message, which stays a log line. The code a client branches on is the fault's
 own name, never a sentence.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:18, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:62, services/fulfillment/src/main/java/shop/fulfillment/kernel/FulfillmentException.java:81 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:13-14, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:33, services/fulfillment/src/main/java/shop/fulfillment/kernel/FulfillmentException.java:74 -->
 
 A refusal carries `error` and, when it has one, exactly one extra field:
 
@@ -17,13 +17,13 @@ A refusal carries `error` and, when it has one, exactly one extra field:
 | `{ "error": "<CODE>" }` | `404`, other `409` | none | the refusal names no value |
 
 A field the answer does not carry is an absent key, never `null`, and no message and no stack trace reaches a client.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:132, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:139, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:140, services/fulfillment/src/main/resources/application.yml:26 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:95, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:98, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:99, services/fulfillment/src/main/resources/application.yml:26 -->
 
 `missing[]` is not a fixed list. Its values are payload paths produced by the value objects of the order, so a client
 receives `orderHash`, `placedAt`, `lines`, `delivery`, `payment`, `invoicing`, a nested one such as
 `delivery.location.pointId`, or — for an absent address component — `address.street` without the object that holds the
 address. The constraints of that vocabulary are GAP-11.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:45, services/fulfillment/src/main/java/shop/fulfillment/kernel/DeliveryLocation.java:26, services/fulfillment/src/main/java/shop/fulfillment/kernel/Address.java:19 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:33, services/fulfillment/src/main/java/shop/fulfillment/kernel/DeliveryLocation.java:18, services/fulfillment/src/main/java/shop/fulfillment/kernel/Address.java:16 -->
 
 ### 3.2 The code for each status
 
@@ -50,30 +50,30 @@ The `reasons[]` values of `NOT_READY` are `positionsOpen`, `notPacked`, `onHold`
 decision's own wire names, never codes and never objects. The decision is first-match-wins and evaluates a missing parcel
 first, then the hold, then the unpacked position, so exactly one entry arrives today and the array is the shape, not a
 promise of several.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:38, services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:42, services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:61, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:227 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:21, services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:25, services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:38, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderFulfillmentProcess.java:153 -->
 
 Every code of the table is defined in source, including the six element 11 derives rather than asserts: `PAST_PICKING`,
 `CLOSED` and `ACTOR` are the assignment guard's reason values, `NOT_STARTED` and `PAST_HANDOVER` the hold decision's,
 and `POSITION_NOT_PICKED` and `ACTOR_NOT_ALLOWED` are error constants of the kernel. The advice emits the reason value's own
 name, so a decision's reason reaches the wire unchanged. `ACTOR` is the one value a client never receives: a claim on a
 `pending` order is granted to any caller whose subject is present, and the subject always is.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:64, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:67, services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentGuard.java:44, services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentGuard.java:62, services/fulfillment/src/main/java/shop/fulfillment/processing/HoldDecision.java:50, services/fulfillment/src/main/java/shop/fulfillment/processing/HoldDecision.java:51 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:35, services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:38, services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentGuard.java:30, services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentGuard.java:48, services/fulfillment/src/main/java/shop/fulfillment/processing/HoldDecision.java:33, services/fulfillment/src/main/java/shop/fulfillment/processing/HoldDecision.java:34 -->
 
 Everything the table does not name is rethrown, so the framework answers `500` with its own error document and no contract
 code: that is where `WAREHOUSE_NOT_WIRED`, `CARRIER_NOT_WIRED` and every malformed domain value land. A client cannot tell a
 wiring failure from a crash, which is GAP-7.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:71, services/fulfillment/src/main/java/shop/fulfillment/kernel/FulfillmentException.java:19, services/fulfillment/src/main/resources/application.yml:30 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/FulfillmentErrorAdvice.java:42, services/fulfillment/src/main/java/shop/fulfillment/kernel/FulfillmentException.java:13, services/fulfillment/src/main/resources/application.yml:30 -->
 
 A `400` is outside this vocabulary. No handler advice for a validation failure or an unreadable body exists in the service,
 so a body that violates a constraint — a blank `kind`, an empty `productNumbers`, a `confirmation` other than `picked`, a
 missing `closedIssueIds` — is answered by the framework's default error document with no `error` code of this contract. GAP-5.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ScanPosition.java:13, services/fulfillment/src/main/java/shop/fulfillment/processing/PackPositions.java:13, services/fulfillment/src/main/java/shop/fulfillment/processing/ReportIssue.java:13 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ScanPosition.java:6, services/fulfillment/src/main/java/shop/fulfillment/processing/PackPositions.java:7, services/fulfillment/src/main/java/shop/fulfillment/processing/ReportIssue.java:5 -->
 
 ### 3.3 Idempotency
 
 A repeated command answers `200` with the state it already had, and a granted command answers what it created: the decision
 is explicit in the status rather than in a second resource.
-<!-- evidence: docs/specs/fulfillment/11-fulfillment-http-api.md:118, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:25 -->
+<!-- evidence: docs/specs/fulfillment/11-fulfillment-http-api.md:118, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:17-19 -->
 
 | Operation | First answer | Repeat answer |
 | --- | --- | --- |
@@ -91,17 +91,17 @@ is explicit in the status rather than in a second resource.
 The identity of "the same order" is the digest of the order's canonical form, not the `orderHash` the client claims: a
 second delivery under the same hash answers the processing only when the content's digest agrees with the one the
 processing was opened with.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:40, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:47, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:91 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:21, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:28, services/fulfillment/src/main/java/shop/fulfillment/kernel/Order.java:55 -->
 
 The repeat answers of the table are the decisions' own no-op verdicts applied by the aggregate: the assignment guard's
 `DT-07-4` for the owner's re-claim, the readiness decision's `DT-08-5` once the order crossed into `readyForDelivery`, and a
 resume that closes only issues that were open before it ran.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentGuard.java:46, services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:68, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:159 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentGuard.java:32, services/fulfillment/src/main/java/shop/fulfillment/processing/ReadyForDeliveryDecision.java:44, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:91 -->
 
 Nothing but a token identifies a request: there is no idempotency key header, no stored key and no expiry, so a client
 cannot carry its own retry identity and cannot make an `POST …/issues` repeatable. That is GAP-6.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ReportIssue.java:13, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:16 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ReportIssue.java:5, services/fulfillment/src/main/java/shop/fulfillment/processing/OrderIntakeService.java:19-32 -->
 
 A refused command writes nothing — the command and its save share one transaction — so a retry after the cause is gone starts
 from the state before the refusal, not from a half-applied one.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:25, services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentService.java:21 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:17-19, services/fulfillment/src/main/java/shop/fulfillment/processing/AssignmentService.java:9 -->

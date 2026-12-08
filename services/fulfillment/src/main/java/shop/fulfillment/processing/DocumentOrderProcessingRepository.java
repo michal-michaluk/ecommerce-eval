@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Year;
@@ -24,21 +25,6 @@ import shop.fulfillment.kernel.IssueId;
 import shop.fulfillment.kernel.OrderProcessingId;
 import shop.fulfillment.kernel.ParcelId;
 
-/**
- * The {@link OrderProcessingRepository} document-snapshot adapter: one JSONB row per processing holding the aggregate's own
- * snapshot, plus the two columns a query reads without opening the document.
- *
- * <p>{@code @Version} turns a lost update into a failure instead of a silent overwrite, which is what makes the claim of
- * element 07 atomic: two employees racing for one order cannot both write {@code assignee} (RULE-6).
- *
- * <p>The adapter drains the aggregate's event buffer before writing, so a failed write cannot publish a fact twice, and
- * publishes every event once after the row is written ({@code persistence.drain-events},
- * {@code persistence.publish-after-write}). Publication happens inside the caller's transaction: the one listener — the orders
- * projection — joins it, so a claim that rolls back leaves no row behind and a claim that commits leaves exactly one.
- *
- * <p>The aggregate snapshot itself is not published: it is package-private, has no subscriber in this phase and no consumer
- * outside the slice, and the list of element 15 is fed by the events (recorded in {@code docs/phase-1-decisions.md}).
- */
 @Primary
 @Repository
 class DocumentOrderProcessingRepository implements OrderProcessingRepository {
@@ -84,23 +70,22 @@ class DocumentOrderProcessingRepository implements OrderProcessingRepository {
     }
 
     @Override
+    @Transactional
     public void save(OrderFulfillmentProcess processing) {
         List<DomainEvent> emitted = eventsEmittedFrom(processing);
-        processings.save(stored(processing.toSnapshot()));
+        OrderProcessing snapshot = processing.toSnapshot();
+        if (write(snapshot)) {
+            publisher.publishEvent(snapshot);
+        }
         emitted.forEach(event -> publisher.publishEvent(event));
     }
 
-    /** Copies the aggregate's buffer and clears it before the write, so a failed save cannot publish a fact twice. */
     static List<DomainEvent> eventsEmittedFrom(OrderFulfillmentProcess processing) {
         List<DomainEvent> emitted = List.copyOf(processing.events);
         processing.events.clear();
         return emitted;
     }
 
-    /**
-     * The aggregate rebuilt from its snapshot: the constructor is the all-args one on purpose, and every list is rehydrated
-     * as a mutable one so a loaded aggregate behaves exactly like a freshly started one.
-     */
     private static OrderFulfillmentProcess rehydrate(OrderProcessingEntity entity) {
         OrderProcessing snapshot = entity.snapshot();
         return new OrderFulfillmentProcess(snapshot.processingId(), new ArrayList<>(), snapshot.order(),
@@ -108,10 +93,12 @@ class DocumentOrderProcessingRepository implements OrderProcessingRepository {
                 snapshot.heldState(), new ArrayList<>(snapshot.issues()));
     }
 
-    private OrderProcessingEntity stored(OrderProcessing snapshot) {
-        return processings.findById(snapshot.processingId().value())
-                .orElseGet(() -> new OrderProcessingEntity(snapshot.processingId().value()))
-                .setSnapshot(snapshot);
+    private boolean write(OrderProcessing snapshot) {
+        Optional<OrderProcessingEntity> stored = processings.findById(snapshot.processingId().value());
+        boolean changed = stored.map(row -> !snapshot.equals(row.snapshot())).orElse(true);
+        processings.save(stored.orElseGet(() -> new OrderProcessingEntity(snapshot.processingId().value()))
+                .setSnapshot(snapshot));
+        return changed;
     }
 
     interface Processings extends JpaRepository<OrderProcessingEntity, String> {

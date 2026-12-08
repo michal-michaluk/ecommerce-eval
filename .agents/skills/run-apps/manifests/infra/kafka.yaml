@@ -12,6 +12,9 @@ spec:
     - name: client
       port: 9092
       targetPort: 9092
+    - name: external
+      port: 29092
+      targetPort: 29092
     - name: controller
       port: 9093
       targetPort: 9093
@@ -68,15 +71,19 @@ spec:
               value: "1"
             - name: KAFKA_CONTROLLER_QUORUM_VOTERS
               value: "1@localhost:9093"
+            # EXTERNAL is the host listener: `prove` runs on the machine, not in the cluster, and a
+            # client cannot be used through a port-forward alone — it bootstraps on the forwarded
+            # port and then dials whatever the broker advertises, which for PLAINTEXT is the
+            # in-cluster name. This listener advertises a loopback address instead.
             - name: KAFKA_LISTENERS
-              value: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+              value: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:29092
             # The single advertised listener the apps' bootstrap expect. Fully qualified, because a
             # broker's metadata is also read by a pod in another namespace (`fulfillment`), where the
             # bare Service name does not resolve.
             - name: KAFKA_ADVERTISED_LISTENERS
-              value: PLAINTEXT://catalog-kafka.catalog.svc.cluster.local:9092
+              value: PLAINTEXT://catalog-kafka.catalog.svc.cluster.local:9092,EXTERNAL://127.0.0.1:19092
             - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
-              value: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+              value: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
             - name: KAFKA_CONTROLLER_LISTENER_NAMES
               value: CONTROLLER
             - name: KAFKA_INTER_BROKER_LISTENER_NAME
@@ -95,17 +102,15 @@ spec:
                 - localhost:9092
             initialDelaySeconds: 15
             periodSeconds: 10
-            timeoutSeconds: 10
+            timeoutSeconds: 30
             failureThreshold: 30
           livenessProbe:
-            exec:
-              command:
-                - /opt/kafka/bin/kafka-broker-api-versions.sh
-                - --bootstrap-server
-                - localhost:9092
-            initialDelaySeconds: 60
+            tcpSocket:
+              port: 9092
+            initialDelaySeconds: 90
             periodSeconds: 30
-            timeoutSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             requests:
               memory: "384Mi"

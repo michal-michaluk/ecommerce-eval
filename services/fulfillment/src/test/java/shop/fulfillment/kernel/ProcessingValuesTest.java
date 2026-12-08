@@ -9,10 +9,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The processing values of element 02: one position per order line whose state never regresses, the issue record whose only
- * mutable fact is the close, and the state machine's two derived edges.
- */
 class ProcessingValuesTest {
 
     @Test

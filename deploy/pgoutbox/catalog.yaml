@@ -1,0 +1,22 @@
+# The catalog database's outbox, published to Kafka from the logical decoding stream.
+#
+# Declared but not deployable: `services/catalog` has no outbox writer on this branch (its
+# `OfferEditor` lives on `feat/catalog-service`), so there is no table to decode and no `offer`
+# topic to fill. deploy/pgoutbox/pgoutbox.sh refuses `up`/`down` for catalog and says so; `build` and
+# `import` are image actions and work for any service.
+database:
+  dsn: __DSN__
+listener:
+  slot: pgoutbox_catalog
+  publication: outbox_pub
+  table: outbox
+publisher:
+  type: kafka
+  address: catalog-kafka.catalog.svc.cluster.local:9092
+  kafka:
+    enableTLS: false
+  nats: {}
+  rabbitmq: {}
+logger:
+  level: info
+  fmt: json

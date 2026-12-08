@@ -22,10 +22,6 @@ import shop.fulfillment.kernel.Registration;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 03: a parcel exists only once a carrier answered a registration, our reference and the carrier's identity never
- * merge, legs move forward only, and an unmapped status is stored without moving anything.
- */
 class ParcelEditorTest {
 
     static final ParcelId PARCEL_ID = ProcessingFixture.PARCEL_ID;

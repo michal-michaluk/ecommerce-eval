@@ -16,18 +16,19 @@
 # the customer's basket (D29). It is the same request prove would send a second later.
 #
 # Why every value travels as `--var`: prove resolves a variable as capture > `--var` > the document's
-# `**vars:**` > `env.<name>.vars`, so the defaults in basket-api.prove.md (base_url :8080, a fixed
-# 2026-11-28/2026-11-30, `override-with---var-*` placeholders) would win over prove.yaml. The document
+# `**vars:**` > `env.<name>.vars`, so the defaults in basket-api.prove.md (base_url :8080, the
+# `override-with---var-*` placeholders) would win over prove.yaml. The document
 # is the spec and is not edited; the environment is supplied from outside it — and `check_tiers` proves
 # on every run that the two tiers still rank that way, so a prove release that flipped the order fails
 # here instead of silently sending the contract to catalog :8080.
 #
-# Two hazards this file cannot remove:
-# - prove 0.1.0 has no file or environment indirection for a variable, so both tokens reach the
-#   process table in argv: `ps` shows them to every local user for the life of the run.
-# - est_from/est_to are derived once, at start. A run that crosses midnight in Europe/Warsaw computes
-#   the next day inside the service and mismatches every deliveryEstimate golden — rerun; it is not a
-#   contract bug.
+# One hazard this file cannot remove: prove 0.1.0 has no file or environment indirection for a
+# variable, so both tokens reach the process table in argv — `ps` shows them to every local user for
+# the life of the run.
+#
+# There is no date variable any more: a date golden states its own instant, `confirm_at=2026-12-02T17:40`,
+# and the service computes the day from the provider's `delivery-time-configuration` (element 07,
+# element 12 RULE-4). The run therefore does not depend on the wall clock, and no runner derives one.
 set -euo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -136,28 +137,16 @@ overridden, _ = decoder.raw_decode(text[index:].lstrip())
 def tiers(document):
     return {entry["name"]: entry["tier"] for entry in document["data"]["files"][0]["vars"]}
 
-names = ("base_url", "customer_token", "service_token", "est_from", "est_to")
+names = ("base_url", "customer_token", "service_token")
 from_document, from_flag = tiers(shadowed), tiers(overridden)
 wrong = [f"{name}: document={from_document.get(name)} --var={from_flag.get(name)}"
          for name in names
          if from_document.get(name) != "markdown" or from_flag.get(name) != "var"]
 print("\n".join(wrong), file=sys.stderr)
 raise SystemExit(1 if wrong else 0)' ||
-        die "prove's variable precedence is not what the harness assumes (expected document=markdown, --var=var for all five; the offenders are listed above) — without --var winning, the run targets the document's 8080"
+        die "prove's variable precedence is not what the harness assumes (expected document=markdown, --var=var for all three; the offenders are listed above) — without --var winning, the run targets the document's 8080"
 }
 
-warsaw_day() {
-    python3 -c 'import sys
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
-
-try:
-    day = datetime.now(ZoneInfo("Europe/Warsaw")).date() + timedelta(days=int(sys.argv[1]))
-except Exception as unavailable:
-    raise SystemExit(f"{type(unavailable).__name__}: {unavailable}")
-print(day.isoformat())' "$1" ||
-        die "cannot derive today+$1 in Europe/Warsaw — python3 needs zoneinfo and host tzdata (element 05 / D43)"
-}
 
 dry_run=0
 forward=()
@@ -229,18 +218,11 @@ customer_token=$(token SHOPPING_CUSTOMER_TOKEN)
 service_token=$(token SHOPPING_SERVICE_TOKEN)
 [[ -n $customer_token && -n $service_token ]] || die "$tokens_env carries an empty shopping token"
 
-# Element 05 / D43: the estimate counts calendar days from the customer's day in Europe/Warsaw —
-# neither UTC nor the host's zone — so the golden's range is derived, never written.
-est_from=$(warsaw_day 2)
-est_to=$(warsaw_day 4)
-
 # Each --var shadows the identically named entry of the document's `**vars:**` block.
 vars=(
     --var "base_url:$base_url"
     --var "customer_token:$customer_token"
     --var "service_token:$service_token"
-    --var "est_from:$est_from"
-    --var "est_to:$est_to"
 )
 
 cd "$here/.."

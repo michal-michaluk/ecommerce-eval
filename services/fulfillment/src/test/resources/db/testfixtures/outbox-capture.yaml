@@ -1,0 +1,44 @@
+databaseChangeLog:
+
+  # The outbox is a write-ahead intent, not storage: the service writes the row and deletes it in the same transaction, so a
+  # test can no longer assert what was published by reading the table — nothing is left in it after commit. This test-only
+  # changelog adds a scratch table and a `BEFORE DELETE` row trigger on `outbox`, which copies the row about to disappear into
+  # `outbox_capture`. Every assertion about a published message reads that table instead.
+  #
+  # It lives in `src/test/resources` and never in `db/changelog`: a production migration must not create a second table the
+  # CDC publication could decode, and `outbox_capture` is not part of the deployed schema.
+  - changeSet:
+      id: test-outbox-capture-table
+      author: michal.michaluk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE IF NOT EXISTS outbox_capture (
+                  id BIGSERIAL PRIMARY KEY,
+                  topic TEXT NOT NULL,
+                  msg_key TEXT NOT NULL,
+                  payload BYTEA
+              );
+
+  - changeSet:
+      id: test-outbox-capture-function
+      author: michal.michaluk
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE OR REPLACE FUNCTION outbox_capture_row() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN
+                  INSERT INTO outbox_capture (topic, msg_key, payload) VALUES (OLD.topic, OLD.msg_key, OLD.payload);
+                  RETURN OLD;
+              END
+              $$;
+
+  - changeSet:
+      id: test-outbox-capture-trigger
+      author: michal.michaluk
+      changes:
+        - sql:
+            sql: |
+              CREATE OR REPLACE TRIGGER outbox_capture BEFORE DELETE ON outbox
+                  FOR EACH ROW EXECUTE FUNCTION outbox_capture_row();

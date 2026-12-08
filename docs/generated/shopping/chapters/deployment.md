@@ -25,7 +25,7 @@ the process runs as a non-root user, privilege escalation is disabled, all capab
 and an empty `tmp` volume is the only writable path. The base manifest declares those settings and
 both overlays repeat them, so a strategic-merge patch is read by a scanner as the pod it merges into.
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:165, services/shopping/k8s/overlays/dev/deployment-patch.yaml:16, services/shopping/k8s/overlays/dev/deployment-patch.yaml:30, services/shopping/k8s/overlays/k3d/deployment-patch.yaml:18 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:145, services/shopping/k8s/overlays/dev/deployment-patch.yaml:16, services/shopping/k8s/overlays/dev/deployment-patch.yaml:30, services/shopping/k8s/overlays/k3d/deployment-patch.yaml:18 -->
 
 | Resource | Request | Limit |
 |---|---|---|
@@ -41,9 +41,9 @@ its own and therefore leaves the base values in place.
 
 ### 2.1 Environment variables and where they come from
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:165 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:24, services/shopping/k8s/base/deployment.yaml:145 -->
 
-The container declares 17 environment variables: the settings come from the
+The container declares 13 environment variables: the settings come from the
 ConfigMap, the credentials from Secrets shopping-fulfilment and shopping-db, and
 1 literal value — the path of the mounted seed, which
 is how the offer fixture reaches the process.
@@ -55,10 +55,6 @@ is how the offer fixture reaches the process.
 | `SHOPPING_BASKET_CURRENCY` | ConfigMap | `shopping` | key `SHOPPING_BASKET_CURRENCY` |
 | `SHOPPING_BASKET_DELIVERY_RATE` | ConfigMap | `shopping` | key `basket-delivery-rate` |
 | `SHOPPING_BASKET_DELIVERY_FREE_WHEN_SMART` | ConfigMap | `shopping` | key `basket-delivery-free-when-smart` |
-| `SHOPPING_BASKET_ESTIMATE_FROM` | ConfigMap | `shopping` | key `basket-estimate-default-days-from` |
-| `SHOPPING_BASKET_ESTIMATE_TO` | ConfigMap | `shopping` | key `basket-estimate-default-days-to` |
-| `SHOPPING_BASKET_ESTIMATE_ZONE` | ConfigMap | `shopping` | key `basket-estimate-zone` |
-| `SHOPPING_BASKET_ESTIMATE_FALLBACK` | ConfigMap | `shopping` | key `basket-estimate-fallback` |
 | `SPRING_CONFIG_ADDITIONAL_LOCATION` | literal | — | `file:/etc/shopping/offer-fixture.yaml` |
 | `SHOPPING_CHECKOUT_FULFILMENT_BASE_URL` | ConfigMap | `shopping` | key `fulfilment-base-url` |
 | `SHOPPING_CHECKOUT_FULFILMENT_TOKEN_URI` | ConfigMap | `shopping` | key `fulfilment-auth-endpoint` |
@@ -71,17 +67,17 @@ is how the offer fixture reaches the process.
 : Environment variables of the container, with the object each one is read from.
 
 
-The base ConfigMap declares the keys `JWT_ISSUER_URI`, `SHOPPING_BASKET_CURRENCY`, `basket-delivery-free-when-smart`, `basket-delivery-rate`, `basket-estimate-default-days-from`, `basket-estimate-default-days-to`, `basket-estimate-fallback`, `basket-estimate-zone`, `fulfilment-auth-endpoint`, `fulfilment-base-url`, `fulfilment-client-id`, `offer-fixture.yaml`, `spring-profile-active`. Every key the container
+The base ConfigMap declares the keys `JWT_ISSUER_URI`, `SHOPPING_BASKET_CURRENCY`, `basket-delivery-free-when-smart`, `basket-delivery-rate`, `fulfilment-auth-endpoint`, `fulfilment-base-url`, `fulfilment-client-id`, `offer-fixture.yaml`, `spring-profile-active`. Every key the container
 reads through a `configMapKeyRef` is one of them; the key that holds a document rather than a value,
 `offer-fixture.yaml`, is not an environment variable at all — it is mounted as a file and named by
 `SPRING_CONFIG_ADDITIONAL_LOCATION` instead. A key added to the ConfigMap without a matching reference
 in the Deployment is dead, and a reference to a key the ConfigMap does not carry stops the pod at
 admission.
-<!-- evidence: services/shopping/k8s/base/configmap.yaml:37, services/shopping/k8s/base/configmap.yaml:38, services/shopping/k8s/base/configmap.yaml:40, services/shopping/k8s/base/configmap.yaml:39, services/shopping/k8s/base/configmap.yaml:41, services/shopping/k8s/base/configmap.yaml:42, services/shopping/k8s/base/configmap.yaml:44, services/shopping/k8s/base/configmap.yaml:43, services/shopping/k8s/base/configmap.yaml:54, services/shopping/k8s/base/configmap.yaml:53, services/shopping/k8s/base/configmap.yaml:55, services/shopping/k8s/base/configmap.yaml:56, services/shopping/k8s/base/configmap.yaml:36 -->
+<!-- evidence: services/shopping/k8s/base/configmap.yaml:38, services/shopping/k8s/base/configmap.yaml:39, services/shopping/k8s/base/configmap.yaml:41, services/shopping/k8s/base/configmap.yaml:40, services/shopping/k8s/base/configmap.yaml:51, services/shopping/k8s/base/configmap.yaml:50, services/shopping/k8s/base/configmap.yaml:52, services/shopping/k8s/base/configmap.yaml:53, services/shopping/k8s/base/configmap.yaml:37 -->
 
 ### 2.2 Probes
 
-<!-- evidence: services/shopping/k8s/base/deployment.yaml:151, services/shopping/k8s/base/deployment.yaml:158, services/shopping/k8s/base/deployment.yaml:144 -->
+<!-- evidence: services/shopping/k8s/base/deployment.yaml:131, services/shopping/k8s/base/deployment.yaml:138, services/shopping/k8s/base/deployment.yaml:124 -->
 
 | Probe | Declared by | Path | Port | Initial delay | Period | Timeout | Failure threshold |
 |---|---|---|---|---|---|---|---|

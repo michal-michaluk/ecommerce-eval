@@ -10,13 +10,6 @@ import shop.fulfillment.kernel.IssueId;
 import shop.fulfillment.kernel.OrderProcessingId;
 import shop.fulfillment.kernel.ParcelId;
 
-/**
- * The {@link OrderProcessingRepository} port backed by a map: the same find-or-create lifecycle the adapter has, without a
- * database, so a service test asserts the use case and not the storage.
- *
- * <p>It mirrors the two facts a test needs to see — what was stored and how many writes the use case made — and it drains
- * nothing: the aggregate keeps its event buffer, so a test can read the events the use case emitted.
- */
 class FakeOrderProcessingRepository implements OrderProcessingRepository {
 
     final Map<String, OrderFulfillmentProcess> processings = new LinkedHashMap<>();

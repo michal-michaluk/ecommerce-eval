@@ -2,7 +2,7 @@
 
 Four callers reach this API, each with one OAuth2 scope, and the scope is the whole authorisation model: no role inside the
 service grants anything, three framework paths are public, and every route no rule names is denied.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:54, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:71, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:73 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:46, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:62, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:64 -->
 
 ### 1.1 Who calls
 
@@ -14,7 +14,7 @@ service grants anything, three framework paths are public, and every route no ru
 | customer surface | `fulfillment-customer` | reads one processing's customer state: the state, the parcel and its legs, never the assignee and never the issue |
 
 The per-route matrix is §4; §2.3 states what the chain checks and what it does not.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:75, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:76, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:109, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:117, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:11 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:66, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:67, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:91, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:99, services/fulfillment/src/main/java/shop/fulfillment/customer/CustomerStateController.java:11 -->
 
 The handover answers `201` with the processing it opened and `200` with `duplicate: true` when the same order is delivered
 again; the two answers are the whole of §3.3's idempotency rule for the handover.
@@ -22,7 +22,7 @@ again; the two answers are the whole of §3.3's idempotency rule for the handove
 
 `GET /processing/{processingId}` and `POST /processing/{processingId}/hold/resume` are the two routes two scopes share: the
 resolver has to see what is held before he lifts the hold, and no other scope is granted either route.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:95, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:119, services/fulfillment/docs/security-decisions.md:30 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:84, services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:101, services/fulfillment/docs/security-decisions.md:30 -->
 
 ### 1.2 What this guide covers
 
@@ -46,7 +46,7 @@ PostgreSQL database. The wire specification behind those requests is element 11.
 The goods issue note (WZ) is not part of the delivered system. No handler serves `GET …/documents/goods-issue-note`; the
 chain's final `denyAll()` answers it — `401` without a token, `403` with any token — because no invoicing contract exists
 to supply its amounts or its receiver party.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:54, services/fulfillment/docs/security-decisions.md:37, docs/specs/fulfillment/spec.md:89, docs/decisions/operator-input.md:10 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/AppConfiguration.java:46, services/fulfillment/docs/security-decisions.md:37, docs/specs/fulfillment/spec.md:89, docs/decisions/operator-input.md:10 -->
 
 No money is on this wire. No JSON payload carries an amount, a price, a currency or a total; the two document routes answer
 `application/pdf`, and the price of anything is the invoicing boundary's.
@@ -54,7 +54,7 @@ No money is on this wire. No JSON payload carries an amount, a price, a currency
 
 The resolver reads the issue dashboard and lifts a hold; he cannot resolve, close, dismiss or acknowledge an issue, because
 no source names such a command. Closing an issue is a fact of `POST …/hold/resume` alone.
-<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:14, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:120 -->
+<!-- evidence: services/fulfillment/src/main/java/shop/fulfillment/issues/IssueDashboardController.java:14, services/fulfillment/src/main/java/shop/fulfillment/processing/ProcessingService.java:64 -->
 
 An assignment is never released. No route releases one and no scope is granted one; whether a resolver may release, and what
 a picked position becomes afterwards, stays open in element 11.

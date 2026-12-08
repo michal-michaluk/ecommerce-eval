@@ -98,12 +98,12 @@
       }
     ],
     "evidence": [
-      "services/fulfillment/build.gradle:226",
-      "services/fulfillment/build.gradle:228",
-      "services/fulfillment/build.gradle:232",
-      "services/fulfillment/build.gradle:243",
-      "services/fulfillment/build.gradle:244",
-      "services/fulfillment/build.gradle:245",
+      "services/fulfillment/build.gradle:236",
+      "services/fulfillment/build.gradle:238",
+      "services/fulfillment/build.gradle:242",
+      "services/fulfillment/build.gradle:253",
+      "services/fulfillment/build.gradle:254",
+      "services/fulfillment/build.gradle:255",
       "services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:32",
       "services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:34",
       "services/fulfillment/k8s/overlays/k3d/deployment-patch.yaml:36",
@@ -117,14 +117,14 @@
     "image_environment": [
       {
         "evidence": [
-          "services/fulfillment/build.gradle:247"
+          "services/fulfillment/build.gradle:257"
         ],
         "name": "SPRING_OUTPUT_ANSI_ENABLED",
         "value": "never"
       },
       {
         "evidence": [
-          "services/fulfillment/build.gradle:248"
+          "services/fulfillment/build.gradle:258"
         ],
         "name": "JAVA_TOOL_OPTIONS",
         "value": "-javaagent:/app/opentelemetry-javaagent.jar"

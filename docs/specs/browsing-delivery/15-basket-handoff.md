@@ -18,8 +18,9 @@ basket slice already serves.
 
 `PATCH` needs a `basketId`, and a customer's basket is created on demand by `GET /baskets`
 (`BasketService.java:79-84`). So the first add from a cold page is **two calls**: `GET /baskets`, then
-`PATCH`. The element states this rather than hiding it; whether the offer route may create the basket
-implicitly is a decision for `plan`, not a rule of this spec.
+`PATCH`. The element states this rather than hiding it; the offer route **never creates a basket
+implicitly** (D28) — one route, one meaning, and the basket's own D29 auto-create stays the only place a
+basket comes into being.
 
 ## Rules
 

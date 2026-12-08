@@ -13,12 +13,6 @@ import java.util.stream.StreamSupport;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Element 07's customer identity as the service's own realm document declares it: the scope reaches
- * the token, the clients grant it and withhold it, and the two users the cluster mints from exist.
- * No Spring context and no container — this test guards the document, {@link CustomerIdentityTokenTest}
- * exercises it against a real Keycloak.
- */
 class CustomerIdentityTest {
 
     private static final JsonNode REALM = realmDocument();

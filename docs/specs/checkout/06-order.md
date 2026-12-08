@@ -107,7 +107,7 @@ Deliberately **not mapped**, and why — nothing the checkout holds is left unac
 - **Process identity, not document content:** `checkoutId`, `basketId`, `revision`, `contentDigest`, `customerId` (basket D41 keeps `checkoutId` off the wire; `customerId` is who is billed, and the order bills `invoicing`).
 - **Money (RULE-5, fulfilment `spec.md` D5):** `currency`, `currentPrice`, `discount`, `lineTotal`, `handoverTotals.*`, `repricedTotals.*`, `difference.*`, `delivery.price`.
 - **Process state (RULE-2):** `state`, `receivedAt`, `repricedAt`, `basketArchived` — a document created once has no state to carry.
-- **Facts the order does not need:** `selection[].seller` (RULE-12); `selection[].availability` — it decided that a row could cross and is re-read by element 14 for the order's identity, so a shipped copy would be a second truth about orderability; `deliveryEstimate` (it is *when*, not *what*, and fulfilment's first customer-facing state comes from its own processing).
+- **Facts the order does not need:** `selection[].seller` (RULE-12); `selection[].availability` — it decided that a row could cross and is re-read by element 14 for the order's identity, so a shipped copy would be a second truth about orderability; `deliveryEstimates` (they are *when*, not *what*, and fulfilment's first customer-facing state comes from its own processing).
 - **Recipient fields fulfilment has no place for:** `recipient.phone`, `recipient.invoice` (the flag decides `buyerName`/`nip`, element 05 RULE-4; `Delivery`, `DeliveryLocation` and `Invoicing` carry no receiver phone and no flag).
 - **The confirmation beyond its method:** `paymentConfirmation.id` and `paymentConfirmation.amount` (RULE-5, element 07 RULE-2).
 

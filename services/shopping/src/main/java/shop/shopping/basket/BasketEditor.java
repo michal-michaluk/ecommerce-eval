@@ -19,19 +19,6 @@ import shop.shopping.money.Money;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Totals;
 
-/**
- * The customer's basket as the only object allowed to change it (element 02): an editor aggregate, always editable, with no
- * freeze step and no reservation.
- *
- * <p>Every command answers one business operation and every refusal is {@link ShoppingException}: a repeated add merges the
- * quantity and selects the row (RULE-4, D19), a quantity is at least one (RULE-3), an {@code unavailable} row keeps its
- * last-known snapshot and only its quantity is frozen (RULE-5, RULE-8, D19), a selection never exceeds the basket (RULE-9)
- * and produces no fact (RULE-10), and a handover neither clears nor locks anything (HAND-6). Availability is data the item
- * carries — this aggregate never decides it (element 06).
- *
- * <p>Nothing here reserves stock (RULE-2), reads a clock, publishes, or asks anybody anything: the caller passes the instant
- * a handover is composed at, and the repository drains the event buffer and publishes it.
- */
 @AllArgsConstructor
 class BasketEditor {
 
@@ -46,15 +33,6 @@ class BasketEditor {
     private long revision;
     private LastHandover lastHandover;
 
-    /**
-     * Opens the basket a customer always has: active, empty, in the one currency it will hold, at revision zero and with no
-     * handover recorded yet (RULE-1, D42).
-     *
-     * @param basketId   the identity minted for this basket
-     * @param customerId the customer whose basket it is
-     * @param currency   the one currency the basket holds
-     * @return an empty active basket
-     */
     static BasketEditor openBasketFor(BasketId basketId, CustomerId customerId, String currency) {
         Objects.requireNonNull(basketId, "basketId");
         Objects.requireNonNull(customerId, "customerId");
@@ -62,14 +40,6 @@ class BasketEditor {
                 new ArrayList<>(), BasketState.active, 0, null);
     }
 
-    /**
-     * Adds an offer, or merges into the row that already stands for it (D19).
-     *
-     * <p>A row that is already there keeps its seller, its availability and its last-known snapshot: a repeated add
-     * contributes a quantity and selects the row, while refreshing an observation is element 06's command, not this one.
-     *
-     * @param item the offer as it was read — quantity, seller, availability and last-known snapshot
-     */
     void addToBasket(BasketItem item) {
         Objects.requireNonNull(item, "item");
         ensureBasketIsActive();
@@ -79,12 +49,6 @@ class BasketEditor {
         events.add(new DomainEvent.AddedToBasket(basketId, added.offerId(), added.quantity()));
     }
 
-    /**
-     * Replaces one row's quantity — refused on an {@code unavailable} row and allowed on an {@code outOfStock} one (D19).
-     *
-     * @param offerId  the row to change
-     * @param quantity the absolute quantity the client wants, never a relative change (element 07, F16)
-     */
     void changeQuantity(String offerId, int quantity) {
         Objects.requireNonNull(offerId, "offerId");
         ensureBasketIsActive();
@@ -94,11 +58,6 @@ class BasketEditor {
         replaceQuantity(stored, quantity);
     }
 
-    /**
-     * Removes one row. An emptied basket stays active with no items (element 02 §Behaviour).
-     *
-     * @param offerId the row to remove
-     */
     void removeItem(String offerId) {
         Objects.requireNonNull(offerId, "offerId");
         ensureBasketIsActive();
@@ -106,29 +65,16 @@ class BasketEditor {
         removeMatching(item -> item.offerId().equals(offerId));
     }
 
-    /** Removes every selected row — the bulk action of the screen (D18). */
     void removeSelectedItems() {
         ensureBasketIsActive();
         removeMatching(BasketItem::selected);
     }
 
-    /** Removes every row, leaving an empty active basket (D18, Q27). */
     void removeEverything() {
         ensureBasketIsActive();
         removeMatching(item -> true);
     }
 
-    /**
-     * Selects or deselects the rows one scope names — the only command that changes state without a fact, because selection
-     * is state and not history (RULE-10).
-     *
-     * <p>A scope that names one offer the basket does not hold is refused exactly as a quantity change is: element 07's
-     * {@code 404} row covers an unknown offer on either command. A shipment or the whole basket that currently holds nothing
-     * is a no-op instead, because the basket is still a valid, empty one (RULE-9).
-     *
-     * @param selection which rows the command covers
-     * @param selected  switch them on or off
-     */
     void select(BasketSelection selection, boolean selected) {
         Objects.requireNonNull(selection, "selection");
         ensureBasketIsActive();
@@ -140,23 +86,6 @@ class BasketEditor {
         }
     }
 
-    /**
-     * Composes what crosses to checkout: the selected rows, the revision they are handed over at, and the identity that makes
-     * a repeat of the same content the same handover (HAND-1…HAND-4, D41).
-     *
-     * <p>The basket is neither cleared nor locked (HAND-6): only {@code revision} and {@code lastHandover} move, and only when
-     * the content differs from the handover already recorded.
-     *
-     * <p>The totals arrive from the caller because they are a policy over configuration this aggregate may not hold — and they
-     * are data here in the strictest sense: nothing is computed from them, they are handed straight to
-     * {@link Handover#contentDigestOf} so that the identity covers what a client sees. The delivery estimate is deliberately not
-     * here: it is clock-derived, and an identity that moved at midnight would make every handover of an untouched basket a new
-     * one (D64).
-     *
-     * @param now    the instant the handover is composed at
-     * @param totals what the selection is worth, as element 04 computed it
-     * @return the rows that cross, the identity of this content and whether it had already crossed
-     */
     HandoverDraft handOver(Instant now, Totals totals) {
         Objects.requireNonNull(now, "now");
         Objects.requireNonNull(totals, "totals");
@@ -171,25 +100,6 @@ class BasketEditor {
         return new HandoverDraft(selection, repeated ? lastHandover : recordHandover(digest, now), repeated);
     }
 
-    /**
-     * Applies one offer observation to the row that already stands for it — element 10's command, in process (D39).
-     *
-     * <p>It never creates a row: an offer the basket does not hold is ignored, because a row exists only because the customer
-     * put it there (EVT-2). The row decides the rest — availability again through element 06, the snapshot replaced when the
-     * observation carries one, and an observation older than the row's own read discarded (EVT-3, DoD21) — so applying the
-     * same observation twice leaves the document as it was (EVT-4, DoD20). A terminal basket is left alone: its content
-     * crossed to checkout already (D31), and the flow must not grow with the number of baskets nobody is shopping in (EVT-5).
-     *
-     * <p>No fact is recorded, because element 02's event set is closed and availability is derived state, like selection: it
-     * is what a row is worth now, not something that happened to the customer's basket (RULE-10). {@code revision} moves only
-     * when what a row says changes — quantity, selection, seller, availability, title, picture or price. A newer read of
-     * unchanged content is stored (the next older answer must be discarded, EVT-3) but is freshness, not a mutation, so it
-     * consumes no revision: once the pull path applies observations on every render, a version that moved on each render would
-     * churn the handover identity for nothing (D35).
-     *
-     * @param command the observation, already mapped from the port's read record
-     * @return whether the document changed, so the caller writes only then
-     */
     boolean applyObservation(OfferObservationCommand command) {
         Objects.requireNonNull(command, "command");
         if (state != BasketState.active) {
@@ -200,16 +110,6 @@ class BasketEditor {
                 .orElse(false);
     }
 
-    /**
-     * Closes the basket — the terminal state an accepted order leaves behind (element 03 RULE-11, D23).
-     *
-     * <p>Archiving is the one command that does not refuse a terminal basket: the order that closes the basket is committed
-     * before this write, so a retry reaches an {@code archived} basket and is answered {@code false} instead of
-     * {@code BASKET_INACTIVE} — the state is the answer, not a refusal (Q-03-2, Q-03-5). No fact is recorded: what happened is
-     * the order, the customer did nothing, and element 02's event vocabulary is what the customer did.
-     *
-     * @return {@code true} when this call archived it, {@code false} when it already was archived
-     */
     boolean archive() {
         if (state != BasketState.active) {
             return false;
@@ -218,11 +118,6 @@ class BasketEditor {
         return true;
     }
 
-    /**
-     * Reads the basket as an immutable snapshot.
-     *
-     * @return the state as the read side stores and serves it
-     */
     Basket toSnapshot() {
         return new Basket(basketId, customerId, currency, state, List.copyOf(items), revision, lastHandover);
     }
@@ -237,19 +132,13 @@ class BasketEditor {
 
     private boolean replaceIfObservedAs(BasketItem stored, OfferObservationCommand command) {
         BasketItem refreshed = stored.applying(command);
-        if (refreshed.saysTheSameAs(stored)) {
-            return rememberRead(refreshed, stored);
-        }
-        items.set(items.indexOf(stored), refreshed);
-        revision++;
-        return true;
-    }
-
-    private boolean rememberRead(BasketItem refreshed, BasketItem stored) {
         if (refreshed.equals(stored)) {
             return false;
         }
         items.set(items.indexOf(stored), refreshed);
+        if (!refreshed.saysTheSameAs(stored)) {
+            revision++;
+        }
         return true;
     }
 

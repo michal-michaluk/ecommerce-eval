@@ -8,10 +8,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static shop.fulfillment.kernel.OrderFixture.PRODUCT_NAME;
 
-/**
- * Element 01's value object: content only, no identity, equality by the canonical hash, and every missing or contradictory
- * component refused in the constructor rather than downstream.
- */
 class OrderTest {
 
     @Test

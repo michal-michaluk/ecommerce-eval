@@ -78,7 +78,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:80"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:65"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -86,7 +86,7 @@
       "chapter": "patch-checkout",
       "consumes": [],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:80",
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:65",
         "services/shopping/src/main/java/shop/shopping/basket/BasketCheckoutController.java:34",
         "services/shopping/src/main/java/shop/shopping/basket/BasketCheckoutController.java:35"
       ],
@@ -121,7 +121,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:76"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:61"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -129,9 +129,9 @@
       "chapter": "get-basket",
       "consumes": [],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:76",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:29",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:30"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:61",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:35",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketController.java:36"
       ],
       "handlers": [
         {
@@ -148,21 +148,23 @@
       "produces": [
         "application/json"
       ],
-      "query_params": [],
+      "query_params": [
+        "confirm_at"
+      ],
       "request_types": [],
       "sources": [
         {
-          "class_line": 23,
-          "line": 29,
+          "class_line": 29,
+          "line": 35,
           "path": "services/shopping/src/main/java/shop/shopping/basket/BasketController.java",
-          "signature_line": 30
+          "signature_line": 36
         }
       ]
     },
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:78"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:63"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -172,9 +174,9 @@
         "application/json"
       ],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:78",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:40",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:42"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:63",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:45",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47"
       ],
       "handlers": [
         {
@@ -192,23 +194,25 @@
       "produces": [
         "application/json"
       ],
-      "query_params": [],
+      "query_params": [
+        "confirm_at"
+      ],
       "request_types": [
         "UpdateQuantity"
       ],
       "sources": [
         {
-          "class_line": 34,
-          "line": 40,
+          "class_line": 39,
+          "line": 45,
           "path": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java",
-          "signature_line": 42
+          "signature_line": 47
         }
       ]
     },
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:77"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:62"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -218,9 +222,9 @@
         "application/json"
       ],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:77",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:47",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:49"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:62",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:53",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:55"
       ],
       "handlers": [
         {
@@ -237,23 +241,25 @@
       "produces": [
         "application/json"
       ],
-      "query_params": [],
+      "query_params": [
+        "confirm_at"
+      ],
       "request_types": [
         "RemoveItems"
       ],
       "sources": [
         {
-          "class_line": 34,
-          "line": 47,
+          "class_line": 39,
+          "line": 53,
           "path": "services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java",
-          "signature_line": 49
+          "signature_line": 55
         }
       ]
     },
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:79"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:64"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -263,9 +269,9 @@
         "application/json"
       ],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:79",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:35",
-        "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:37"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:64",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:40",
+        "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java:42"
       ],
       "handlers": [
         {
@@ -282,23 +288,25 @@
       "produces": [
         "application/json"
       ],
-      "query_params": [],
+      "query_params": [
+        "confirm_at"
+      ],
       "request_types": [
         "SelectItems"
       ],
       "sources": [
         {
-          "class_line": 29,
-          "line": 35,
+          "class_line": 34,
+          "line": 40,
           "path": "services/shopping/src/main/java/shop/shopping/basket/BasketSelectionController.java",
-          "signature_line": 37
+          "signature_line": 42
         }
       ]
     },
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:75"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:60"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -306,7 +314,7 @@
       "chapter": "get-baskets",
       "consumes": [],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:75",
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:60",
         "services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:31",
         "services/shopping/src/main/java/shop/shopping/basket/BasketsController.java:32"
       ],
@@ -337,7 +345,136 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:81"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:57"
+      ],
+      "access_scope": [
+        "Scopes.CUSTOMER"
+      ],
+      "chapter": "get-catalog",
+      "consumes": [],
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:57",
+        "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:36",
+        "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java:37"
+      ],
+      "handlers": [
+        {
+          "name": "category",
+          "return_type": "ResultSetView"
+        }
+      ],
+      "method": "GET",
+      "operation_id": "get-catalog-categoryid",
+      "path": "/catalog/{categoryId}",
+      "path_params": [
+        "categoryId"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "query_params": [
+        "page",
+        "page_size"
+      ],
+      "request_types": [],
+      "sources": [
+        {
+          "class_line": 30,
+          "line": 36,
+          "path": "services/shopping/src/main/java/shop/shopping/browsing/CatalogController.java",
+          "signature_line": 37
+        }
+      ]
+    },
+    {
+      "access": "authenticated",
+      "access_evidence": [
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:59"
+      ],
+      "access_scope": [
+        "Scopes.CUSTOMER"
+      ],
+      "chapter": "get-offer",
+      "consumes": [],
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:59",
+        "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:34",
+        "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:35"
+      ],
+      "handlers": [
+        {
+          "name": "offer",
+          "return_type": "OfferView"
+        }
+      ],
+      "method": "GET",
+      "operation_id": "get-offers-offernumber",
+      "path": "/offers/{offerNumber}",
+      "path_params": [
+        "offerNumber"
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "query_params": [
+        "confirm_at"
+      ],
+      "request_types": [],
+      "sources": [
+        {
+          "class_line": 28,
+          "line": 34,
+          "path": "services/shopping/src/main/java/shop/shopping/browsing/OfferController.java",
+          "signature_line": 35
+        }
+      ]
+    },
+    {
+      "access": "authenticated",
+      "access_evidence": [
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:58"
+      ],
+      "access_scope": [
+        "Scopes.CUSTOMER"
+      ],
+      "chapter": "get-search",
+      "consumes": [],
+      "evidence": [
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:58",
+        "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:30",
+        "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java:31"
+      ],
+      "handlers": [
+        {
+          "name": "search",
+          "return_type": "ResultSetView"
+        }
+      ],
+      "method": "GET",
+      "operation_id": "get-search",
+      "path": "/search",
+      "path_params": [],
+      "produces": [
+        "application/json"
+      ],
+      "query_params": [
+        "page",
+        "page_size"
+      ],
+      "request_types": [],
+      "sources": [
+        {
+          "class_line": 24,
+          "line": 30,
+          "path": "services/shopping/src/main/java/shop/shopping/browsing/SearchController.java",
+          "signature_line": 31
+        }
+      ]
+    },
+    {
+      "access": "authenticated",
+      "access_evidence": [
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:66"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -345,7 +482,7 @@
       "chapter": "get-checkout",
       "consumes": [],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:81",
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:66",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:59",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:60"
       ],
@@ -378,7 +515,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:82"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:67"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -388,7 +525,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:82",
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:67",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:64",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:66"
       ],
@@ -423,7 +560,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:83"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:68"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -433,7 +570,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:83",
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:68",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:71",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:73"
       ],
@@ -468,7 +605,7 @@
     {
       "access": "authenticated",
       "access_evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:84"
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:69"
       ],
       "access_scope": [
         "Scopes.CUSTOMER"
@@ -478,7 +615,7 @@
         "application/json"
       ],
       "evidence": [
-        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:84",
+        "services/shopping/src/main/java/shop/shopping/AppConfiguration.java:69",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:78",
         "services/shopping/src/main/java/shop/shopping/checkout/CheckoutController.java:80"
       ],

@@ -1,7 +1,7 @@
 ## 4 Process maps
 
-One process crosses this service: a customer assembling a basket, handing it over, and confirming it into an
-order. The map below names real route ids, and the two figures show where the service sits and what the
+One process crosses this service: a customer reading the catalogue, assembling a basket, handing it over, and
+confirming it into an order. The map below names real route ids, and the two figures show where the service sits and what the
 process does.
 
 These maps are diagrams, not BPMN. They carry no pools, no gateways and no message hops, and they are not
@@ -11,7 +11,7 @@ conformant to any modelling standard — the shapes are chosen for a reader, not
 
 ### 4.1 Where the service sits
 
-![The shopping service between the customer, the catalogue stand-in, the payment port, the CRM and fulfilment.](generated/shopping/diagrams/context.svg){#fig-business-context}
+![The shopping service between the customer, the simulated catalogue provider, the payment port, the CRM and fulfilment.](generated/shopping/diagrams/context.svg){#fig-business-context}
 
 ### 4.2 The process, end to end
 
@@ -21,7 +21,10 @@ conformant to any modelling standard — the shapes are chosen for a reader, not
 
 | Step | Route | What the customer gets | What can refuse it |
 |---|---|---|---|
-| open the basket | `GET /baskets`, `GET /baskets/{basketId}` | the basket, its totals and its delivery range | `404` for an unknown or foreign basket |
+| read a category | `GET /catalog/{categoryId}` | a page of offers, the total and the facet counts | `404` a page past the end, `401`/`403` without the customer scope |
+| run a query | `GET /search?q=` | the same page, with the facets the query applied | `422` no query text, `404` a combination that matched nothing |
+| open an offer | `GET /offers/{offerNumber}` | the offer and the day it would arrive, in one answer | `404` an offer nobody sells |
+| open the basket | `GET /baskets`, `GET /baskets/{basketId}` | the basket, its totals and one estimate per shipment | `404` for an unknown or foreign basket |
 | add an offer | `PATCH …/items/{offerId}` | the basket after the add, pulled | `404` unknown offer, `503` unreadable offer, `422` currency |
 | change a quantity | `PATCH …/items/{offerId}` | the basket after the change | `422` quantity below one, `422` unavailable row |
 | remove | `PATCH …/items` | the basket after the removal | `404` offer not in the basket |
@@ -33,7 +36,7 @@ conformant to any modelling standard — the shapes are chosen for a reader, not
 | confirm | `POST …/confirmation` | the order: its identity, fulfilment's reference and the amount paid | `409` stale or concurrent, `422` not ready, price changed, payment, `502`/`503` fulfilment |
 | read the page again | `GET /checkouts/{basketId}` | the same order, the same reference — never a second one | nothing: the read always answers |
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:98-167, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:117-177, docs/specs/checkout/11-checkout-http-api.md:12-16 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:59-77, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:68-95, docs/specs/checkout/11-checkout-http-api.md:12-16 -->
 
 ### 4.4 What leaves the service, and what does not
 
@@ -46,4 +49,4 @@ Neither in-process crossing is asynchronous, and the outbound one is not either:
 and no outbox, which is why the customer's own request is what refreshes availability and what carries the
 order.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:4-18, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:272-281, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:15-22, services/shopping/k8s/base/configmap.yaml:9-10 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/CheckoutHandovers.java:3-6, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:151-157, services/shopping/src/main/java/shop/shopping/checkout/OrderIntake.java:6-9, services/shopping/k8s/base/configmap.yaml:9-10 -->

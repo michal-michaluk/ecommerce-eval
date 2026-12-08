@@ -15,10 +15,6 @@ import shop.fulfillment.kernel.ProcessingState;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Element 17's read model: one row per open issue, grouped by the order that holds it, fed by the events and by nothing else —
- * and rows leave only when the resume command closes them (register D8), never from this side.
- */
 @IntegrationTest
 class IssueDashboardProjectionTest {
 

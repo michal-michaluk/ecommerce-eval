@@ -9,7 +9,7 @@ sentence (element 06). One request paints the whole page — no second call for 
 
 ## 1. An offer is answered with its content and its delivery sentence
 
-**HTTP request: GET {{base_url}}/offers/17215270927**
+**HTTP request: GET {{base_url}}/offers/17215270927?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 
 **response:**
@@ -47,7 +47,17 @@ Status: 200
 
 ```json response
 {
+  "identity": {
+    "offer_number": "OUT-0001",
+    "title": "seeded out-of-stock offer",
+    "brand": null,
+    "condition": null,
+    "breadcrumb": []
+  },
+  "variants": { "attributes": [], "selected": [], "offered": null },
+  "price": { "current": "19,99", "prior": null, "badge": null },
   "availability": "outOfStock",
+  "seller": { "name": "seeded seller", "account_type": "company", "recommends": null },
   "eta": { "line_shown": false, "eta_date": null, "reason": "OUT_OF_STOCK" }
 }
 ```
@@ -62,7 +72,7 @@ Authorization: Bearer {{customer_token}}
 Status: 404
 
 ```json response
-{ "code": "OFFER_NOT_FOUND", "offer_number": "00000000000" }
+{ "error": "OFFER_NOT_FOUND", "offerId": "00000000000" }
 ```
 
 ## 4. A caller without the scope is refused before any read

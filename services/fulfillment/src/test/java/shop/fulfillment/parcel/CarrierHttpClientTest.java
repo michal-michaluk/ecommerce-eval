@@ -25,11 +25,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * The carrier adapter against recorded payloads: our reference and the carrier's identity never merge, the label is the
- * document the carrier returns, a collection answers the carrier's handle, and a status we cannot map is kept with its raw
- * payload instead of being invented into a leg.
- */
 class CarrierHttpClientTest {
 
     static final String URL = "http://carrier.test";

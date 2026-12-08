@@ -16,7 +16,7 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D42 | one active basket per customer, enforced by a unique index | a partial index in the schema, not a check in the service |
 | D45 | no Pact contract and no simulator service; the executable scenarios are the contract | a `prove` scenario run by one shell entry point |
 
-<!-- evidence: docs/specs/basket/log.md:108, docs/specs/basket/log.md:109, docs/specs/basket/log.md:112, docs/specs/basket/log.md:115, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:65-83, services/shopping/src/main/resources/db/changelog/0001-basket.yaml:41-47 -->
+<!-- evidence: docs/specs/basket/log.md:108, docs/specs/basket/log.md:109, docs/specs/basket/log.md:112, docs/specs/basket/log.md:115, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:32-35, services/shopping/src/main/resources/db/changelog/0001-basket.yaml:41-47 -->
 
 ### 11.2 Basket contract decisions
 
@@ -28,7 +28,7 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D68 | a foreign basket answers `404`, never `403` | ownership is checked where a missing row is checked |
 | D69 | `OFFER_UNAVAILABLE` names the one refusal element 07 left unnamed | the sixth `422` code |
 
-<!-- evidence: docs/specs/basket/log.md:114, docs/specs/basket/log.md:118, docs/specs/basket/log.md:120, docs/specs/basket/log.md:137, docs/specs/basket/log.md:138, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:91-108 -->
+<!-- evidence: docs/specs/basket/log.md:114, docs/specs/basket/log.md:118, docs/specs/basket/log.md:120, docs/specs/basket/log.md:137, docs/specs/basket/log.md:138, services/shopping/src/main/java/shop/shopping/BasketErrorAdvice.java:43-60 -->
 
 ### 11.3 Basket decisions about prices, availability and the handover
 
@@ -40,7 +40,7 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D51, D64 | the handover digest covers rows and totals, not the clock-derived estimate | a repeated handover of unchanged content keeps its identity across midnight |
 | D72 | the deployed fixture's seed is configuration, and its counters are one process's | `replicas: 1` is load-bearing, not a default |
 
-<!-- evidence: docs/specs/basket/log.md:110, docs/specs/basket/log.md:123, docs/specs/basket/log.md:125, docs/specs/basket/log.md:121, docs/specs/basket/log.md:134, docs/specs/basket/log.md:141, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:34-52, services/shopping/src/main/java/shop/shopping/handover/Handover.java:142-151 -->
+<!-- evidence: docs/specs/basket/log.md:110, docs/specs/basket/log.md:123, docs/specs/basket/log.md:125, docs/specs/basket/log.md:121, docs/specs/basket/log.md:134, docs/specs/basket/log.md:141, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:11-28, services/shopping/src/main/java/shop/shopping/handover/Handover.java:69-74 -->
 
 ### 11.4 Checkout decisions
 
@@ -58,14 +58,14 @@ rationale of this build survives, so the rows that shaped the code are indexed h
 | D45, D46 | the service scope comes from client credentials; faults are configuration | one token client with a cache, and one Spring property per fault instead of an endpoint |
 | D47 | the running catalogue carries exactly two entries | `ALLEGRO_ONE_BOX` and `COURIER`; the two prototype rows never reach `deliveryOptions[]` |
 
-<!-- evidence: docs/specs/checkout/log.md:26-28, docs/specs/checkout/log.md:41-43, docs/specs/checkout/log.md:47-50, docs/specs/checkout/log.md:57-58, docs/specs/checkout/log.md:70-74, docs/specs/checkout/log.md:75, docs/specs/checkout/log.md:91-92, services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-23 -->
+<!-- evidence: docs/specs/checkout/log.md:26-28, docs/specs/checkout/log.md:41-43, docs/specs/checkout/log.md:47-50, docs/specs/checkout/log.md:57-58, docs/specs/checkout/log.md:70-74, docs/specs/checkout/log.md:75, docs/specs/checkout/log.md:91-92, services/shopping/src/main/resources/application.yml:49-99, services/shopping/src/main/java/shop/shopping/checkout/CheckoutConfiguration.java:14-16 -->
 
 The checkout register is longer than the code it governs, and one row is worth naming because it is a
 carve-out rather than a rule: D38's split has a fourth case in the code — a fulfilment `401`/`403` is our
 credential, not the customer's data, so it keeps the checkout `confirmed` like a `5xx` and the retry is the
 only repair.
 
-<!-- evidence: docs/specs/checkout/log.md:58, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:49-52 -->
+<!-- evidence: docs/specs/checkout/log.md:58, services/shopping/src/main/java/shop/shopping/checkout/FulfilmentOrderIntakeClient.java:115-139 -->
 
 ### 11.5 Decisions taken while building, after the registers were written
 
@@ -82,13 +82,13 @@ specification, and all four are recorded in the registers so a reader does not h
 - The checkout's prefill made the contract run stateful, so the runner deletes the ordering customer's
   `last_recipient` row before it starts; step 6's `"recipient": null` golden is untouched (D55).
 
-<!-- evidence: docs/specs/basket/log.md:141, docs/specs/basket/prove-of-done.md:14-16, docs/specs/checkout/log.md:74, services/shopping/k8s/overlays/k3d/faults/README.md:24-29, docs/specs/checkout/log.md:91 -->
+<!-- evidence: docs/specs/basket/log.md:141, docs/specs/basket/prove-of-done.md:14-16, docs/specs/checkout/log.md:74, services/shopping/k8s/overlays/k3d/faults/README.md:25-30, docs/specs/checkout/log.md:91 -->
 
 ### 11.6 What the registers cannot answer
 
 The registers record decisions, not measurements. No row states a latency, a volume or a conversion
-figure, and both specifications say so in their own words when they introduce their value hypotheses. A
+figure, and all three specifications say so in their own words when they introduce their value hypotheses. A
 reader looking for "how fast" or "how many" will not find it here, and chapter 13 records the absence as a
 gap rather than estimating one.
 
-<!-- evidence: docs/specs/basket/index.md:8, docs/specs/checkout/index.md:8, docs/specs/checkout/index.md:203 -->
+<!-- evidence: docs/specs/basket/index.md:8, docs/specs/checkout/index.md:8, docs/specs/checkout/index.md:203, docs/specs/browsing-delivery/spec.md:321-324 -->

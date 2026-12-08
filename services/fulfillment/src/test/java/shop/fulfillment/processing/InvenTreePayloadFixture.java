@@ -11,10 +11,6 @@ import shop.fulfillment.kernel.LocationCode;
 
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * The vendor payloads this adapter is asserted against, recorded rather than fetched: one page of stock items, one page of
- * locations, a page ordered by the last update, and a burst that does not fit in one page.
- */
 public class InvenTreePayloadFixture {
 
     public static final String URL = "http://inventree.test";

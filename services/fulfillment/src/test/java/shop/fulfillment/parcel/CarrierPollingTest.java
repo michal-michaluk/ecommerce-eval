@@ -17,11 +17,6 @@ import shop.fulfillment.kernel.ProcessingFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 14's status read as one job: every leg the carrier reports is applied forward only, the same leg applied twice
- * changes nothing, a status we cannot map moves nothing and is kept with its payload, and a deployment without a carrier polls
- * nobody.
- */
 class CarrierPollingTest {
 
     static final ParcelId PARCEL_ID = new ParcelId("PCL-2026-0001");

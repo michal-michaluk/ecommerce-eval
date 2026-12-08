@@ -18,7 +18,7 @@ quantile: p50
 cap: none
 weekend_days: ["SAT", "SUN"]
 holidays: ["2026-11-11", "2026-12-24", "2026-12-25", "2026-12-26"]
-default_lane: { carrier: DPD, service: standard }
+default_lane: { carrier: DPD, service: smart }
 default_delivery_zone: PL-domestic
 cutoffs:
   - { warehouse: WAW-1, carrier: DPD, service: standard, time: "17:50" }

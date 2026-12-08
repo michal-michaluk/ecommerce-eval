@@ -7,10 +7,6 @@ import java.util.Optional;
 import shop.fulfillment.kernel.ReservationId;
 import shop.fulfillment.kernel.StockCursor;
 
-/**
- * The two pieces of state the warehouse boundary owns, backed by maps: the reservation correlation (element 13 S1) and the
- * stock-change watermark. A unit test asserts the translation without a database.
- */
 class FakeWarehouseState implements WarehouseReservationRepository, StockCursorRepository {
 
     final Map<String, WarehouseReservation> reservations = new LinkedHashMap<>();

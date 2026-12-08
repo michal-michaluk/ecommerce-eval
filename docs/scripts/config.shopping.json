@@ -47,7 +47,10 @@
       "GET /checkouts/{basketId}": "get-checkout",
       "PATCH /checkouts/{basketId}/delivery": "patch-delivery",
       "PATCH /checkouts/{basketId}/recipient": "patch-recipient",
-      "POST /checkouts/{basketId}/confirmation": "post-confirmation"
+      "POST /checkouts/{basketId}/confirmation": "post-confirmation",
+      "GET /catalog/{categoryId}": "get-catalog",
+      "GET /search": "get-search",
+      "GET /offers/{offerNumber}": "get-offer"
     }
   },
   "expected_counts": {
@@ -57,7 +60,7 @@
     "payload_examples": 0,
     "request_response_blocks": 3,
     "domain_events": 4,
-    "business_operations": 10
+    "business_operations": 13
   },
   "documents": [
     {

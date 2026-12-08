@@ -7,10 +7,6 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The components of element 01: exact one location kind, an address that has all four parts, and the two opaque method
- * codes this context never enumerates.
- */
 class OrderComponentsTest {
 
     @Test

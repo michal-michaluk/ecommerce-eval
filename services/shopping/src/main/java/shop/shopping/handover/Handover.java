@@ -9,43 +9,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-import shop.shopping.delivery.Estimate;
 import shop.shopping.error.ShoppingException;
 import shop.shopping.money.Money;
 import shop.shopping.money.Totals;
 import shop.shopping.offer.Availability;
 
-/**
- * What the basket hands over to the checkout slice: its identity, the revision the payload was composed at, the selected rows
- * with the prices the basket computed, the four totals of element 04 and the delivery range of element 05 (element 09, D32,
- * D35).
- *
- * <p>It lives in {@code handover/} because both slices read it and no slice type may cross (element 09 §Recommendations 1,
- * {@code structure.concept-package-value-objects-only}). It is a payload, not a lifecycle: a row is only here because the aggregate already
- * refused the handover otherwise (HAND-1), and an unselected row is absent rather than zero-quantity. The basket keeps exactly
- * one derived field of it — its own {@code LastHandover} — so a repeat of an unchanged basket never asks checkout again
- * (HAND-4).
- *
- * <p>The content digest is the handover's identity (D41, HAND-4) and the key a receiver keys a repeat on: it is computed over
- * the concatenation of the payload's own content, so two handovers of the same selection answer the same digest however the
- * basket reached it. Three things are not part of it. The revision and the creation instant are derived from it, and a digest
- * that included them could never be repeated. The delivery estimate is clock-derived — the same untouched basket handed over on
- * either side of a Warsaw midnight answers another range — so including it would make DoD30 and step 19 hold only within one
- * calendar day, while the client never sees the range (D41) and checkout re-prices the handover anyway (D31, HAND-5, D64). What
- * is covered is what a client does see: the rows and the totals, a delivery rate or a discount included.
- *
- * @param handoverId       the handover's identity, which is the basket's (D32)
- * @param basketId         the basket the handover belongs to
- * @param customerId       the customer the basket belongs to, taken from the **aggregate** — the token's subject only
- *                         decides whether this caller may see the basket (D68), never what the payload says
- * @param currency         the one currency the basket holds (element 03 RULE-2)
- * @param revision         the basket revision this handover was composed at (D35)
- * @param createdAt        when the handover was composed
- * @param contentDigest    the identity of the content below, which a repeat is recognised by (D41)
- * @param selection        the rows that cross, one per selected item
- * @param totals           what the customer pays for that selection, as element 04 computed it (HAND-5)
- * @param deliveryEstimate when the shipment arrives — the latest {@code to} across the seller shipments (element 05)
- */
 public record Handover(
         String handoverId,
         String basketId,
@@ -56,14 +24,8 @@ public record Handover(
         String contentDigest,
         List<Line> selection,
         Totals totals,
-        Estimate deliveryEstimate) {
+        List<ShipmentEstimate> deliveryEstimates) {
 
-    /**
-     * The version of the canonical form the digest is computed over. It moved to v2 when the payload gained the availability
-     * reason and narrowed the identities to their wire text, and to v3 when the payload gained every line's total and the four
-     * totals: a digest that stayed at an earlier version would report "same content" for content that changed. What v3 covers
-     * is exactly the rows and the totals — widening it again is a {@code v4} (D51, D64).
-     */
     private static final String CANONICAL_FORM = "basket-handover-v3";
 
     private static final String DIGEST_ALGORITHM = "SHA-256";
@@ -72,19 +34,6 @@ public record Handover(
 
     private static final String ABSENT = "-";
 
-    /**
-     * One selected row as checkout receives it: the identity of the offer, the shipment it belongs to, the quantity, the
-     * availability as element 06 decided it and the prices the basket read — a snapshot, never a claim that the price is
-     * final (HAND-5).
-     *
-     * @param offerId      the offer to order
-     * @param seller       the seller the shipment is grouped by
-     * @param quantity     how many units crossed
-     * @param availability the outcome and its reason, so checkout need not guess
-     * @param currentPrice the offer's current price, one unit
-     * @param discount     the offer's flattened discount of kind {@code discount}
-     * @param lineTotal    {@code currentPrice} at {@code quantity}, which is what the row is worth here
-     */
     public record Line(
             String offerId,
             String seller,
@@ -112,33 +61,11 @@ public record Handover(
         Objects.requireNonNull(createdAt, "createdAt");
         Objects.requireNonNull(contentDigest, "contentDigest");
         Objects.requireNonNull(totals, "totals");
-        Objects.requireNonNull(deliveryEstimate, "deliveryEstimate");
+        deliveryEstimates = deliveryEstimates == null ? List.of() : List.copyOf(deliveryEstimates);
         selection = List.copyOf(selection);
         ensureDigestIdentifiesTheContent(basketId, customerId, contentDigest, selection, totals);
     }
 
-    /**
-     * The identity of the handover that this content would produce: the digest of its canonical form.
-     *
-     * <p>The canonical form is the concatenation of name-tagged records — the form's own version, the basket's identity, its
-     * customer, then one {@code line} record per selected row carrying offer, seller, quantity, the availability outcome with
-     * its reason and its stale flag, the current price, the discount and the line total, and finally the four totals. Every
-     * component is written either as {@code -} when absent or as {@code <length>:<text>}, so no component can be read as
-     * another and absent is never the empty text — the same encoding {@code Order.canonicalDigest()} uses as its idempotency
-     * key. The one currency of the basket is not a record of its own: every amount below states it. The delivery estimate is
-     * not in the form at all, for the reason the type states (D64).
-     *
-     * <p>A runtime without SHA-256 fails here with {@link IllegalStateException}: it is an impossible state, not a refusal of
-     * a business value, and D48 names no code for it. That is the one record of the carve-out — {@code
-     * Order.canonicalDigest()} answers the same way, and {@code error.domain-throws-context-type} is aggregate-scoped, so
-     * nothing but this paragraph keeps the exception honest.
-     *
-     * @param basketId   the basket the content belongs to
-     * @param customerId the customer the basket belongs to
-     * @param selection  the rows that would cross
-     * @param totals     what the selection is worth, as element 04 computed it
-     * @return the {@code sha256:} digest of that content
-     */
     public static String contentDigestOf(String basketId, String customerId, List<Line> selection, Totals totals) {
         try {
             MessageDigest sha256 = MessageDigest.getInstance(DIGEST_ALGORITHM);
@@ -183,18 +110,12 @@ public record Handover(
         return record("amount", Long.toString(amount.amount()), amount.currency(), amount.kind().name());
     }
 
-    /** One record: its components in their fixed order, each self-delimiting, so no content can pass for another component. */
     private static String record(String... components) {
         return String.join("", Stream.of(components)
                 .map(component -> component == null ? ABSENT : component.length() + ":" + component)
                 .toList());
     }
 
-    /**
-     * A digest that is not the digest of the content beside it is a programming error — the payload would claim one identity
-     * while carrying another — so it is refused with a JDK type, never with {@link ShoppingException}: no client builds this
-     * payload. It reads the parameters and not the fields, because a compact constructor assigns them only after it returns.
-     */
     private static void ensureDigestIdentifiesTheContent(String basketId, String customerId, String contentDigest,
             List<Line> selection, Totals totals) {
         if (!contentDigest.equals(contentDigestOf(basketId, customerId, selection, totals))) {

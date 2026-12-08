@@ -32,19 +32,11 @@ basket:
   currency: ${SHOPPING_BASKET_CURRENCY:PLN}
   # Element 04 §Parameters: one rate per seller shipment, free on SMART. The two values of the capture are the stated
   # defaults of both the deployment and this file, so a cluster that loses the block prices delivery as the capture did
-  # (`DeliveryRates.defaultRates()`), never as 0,00 for every customer.
+  # (`DeliveryRates.defaultRates()`), never as 0,00 for every customer. It is bound once for the whole service, by
+  # `BrowsingConfiguration`, and the basket consumes the same table: the page and the basket cannot quote two prices.
   delivery:
     rate: ${SHOPPING_BASKET_DELIVERY_RATE:9990}
     freeWhenSmart: ${SHOPPING_BASKET_DELIVERY_FREE_WHEN_SMART:true}
-  # Element 05 §Configuration (D36, D43, D58): the range is fixed by decision and shipped here, never defaulted in code. A
-  # deployment that omits a key answers `unknown` — the delivery line hides rather than guesses — so DoV5 reads 100 % only
-  # while these four keys reach the pod.
-  estimate:
-    default-days:
-      from: ${SHOPPING_BASKET_ESTIMATE_FROM:2}
-      to: ${SHOPPING_BASKET_ESTIMATE_TO:4}
-    zone: ${SHOPPING_BASKET_ESTIMATE_ZONE:Europe/Warsaw}
-    fallback: ${SHOPPING_BASKET_ESTIMATE_FALLBACK:unknown}
 
 checkout:
   # Element 04's catalogue (D3, D26, D47), read by `ConfiguredDeliveryMethods` in configured order — the order a client
@@ -79,10 +71,8 @@ checkout:
   payment:
     method-code: "${SHOPPING_CHECKOUT_PAYMENT_METHOD_CODE:PAY_DEFERRED}"
     fault: "${SHOPPING_CHECKOUT_PAYMENT_FAULT:none}"
-  # Element 14's fixture read (D46): `none`, `price-changed` (a re-read that moves the total, i.e. the input `422 PRICE_CHANGED`
-  # is decided on) or `unavailable` (a failed read: every requested id unavailable, no exception leaving the adapter).
-  catalogue:
-    fault: "${SHOPPING_CHECKOUT_CATALOGUE_FAULT:none}"
+  # Element 14's read is the shared `offer/OfferContentRead`, answered by `browsing`'s provider adapter, so this slice states no
+  # catalogue block of its own: every fault profile lives in `browsing.provider.fault` (element 09 §Contract, element 13 change 3).
   # Element 13's fixture (D46): `none` or `unavailable`, the latter answering `CRM_UNAVAILABLE` on all three operations. The CRM
   # holds no veto — every failure is a log line and a degraded display (D11, D14).
   crm:
@@ -97,6 +87,26 @@ checkout:
     client-secret: "${SHOPPING_CHECKOUT_FULFILMENT_CLIENT_SECRET:placeholder}"
     connect-timeout: "${SHOPPING_CHECKOUT_FULFILMENT_CONNECT_TIMEOUT:2s}"
     read-timeout: "${SHOPPING_CHECKOUT_FULFILMENT_READ_TIMEOUT:10s}"
+
+browsing:
+  # Element 09 §Runtime and owner: one simulated provider (D8, D24) answers all three read surfaces, and this block is the whole of
+  # what this service knows about it. The base URL is deployment configuration — the manifests set `BROWSING_PROVIDER_BASE_URL` to the
+  # `mock-provider` Service — and the local stand-in is `mock.js` on 8090. `fault` injects the failed and moved reads the three
+  # slices' red runs need: `none`, `unreadable` (the provider refuses the call), `price-changed` (a re-read that moves the amount,
+  # i.e. the input checkout's `422 PRICE_CHANGED` is decided on) or `unavailable` (no answer at all), which is the fault-injection
+  # shape basket D38 and checkout D46 established. Neither timeout is a claimed SLO: they bound the one blocking call and are
+  # configuration, changed without a spec change.
+  provider:
+    base-url: ${BROWSING_PROVIDER_BASE_URL:http://127.0.0.1:8090}
+    fault: ${BROWSING_PROVIDER_FAULT:none}
+    connect-timeout: ${BROWSING_PROVIDER_CONNECT_TIMEOUT:2s}
+    read-timeout: ${BROWSING_PROVIDER_READ_TIMEOUT:5s}
+  # Element 12 RULE-4: `confirm_at` is a probe parameter, not a business input — it is honoured only while this key is true, and
+  # ignored everywhere else, where the service's clock answers. It exists because element 07 already takes the confirmation instant
+  # as an input and a golden cannot assert a date that moves every midnight (D26). Defaulted to false so a deployment that loses the
+  # key answers the clock rather than an instant a caller chose.
+  estimate:
+    confirm-at-probe: ${BROWSING_ESTIMATE_PROBE:false}
 
 server:
   shutdown: graceful

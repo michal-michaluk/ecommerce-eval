@@ -19,14 +19,6 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 07's route over the real chain: a granted claim is {@code 201} with the assignee the token named, a repeated claim
- * is {@code 200}, a foreign claim is {@code 409 ALREADY_ASSIGNED}, an unknown processing is {@code 404 PROCESSING_NOT_FOUND},
- * and no other scope may claim at all.
- *
- * <p>The warehouse is the in-test double the plan asks for (spec D14): no HTTP, one shelf, and every allocation recorded —
- * the claim's reservation is a fact the test can see rather than a service it has to trust.
- */
 @IntegrationTest
 class AssignmentControllerTest {
 

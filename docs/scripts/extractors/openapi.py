@@ -105,6 +105,7 @@ def routes() -> list[dict]:
                          "produces": _media(operation["produces"])},
             "path_params": [part[1:-1] for part in hurl.segments(operation["path"])
                             if part.startswith("{") and part.endswith("}")],
+            "declared_query_params": operation["declared_query_params"],
             "evidence": [common.ref(source["path"], source["line"])],
             "source": common.ref(source["path"], source["line"]),
             **title(operation, in_class),
@@ -363,18 +364,21 @@ def _parameters(route: dict, bindings: list[dict], entries: list[dict]) -> list[
     for entry in entries:
         for parameter in entry["query_parameters"]:
             query.setdefault(parameter["name"], []).append(parameter)
-    for name in sorted(query):
-        found = query[name]
+    declared = {parameter["name"]: parameter for parameter in route["declared_query_params"]}
+    for name in sorted(set(query) | set(declared)):
+        found = query.get(name, [])
         literals = [item["literal"] for item in found if item["literal"] is not None]
         kinds = {json_type(value) for value in literals}
         schema = {"type": next(iter(kinds))} if len(kinds) == 1 else {}
+        if not schema.get("type") and name in declared and declared[name]["type"]:
+            schema = {"type": declared[name]["type"]}
         rows.append({
             "name": name,
             "in": "query",
-            "required": False,
+            "required": declared[name]["required"] if name in declared else False,
             "schema": schema,
             "observed": sorted({item["observed"] for item in found}),
-            "evidence": sorted({item["source"] for item in found}),
+            "evidence": sorted({item["source"] for item in found}) or [route["source"]],
         })
     return rows
 

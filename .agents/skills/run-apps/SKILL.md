@@ -77,7 +77,8 @@ podman machine (applehv, 5 CPU / 8 GiB, rootful)
     │   └── fulfillment              fulfillment:latest (Jib)         8080  (services/fulfillment/k8s/overlays/k3d)
     └── namespace shopping
         ├── otel-collector           shopping's collector             4317  (services/shopping/k8s/infra)
-        └── shopping                 shopping:latest (Jib)            8080  (services/shopping/k8s/overlays/k3d)
+        ├── shopping                 shopping:latest (Jib)            8080  (services/shopping/k8s/overlays/k3d)
+        └── mock-provider            mock-provider:latest (Node)      8090  (manifests/mock-provider)
 host bridges (pids in .agents/runtime/processes.json)
 ├── 127.0.0.1:8080  → catalog/svc/catalog:80
 ├── 127.0.0.1:8081  → fulfillment/svc/fulfillment:80
@@ -107,6 +108,7 @@ two clusters at once.
 | fulfillment | `rollout status` + `GET /actuator/health` → `200 {"status":"UP"}` on 127.0.0.1:8081 | 420 s + 180 s |
 | shopping | `rollout status` + `GET /actuator/health` → `200 {"status":"UP"}` on 127.0.0.1:8082 | 420 s + 180 s |
 | keycloak realms | `GET /realms/catalog` and `GET /realms/iot` on 127.0.0.1:18081 → 200; `/realms/shopping` only once that document exists | 90 s |
+| mock-provider | its readiness probe `GET /offers/OUT-0001` → `200` on `8090`; applied by hand (see *Known gaps*), so no command of this CLI waits on it | — |
 
 No command blocks unbounded: `kubectl rollout status` carries `--timeout`, the port-forward wait and
 health wait carry a deadline, and every timeout prints the pods, events and last log lines of the
@@ -272,7 +274,7 @@ A full cycle, observed end to end with both services.
 
 ## Known gaps in the services themselves
 
-`run-apps` deploys and gates every service; it cannot make a service's suite pass when the service disagrees with it. Three such disagreements are visible today and are reported here instead of hidden:
+`run-apps` deploys and gates every service; it cannot make a service's suite pass when the service disagrees with it. Four such disagreements are visible today, plus one build gap, and they are reported here instead of hidden:
 
 - **`catalog`'s `e2e/healthcheck.hurl` expects `401` on `GET /actuator/info`.**
   `services/catalog/src/main/java/shop/catalog/AppConfiguration.java:29` permits that path, so the deployed app answers `200` and the suite fails on its second request. Element 12 (offers, the four scopes) lives on `feat/catalog-domain-model`, not on `main`; the same branch carries the 106-request `e2e/catalog-http-api.hurl` that `--suite` can run once it lands.
@@ -285,6 +287,14 @@ A full cycle, observed end to end with both services.
   port-forward with the `admin`/`admin` superuser), then `deploy`; today that is a manual step.
 - **`fulfillment` cannot complete its own contract without a warehouse.**
   `services/fulfillment/src/main/java/shop/fulfillment/processing/InvenTreeWarehouseIntegration.java` wires the adapter only when `fulfillment.warehouse.token` (and URL) are configured, and its class comment states that no simulator lives in `src/main` — the tests bring their own double. A deployment without them boots, answers `/orders`, and refuses the first claim with `the warehouse port has no implementation` (a 500, not the intended `WAREHOUSE_NOT_WIRED`). The suite therefore stops at request 9 of 48. A deployment that passes it needs an InvenTree-shaped endpoint (`docs/api/warehouse-api.md`) and `FULFILLMENT_WAREHOUSE_URL`/`FULFILLMENT_WAREHOUSE_TOKEN` in `manifests/fulfillment/kustomization.yaml`; the eval itself says the warehouse is never run, so this environment does not invent one.
+- **`mock-provider` has no image path in this CLI.**
+  `build_image` runs `./gradlew jibBuildTar`, so only the three Gradle services can be built here,
+  and `deploy` applies only their `manifests/<service>/kustomization.yaml`.
+  `manifests/mock-provider/deployment.yaml` therefore ships `imagePullPolicy: IfNotPresent` with the
+  build and load command in its own comment — `podman build` → `podman save` → `podman exec -i
+  shop-k3s ctr -n k8s.io images import -`, the same tar-into-containerd mechanism without Gradle.
+  Bringing the Deployment up is then one command after `deploy`: `kubectl --kubeconfig
+  .agents/runtime/kubeconfig-shop.yaml apply -k .agents/skills/run-apps/manifests/mock-provider`.
 
 `test` still does its job in every case: the right suite, the right tokens, the real service, hurl's own exit code.
 
@@ -352,7 +362,8 @@ fails on that assertion by design.
 | --- | --- |
 | `scripts/run-apps` | the whole CLI (Python 3, stdlib only) |
 | `manifests/catalog/kustomization.yaml` | catalog `overlays/k3d` + its `catalog` realm issuer + the shop `postgresql` address + its otel collector |
-| `manifests/shopping/kustomization.yaml` | shopping `overlays/k3d` + the shared Keycloak address + the shop `postgresql` address + its otel collector (no broker — plan D39) |
+| `manifests/shopping/kustomization.yaml` | shopping `overlays/k3d` + the shared Keycloak address + the shop `postgresql` address + the `mock-provider` base URL and its `configMapKeyRef` binding + its otel collector (no broker — plan D39) |
+| `manifests/mock-provider/` | the simulated provider of the browsing slice (element 09, D24): Deployment+Service `mock-provider` on `8090` in namespace `shopping`. A plain Node container, not a Jib build — see *Known gaps* for its image |
 | `manifests/fulfillment/kustomization.yaml` | fulfillment `overlays/k3d` + the shared Kafka/Keycloak addresses + the shop `postgresql` address + its otel collector |
 | `manifests/realms/catalog-realm.json` | the vendored realm `catalog`, used while the service does not ship its own document |
 | `manifests/infra/postgres.yaml` | the shop-wide `postgresql`: superuser secret, `databases.txt` (one line per service), init script, Service, Deployment |

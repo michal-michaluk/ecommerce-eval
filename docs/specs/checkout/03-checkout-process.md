@@ -35,7 +35,9 @@ handoverTotals:                    # the basket's totals, replaced by the re-pri
   discountValue: { amount: 0, currency: PLN, kind: discount }
   delivery: { amount: 9990, currency: PLN }
   totalWithDelivery: { amount: 109880, currency: PLN }
-deliveryEstimate: { kind: estimate, from: "2026-11-28", to: "2026-11-30", source: configured }
+deliveryEstimates:                 # element 07 RULE-8: one computed answer per seller shipment, never a range
+  - { seller: UGREEN_POLSKA, etaDate: "2026-12-03", dispatchDay: "2026-12-02", transitDays: 1, calendar: "PL-2026w48",
+      reason: null, blockedItems: [] }
 delivery: null                     # ChooseDelivery has not happened (D21: exactly one, later)
 recipient: null                    # SaveRecipient has not happened (D14)
 paymentConfirmation: null          # Confirm has not happened (D15, D22)
@@ -69,7 +71,9 @@ handoverTotals:
   discountValue: { amount: 0, currency: PLN, kind: discount }
   delivery: { amount: 9990, currency: PLN }
   totalWithDelivery: { amount: 339750, currency: PLN }
-deliveryEstimate: { kind: estimate, from: "2026-11-28", to: "2026-11-30", source: configured }
+deliveryEstimates:                 # element 07 RULE-8: one computed answer per seller shipment, never a range
+  - { seller: UGREEN_POLSKA, etaDate: "2026-12-03", dispatchDay: "2026-12-02", transitDays: 1, calendar: "PL-2026w48",
+      reason: null, blockedItems: [] }
 delivery:                          # D21: one method with one location for the whole content
   methodCode: COURIER
   price: { amount: 14990, currency: PLN }       # 14,99 zł, element 04's configured Courier price; replaces handoverTotals.delivery (D16)

@@ -4,8 +4,9 @@
 # tiers — capture > `--var` > the document's own `**vars:**` block > this file's `env.<name>.vars` — so
 # a value written in basket-api.prove.md **beats** the value written here. Every environment-derived
 # value therefore travels as `--var` from the runner (base_url: the cluster's port; customer_token and
-# service_token: minted per run; est_from/est_to: `today+2`/`today+4` in Europe/Warsaw, D43), and the
-# document's defaults stay inert placeholders. What is left here is the one thing a `--var` cannot
+# service_token: minted per run), and the document's defaults stay inert placeholders. No date travels:
+# a date golden states its own `confirm_at` instant and the service computes the day from the
+# provider's `delivery-time-configuration` (element 07, element 12 RULE-4). What is left here is the one thing a `--var` cannot
 # express: the HTTP driver's bound.
 #
 # The base_url below is therefore documentation of the intended target, not a value that wins: it is

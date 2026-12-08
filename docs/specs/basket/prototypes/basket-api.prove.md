@@ -7,8 +7,7 @@ active baskets and always owns at least one); authority follows D27 (`SCOPE_cust
 status vocabulary is element 06 — `available` / `outOfStock` / `unavailable` + `stale`.
 
 ```bash
-# from docs/specs/basket — the runner mints both tokens, derives est_from/est_to as
-# today+2 / today+4 in Europe/Warsaw and passes them as --var, then runs all 24 steps
+# from docs/specs/basket — the runner mints both tokens and passes them as --var, then runs all 24 steps
 ./prototypes/prove-local.sh                    # add --format json, --dry-run, or a scenario path
 prove validate prototypes/*.prove.md           # offline: no cluster, no tokens
 prove explain  prototypes/basket-api.prove.md --format json
@@ -18,8 +17,6 @@ prove explain  prototypes/basket-api.prove.md --format json
 
 **vars:**
 - base_url: http://127.0.0.1:8080
-- est_from: 2026-11-28
-- est_to: 2026-11-30
 - customer_token: override-with---var-customer_token
 - service_token: override-with---var-service_token
 
@@ -49,7 +46,7 @@ Status: 200
 
 ## 2. Clear the basket — every later golden is deterministic
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -92,13 +89,13 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": null
+  "deliveryEstimates": []
 }
 ```
 
 ## 3. Add the first offer — PATCH carries the absolute quantity (D28, F16)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -183,10 +180,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -196,7 +200,7 @@ Status: 200
 
 ## 4. Add the second offer — same seller, one shipment, totals as the capture (S1, DoD5)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1002**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1002?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -307,10 +311,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -320,7 +331,7 @@ Status: 200
 
 ## 5. Repeating the same PATCH is idempotent — quantity does not double (DoD6)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -431,10 +442,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -444,7 +462,7 @@ Status: 200
 
 ## 6. Change the quantity — the line total follows it (S3, DoD7)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -555,10 +573,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -568,7 +593,7 @@ Status: 200
 
 ## 7. A catalog discount passes through flattened, never recomputed (D22, S7)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-1001?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -679,10 +704,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -756,7 +788,7 @@ Status: 404
 
 ## 11. Read one basket — content, totals and estimate in a single call (D10)
 
-**HTTP request: GET {{base_url}}/baskets/{{basketId}}**
+**HTTP request: GET {{base_url}}/baskets/{{basketId}}?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 
 **response:**
@@ -860,10 +892,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -873,7 +912,7 @@ Status: 200
 
 ## 12. Deselect the second item — the totals follow the selection (VIEW-1, S2)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -985,10 +1024,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -998,7 +1044,7 @@ Status: 200
 
 ## 13. Deselecting everything leaves a valid basket with an empty selection (RULE-9)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -1092,7 +1138,7 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": null
+  "deliveryEstimates": []
 }
 ```
 
@@ -1116,7 +1162,7 @@ Status: 422
 
 ## 15. Out-of-stock selected still prices the basket (S4) but blocks the handover (D33, DoD12)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -1228,10 +1274,22 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": null,
+      "dispatch_day": null,
+      "transit_days": null,
+      "calendar": null,
+      "reason": "OUT_OF_STOCK",
+      "blocked_items": [
+        {
+          "offer_number": "OF-1002",
+          "reason": "OUT_OF_STOCK"
+        }
+      ]
+    }
+  ]
 }
 ```
 
@@ -1262,7 +1320,7 @@ Status: 422
 
 ## 17. Deselecting the blocked row enables checkout for the remaining subset (S12, DoD13)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/selection?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -1374,10 +1432,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -1484,7 +1549,7 @@ Status: 200
 
 ## 20. An unavailable item blocks the handover and is named (HAND-1, DoD14)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-2007**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items/OF-2007?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -1619,10 +1684,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 
@@ -1653,7 +1725,7 @@ Status: 422
 
 ## 22. Remove the unavailable item — the basket is never cleared by a handover (D19)
 
-**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items**
+**HTTP request: PATCH {{base_url}}/baskets/{{basketId}}/items?confirm_at=2026-12-02T17:40**
 Authorization: Bearer {{customer_token}}
 Content-Type: application/json
 
@@ -1765,10 +1837,17 @@ Status: 200
       "kind": "charge"
     }
   },
-  "deliveryEstimate": {
-    "from": "{{est_from}}",
-    "to": "{{est_to}}"
-  }
+  "deliveryEstimates": [
+    {
+      "seller": "UGREEN_POLSKA",
+      "eta_date": "2026-12-03",
+      "dispatch_day": "2026-12-02",
+      "transit_days": 1,
+      "calendar": "PL-2026w48",
+      "reason": null,
+      "blocked_items": []
+    }
+  ]
 }
 ```
 

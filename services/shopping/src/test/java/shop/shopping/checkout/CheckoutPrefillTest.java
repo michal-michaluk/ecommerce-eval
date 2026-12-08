@@ -22,21 +22,6 @@ import static shop.shopping.checkout.CheckoutApiFixture.BASKET_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.CUSTOMER_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.routesOf;
 
-/**
- * DoD30 and element 05 RULE-1/RULE-8: the recipient block the next visit's form opens with — the customer's last used recipient
- * first, the CRM read only when that store is empty, and nothing of it ever stored.
- *
- * <p>Every test seeds one checkout holding no recipient, which is the only state a prefill is resolved in, and reads it through
- * element 11's own route. What the assertions separate is what the two sources answer, so the order between them is falsifiable: the
- * store's recipient is {@code Jan Kowalski} of {@code ul. Mineralna 5} and the CRM's is {@code Celina Klient} of
- * {@code Żwirki i Wigury 7/9} (element 13 §Fixture adapter). The address is asserted with {@code city} and {@code postalCode} in
- * their own slots, because the two records spell the same four components in a different order and the prefill maps them by name
- * (D40).
- *
- * <p><strong>A prefill is a form, not a saved fact.</strong> The row the read answered still holds no recipient — the customer's save
- * is what stores one — and element 10's {@code guard} keeps judging that held value, so a prefill never promises a confirmation the
- * row could not compose (RULE-8).
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, CheckoutApiFixture.Ports.class})
 class CheckoutPrefillTest {
@@ -73,10 +58,6 @@ class CheckoutPrefillTest {
         checkouts.save(CheckoutProcessEditor.open(HandoverFixture.aHandoverOf(NEXT_BASKET, 1), NEXT_CHECKOUT_ID));
     }
 
-    /**
-     * The reader cleans up whatever it seeded: the CRM fake answers profiles here, and a class that runs next must not inherit one
-     * (its own {@code @BeforeEach} also clears the store, so this class needs no other class's {@code @AfterEach}).
-     */
     @AfterEach
     void leavesNoFakeOrStoreRowBehind() {
         farSide.forget();

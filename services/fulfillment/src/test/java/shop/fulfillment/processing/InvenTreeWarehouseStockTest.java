@@ -18,10 +18,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 
-/**
- * What the adapter reads: the stock of one product per location with free and allocated units as two sums, the settings a
- * deployment configured, and the stock-change read that pages back to our own watermark.
- */
 class InvenTreeWarehouseStockTest extends InvenTreeWarehouseTest {
 
     @Test

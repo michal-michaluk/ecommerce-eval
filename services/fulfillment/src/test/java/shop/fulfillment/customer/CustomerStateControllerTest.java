@@ -24,11 +24,6 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-/**
- * Element 18 over the real chain: the customer scope reaches its own resource, the payload carries the state and the delivery
- * timeline, and neither {@code assignee} nor {@code issue} exists in it — the employee's snapshot is a different resource and
- * stays closed to this scope.
- */
 @IntegrationTest
 class CustomerStateControllerTest {
 
@@ -92,7 +87,6 @@ class CustomerStateControllerTest {
                 get("/processing/" + processingId + "/state"));
     }
 
-    /** One order walked to {@code readyForDelivery} through the wire, so the projection is fed by real events. */
     private String readyProcessing() throws Exception {
         String processingId = String.valueOf(HttpFixture.json(
                 as(HttpFixture.SHOPPING_SCOPE, HttpFixture.SHOPPING, post("/orders").contentType(APPLICATION_JSON)

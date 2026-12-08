@@ -1,0 +1,398 @@
+{
+  "offers": {
+    "17215270927": {
+      "identity": {
+        "offer_number": "17215270927",
+        "title": "UGREEN Hub Adapter Stacja Revodok USB-C Do 3xUSB USB-C HDMI 4K 30Hz PD 100W",
+        "brand": {
+          "name": "UGREEN",
+          "verified": false
+        },
+        "condition": "new",
+        "breadcrumb": [
+          "Allegro",
+          "Elektronika",
+          "Komputery",
+          "Urządzenia sieciowe",
+          "Huby USB"
+        ]
+      },
+      "variants": {
+        "attributes": [
+          "Kolor/Wzór",
+          "Liczba portów"
+        ],
+        "selected": [
+          "Kolor/Wzór#1",
+          "Liczba portów#5"
+        ],
+        "offered": 14
+      },
+      "price": {
+        "current": "85,67",
+        "prior": null,
+        "badge": "SMART"
+      },
+      "availability": "available",
+      "stock": {
+        "units": 9
+      },
+      "seller": {
+        "name": "Oficjalny sklep UGREEN",
+        "account_type": "company",
+        "recommends": "99,5"
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
+    },
+    "OUT-0001": {
+      "identity": {
+        "offer_number": "OUT-0001",
+        "title": "seeded out-of-stock offer"
+      },
+      "price": {
+        "current": "19,99",
+        "prior": null,
+        "badge": null
+      },
+      "availability": "outOfStock",
+      "stock": {
+        "units": 0
+      },
+      "seller": {
+        "name": "seeded seller",
+        "account_type": "company",
+        "recommends": null
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
+    },
+    "15817326864": {
+      "identity": {
+        "offer_number": "15817326864",
+        "title": "UGREEN Nexode Air 65W szara",
+        "brand": {
+          "name": "UGREEN",
+          "verified": false
+        },
+        "condition": "new",
+        "breadcrumb": [
+          "Allegro",
+          "Elektronika",
+          "Komputery",
+          "Ładowarki i zasilacze"
+        ]
+      },
+      "variants": {
+        "attributes": [
+          "Kolor/Wzór",
+          "Moc",
+          "Liczba portów",
+          "Przewód w zestawie"
+        ],
+        "selected": [
+          "Kolor/Wzór#szary",
+          "Moc#65W",
+          "Liczba portów#3",
+          "Przewód w zestawie#nie"
+        ],
+        "offered": 12
+      },
+      "price": {
+        "current": "97,93",
+        "prior": null,
+        "badge": "SMART"
+      },
+      "availability": "available",
+      "stock": {
+        "units": 4
+      },
+      "seller": {
+        "name": "Oficjalny sklep UGREEN",
+        "account_type": "company",
+        "recommends": "99,5"
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
+    },
+    "OF-1001": {
+      "identity": {
+        "offer_number": "OF-1001",
+        "product_number": "75423",
+        "title": "LEGO Star Wars X-Wing"
+      },
+      "price": {
+        "current": "99,89",
+        "prior": "109,89",
+        "badge": "SMART"
+      },
+      "availability": "available",
+      "stock": {
+        "units": 9
+      },
+      "seller": {
+        "name": "UGREEN_POLSKA",
+        "account_type": "company",
+        "recommends": null
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
+    },
+    "OF-1002": {
+      "identity": {
+        "offer_number": "OF-1002",
+        "product_number": "75375",
+        "title": "LEGO Sokół Millennium"
+      },
+      "price": {
+        "current": "64,99",
+        "prior": "69,90",
+        "badge": null
+      },
+      "availability": "available",
+      "stock": {
+        "units": 9
+      },
+      "seller": {
+        "name": "UGREEN_POLSKA",
+        "account_type": "company",
+        "recommends": null
+      },
+      "fulfilment": {
+        "warehouse": "WAW-1",
+        "custom_order": false
+      }
+    }
+  },
+  "delivery_time_configurations": {
+    "PL": {
+      "version": 1,
+      "country": "PL",
+      "time_zone": "Europe/Warsaw",
+      "granularity": "calendar_date",
+      "quantile": "p50",
+      "cap": "none",
+      "weekend_days": [
+        "SAT",
+        "SUN"
+      ],
+      "holidays": [
+        "2026-11-11",
+        "2026-12-24",
+        "2026-12-25",
+        "2026-12-26"
+      ],
+      "default_lane": {
+        "carrier": "DPD",
+        "service": "smart"
+      },
+      "default_delivery_zone": "PL-domestic",
+      "cutoffs": [
+        {
+          "warehouse": "WAW-1",
+          "carrier": "DPD",
+          "service": "standard",
+          "time": "17:50"
+        },
+        {
+          "warehouse": "WAW-1",
+          "carrier": "DPD",
+          "service": "smart",
+          "time": "18:00"
+        },
+        {
+          "warehouse": "KRK-1",
+          "carrier": "INPOST",
+          "service": "locker",
+          "time": "15:00"
+        }
+      ],
+      "transit": [
+        {
+          "carrier": "DPD",
+          "service": "standard",
+          "delivery_zone": "PL-domestic",
+          "days": 1,
+          "source": "configuration"
+        },
+        {
+          "carrier": "DPD",
+          "service": "smart",
+          "delivery_zone": "PL-domestic",
+          "days": 1,
+          "source": "configuration"
+        },
+        {
+          "carrier": "INPOST",
+          "service": "locker",
+          "delivery_zone": "PL-domestic",
+          "days": 2,
+          "source": "configuration"
+        },
+        {
+          "carrier": "DPD",
+          "service": "standard",
+          "delivery_zone": "PL-remote",
+          "days": 2,
+          "source": "configuration"
+        }
+      ]
+    }
+  },
+  "catalog": {
+    "elektronika": {
+      "query": null,
+      "total": 2000,
+      "page": 1,
+      "sort": "relevance",
+      "facets": [
+        {
+          "group": "Stan",
+          "value": "nowe",
+          "count": 1916
+        },
+        {
+          "group": "Stan",
+          "value": "odnowione",
+          "count": 84
+        }
+      ],
+      "items": [
+        {
+          "offer_number": "17215270927",
+          "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+          "price": "85,67",
+          "availability": "available"
+        },
+        {
+          "offer_number": "15817326864",
+          "title": "UGREEN Nexode Air 65W szara",
+          "price": "97,93",
+          "availability": "available"
+        }
+      ]
+    }
+  },
+  "search": [
+    {
+      "match": {
+        "q": "iPhone charger",
+        "stan": "nowe"
+      },
+      "body": {
+        "query": "iPhone charger",
+        "total": 1916,
+        "page": 1,
+        "sort": "relevance",
+        "facets": [
+          {
+            "group": "Stan",
+            "value": "nowe",
+            "count": 1916
+          },
+          {
+            "group": "Stan",
+            "value": "odnowione",
+            "count": 84
+          }
+        ],
+        "items": [
+          {
+            "offer_number": "17215270927",
+            "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+            "price": "85,67",
+            "availability": "available"
+          }
+        ]
+      }
+    },
+    {
+      "match": {
+        "q": "iPhone charger",
+        "page": "1",
+        "sort": "relevance"
+      },
+      "body": {
+        "query": "iPhone charger",
+        "total": 2000,
+        "page": 1,
+        "sort": "relevance",
+        "facets": [
+          {
+            "group": "Stan",
+            "value": "nowe",
+            "count": 1916
+          },
+          {
+            "group": "Stan",
+            "value": "odnowione",
+            "count": 84
+          }
+        ],
+        "items": [
+          {
+            "offer_number": "17215270927",
+            "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+            "price": "85,67",
+            "availability": "available"
+          },
+          {
+            "offer_number": "15817326864",
+            "title": "UGREEN Nexode Air 65W szara",
+            "price": "97,93",
+            "availability": "available"
+          }
+        ]
+      }
+    },
+    {
+      "match": {
+        "q": "iPhone charger",
+        "stan": "nowe",
+        "page": "1"
+      },
+      "body": {
+        "query": "iPhone charger",
+        "total": 1916,
+        "page": 1,
+        "sort": "relevance",
+        "facets": [
+          {
+            "group": "Stan",
+            "value": "nowe",
+            "count": 1916
+          },
+          {
+            "group": "Stan",
+            "value": "odnowione",
+            "count": 84
+          }
+        ],
+        "items": [
+          {
+            "offer_number": "17215270927",
+            "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+            "price": "85,67",
+            "availability": "available"
+          }
+        ]
+      }
+    }
+  ],
+  "empty_result_set": {
+    "query": null,
+    "total": 0,
+    "page": 1,
+    "sort": "relevance",
+    "facets": [],
+    "items": []
+  }
+}

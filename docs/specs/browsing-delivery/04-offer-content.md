@@ -14,6 +14,7 @@ data steps · `prove cases` prints **21 cases**, each with `state` / `result` / 
 | --- | --- | --- | --- |
 | `identity.offer_number` | string | **yes** — no number, no page | provider, `Numer oferty: 17215270927` |
 | `identity.title` | string | **yes** — non-empty | provider |
+| `identity.product_number` | string | no — the catalogue's product identity, distinct from the offer number; absent renders no product number, it is never derived from the offer number | provider |
 | `identity.brand.name` | string | no | provider, `UGREEN` |
 | `identity.brand.verified` | boolean | no — `false` means *not verified*, not *unknown* | provider |
 | `identity.condition` | `new \| used \| refurbished` | no | provider, `Stan: Nowy` |

@@ -1,0 +1,12 @@
+databaseChangeLog:
+
+  # The append guard reads the latest payload of one (topic, msg_key) on every save, and the table is
+  # append-only until a retention job exists. Without this index that read is a sequential scan on a
+  # table that only grows. `id DESC` matches the `order by id desc limit 1` the guard uses.
+  - changeSet:
+      id: 0017-outbox-latest-index
+      author: michal.michaluk
+      changes:
+        - sql:
+            sql: |
+              CREATE INDEX IF NOT EXISTS outbox_latest_idx ON outbox (topic, msg_key, id DESC);

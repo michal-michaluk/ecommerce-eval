@@ -29,21 +29,8 @@ import shop.shopping.money.MoneyFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 09 as a table (I1–I13): every row states the configured catalogue, the content and the choice, and asserts the ordered
- * {@code (methodCode, feasible, reason)} rows the decision answers — catalogue order preserved, a requested-but-unoffered code
- * appended last (I7, I8, I11), an empty content excluding nothing (I10), and the reserved {@code CONTENT_NOT_ELIGIBLE} reached
- * from configuration (I9) and from a content fact a line states as unmet (I12) — never from a declared fact the content says
- * nothing about (I13).
- *
- * <p>The rows outside the table pin what a row cannot: determinism (same request, same verdicts), the three reason codes' wire
- * spelling, precedence where two rules would both refuse (M2 and M3 answer before M4), the one admitted configuration value, and
- * the shipped configuration — which the fixture reads as "excludes nothing", so every offered method is feasible for every
- * content (Q10).
- */
 class DeliveryMethodsPolicyTest {
 
-    /** The shipped block itself, read from the module's main resources — never a test-resource file of the same name. */
     private static final Resource SHIPPED = new FileSystemResource("src/main/resources/application.yml");
 
     @ParameterizedTest(name = "{0}")
@@ -196,10 +183,6 @@ class DeliveryMethodsPolicyTest {
         }
     }
 
-    /**
-     * The catalogue, the content, the choice and the expected verdicts of every row, all built here because a payload is wider
-     * than two parameters ({@code test.new-needs-factory}).
-     */
     public static final class DeliveryMethodsPolicyFixture {
 
         static final String ONE_BOX = "ALLEGRO_ONE_BOX";
@@ -305,10 +288,6 @@ class DeliveryMethodsPolicyTest {
             return new FixtureDeliveryMethodsPolicy(Map.of(LOCKER, EXCLUDED));
         }
 
-        /**
-         * Element 04's catalogue as a deployment configures it: the four codes of element 09's sample configuration, with the
-         * courier switchable and one box's declared content facts the only thing I12 varies.
-         */
         static List<DeliveryMethod> configured(boolean courierEnabled, List<String> oneBoxContentFacts) {
             return List.of(
                     method(ONE_BOX, DeliveryMethodKind.point, true, oneBoxContentFacts),
@@ -317,7 +296,6 @@ class DeliveryMethodsPolicyTest {
                     method(LOCKER, DeliveryMethodKind.point, true, List.of()));
         }
 
-        /** The same catalogue as the port offers it — what a caller reads from {@link DeliveryMethods#methods()} (RULE-7). */
         static List<DeliveryMethod> offered(boolean courierEnabled, List<String> oneBoxContentFacts) {
             return new ConfiguredDeliveryMethods(configured(courierEnabled, oneBoxContentFacts)).methods();
         }
@@ -326,10 +304,6 @@ class DeliveryMethodsPolicyTest {
             return List.of(aLine(X_WING), aLine(FALCON));
         }
 
-        /**
-         * I12's content: the second line is the washing machine — it states the one fact the entry declares, as unmet, which is
-         * the per-line selection element 09 §Variants describes and no handover can carry today (Q10).
-         */
         static List<MethodRequest.ContentLine> aContentStatingAPointFact() {
             return List.of(aLine(X_WING), aLineStatingThatItDoesNotFitAPoint(FALCON));
         }
@@ -375,7 +349,6 @@ class DeliveryMethodsPolicyTest {
             return new MethodRequest.ContentLine(offerId, SELLER, 1, Availability.available());
         }
 
-        /** A line that states the declared fact as unmet — the only shape M3 excludes a method on (I12). */
         private static MethodRequest.ContentLine aLineStatingThatItDoesNotFitAPoint(String offerId) {
             return new MethodRequest.ContentLine(offerId, SELLER, 1, Availability.available(),
                     Map.of(FITS_A_POINT, false));
@@ -395,15 +368,6 @@ class DeliveryMethodsPolicyTest {
             };
         }
 
-        /**
-         * One row of the table: the policy a deployment would wire, the request it decides and the verdicts element 09 expects,
-         * in the order element 11 §1 renders them.
-         *
-         * @param row      the row's identity, so a failed assertion names I1 rather than a payload
-         * @param policy   the decision under test, configured as the row's configuration states
-         * @param request  the catalogue, the content and the choice the row feeds it
-         * @param expected the ordered {@code (methodCode, feasible, reason)} rows
-         */
         record Row(String row, DeliveryMethodsPolicy policy, MethodRequest request, List<MethodVerdict> expected) {
 
             MethodVerdicts answer() {

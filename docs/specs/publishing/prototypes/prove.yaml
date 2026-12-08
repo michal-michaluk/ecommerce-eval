@@ -1,0 +1,33 @@
+# prove run configuration for the publication prototypes (prototypes/*.prove.md).
+#
+# `prove run prototypes/<doc>.prove.md --config prototypes/prove.yaml --env local` — no runner script.
+# A Kafka `expect` step made the shell gate unnecessary: it used to carry a Kafka client written in
+# bash, because prove had no such driver.
+#
+# prove resolves a variable in four tiers — capture > `--var` > the document's own `**vars:**` block >
+# this file's `env.<name>.vars` — so a value written in a document **beats** the value written here.
+# `base_url` differs per service (fulfillment 8081, shopping 8082) and the documents carry their own
+# default, so the address is passed as `--var` per document; the tokens and the per-run order hash are
+# secrets and freshness, and can only come from `--var`. Nothing here is substituted: a `{{name}}`
+# written in this file would reach the wire as those literal six characters.
+
+version: 1
+
+env:
+  local:
+    vars:
+      base_url: http://127.0.0.1:8081
+    drivers:
+      http:
+        # A cold pod's first request is also its JWKS fetch, so the bound is generous; lower it per run
+        # with `--timeout`, never here.
+        request_timeout: 30s
+      kafka:
+        # The broker's EXTERNAL listener, advertised as 127.0.0.1:19092 (see
+        # `.agents/skills/run-apps/manifests/infra/kafka.yaml`) and reached through
+        # `kubectl port-forward svc/catalog-kafka 19092:29092`. The in-cluster listener advertises
+        # `catalog-kafka.catalog.svc.cluster.local`, which does not resolve on the host, so a
+        # port-forward over 9092 alone cannot work: Kafka hands the client a new address after
+        # bootstrap.
+        servers: ["127.0.0.1:19092"]
+        expect_timeout: 20s

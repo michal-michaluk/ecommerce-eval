@@ -10,10 +10,6 @@ import shop.fulfillment.kernel.ProcessingState;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Element 02's consumed edge: the carrier's last leg closes the order, an earlier one changes nothing, and a leg reported for a
- * parcel no processing carries is a fact of another order — ignored, never an error.
- */
 class DeliveryStateListenerTest {
 
     final FakeOrderProcessingRepository processings = new FakeOrderProcessingRepository();

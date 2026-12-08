@@ -4,21 +4,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 
-import shop.shopping.delivery.Estimate;
+import shop.shopping.delivery.EstimateAnswer;
 import shop.shopping.money.Money;
 import shop.shopping.money.MoneyFixture;
 import shop.shopping.money.Totals;
 import shop.shopping.offer.Availability;
 
-/**
- * The handover payload of element 09 as its two sides build it: one row of the capture, one handover per revision, the four
- * totals of element 04 and the range element 05 answers.
- *
- * <p>Every value is built here rather than inline, because a payload is far wider than two parameters
- * ({@code test.new-needs-factory}) and because a test of either side should read in the vocabulary of the element it proves. The
- * digest is the real one, computed by the payload itself: {@link Handover} refuses a digest that is not the digest of the
- * content it carries, so a fixture cannot fake it.
- */
 public class HandoverFixture {
 
     public static final String BASKET_ID = "B-7f3a";
@@ -28,8 +19,9 @@ public class HandoverFixture {
 
     public static final Instant CREATED_AT = Instant.parse("2026-11-26T10:00:00Z");
 
-    public static final LocalDate FROM = LocalDate.of(2026, 11, 28);
-    public static final LocalDate TO = LocalDate.of(2026, 11, 30);
+    public static final LocalDate DISPATCH_DAY = LocalDate.of(2026, 11, 26);
+    public static final LocalDate THE_DAY_IT_ARRIVES = LocalDate.of(2026, 11, 27);
+    public static final String CALENDAR = "PL-2026w47";
 
     public static final long PRODUCT_VALUE = 99890;
     public static final long DELIVERY = 9990;
@@ -46,17 +38,15 @@ public class HandoverFixture {
     }
 
     public static Handover aHandoverWith(String basketId, long revision, String contentDigest) {
-        return aHandover(basketId, revision, contentDigest, List.of(aLine()), anEstimatedRange());
+        return aHandover(basketId, revision, contentDigest, List.of(aLine()), aDeliveryEstimate());
     }
 
-    /** The same basket and revision carrying another row — what a basket sends when the payload it stored is behind. */
     public static Handover aHandoverOfOtherContent(long revision) {
         return aHandover(BASKET_ID, revision, theDigestOf(BASKET_ID, List.of(aSecondLine())),
-                List.of(aSecondLine()), anEstimatedRange());
+                List.of(aSecondLine()), aDeliveryEstimate());
     }
 
-    /** The same content with another delivery range — the one difference that is not part of the identity (D64). */
-    public static Handover aHandoverAnsweredWith(Estimate estimate, long revision) {
+    public static Handover aHandoverAnsweredWith(List<ShipmentEstimate> estimate, long revision) {
         return aHandover(BASKET_ID, revision, theDigestOf(BASKET_ID, List.of(aLine())), List.of(aLine()), estimate);
     }
 
@@ -73,7 +63,6 @@ public class HandoverFixture {
                 Money.zero(MoneyFixture.PLN, Money.Kind.discount), MoneyFixture.aCurrentPrice().times(quantity));
     }
 
-    /** The capture's offer carrying a catalog discount, which only the discount amount states. */
     public static Handover.Line aDiscountedLine() {
         return new Handover.Line(OFFER_ID, SELLER, 1, Availability.available(), MoneyFixture.aCurrentPrice(),
                 MoneyFixture.aDiscount(), MoneyFixture.aCurrentPrice());
@@ -101,12 +90,12 @@ public class HandoverFixture {
         return new CheckoutHandover(handoverId, revision, checkoutId);
     }
 
-    public static Estimate anEstimatedRange() {
-        return Estimate.estimatedBetween(FROM, TO, Estimate.Source.configured);
+    public static List<ShipmentEstimate> aDeliveryEstimate() {
+        return aDeliveryEstimateArrivingOn(THE_DAY_IT_ARRIVES);
     }
 
-    public static Estimate anUnknownEstimate() {
-        return Estimate.unknown(Estimate.Source.configured);
+    public static List<ShipmentEstimate> aDeliveryEstimateArrivingOn(LocalDate etaDate) {
+        return List.of(ShipmentEstimate.of(SELLER, EstimateAnswer.dated(DISPATCH_DAY, 1, CALENDAR, etaDate, 1)));
     }
 
     public static String theDigestOf(String basketId, List<Handover.Line> selection) {
@@ -114,7 +103,7 @@ public class HandoverFixture {
     }
 
     private static Handover aHandover(String basketId, long revision, String contentDigest, List<Handover.Line> selection,
-            Estimate estimate) {
+            List<ShipmentEstimate> estimate) {
         return new Handover(basketId, basketId, CUSTOMER_ID, MoneyFixture.PLN, revision, CREATED_AT, contentDigest,
                 selection, theTotalsOfOneItem(), estimate);
     }

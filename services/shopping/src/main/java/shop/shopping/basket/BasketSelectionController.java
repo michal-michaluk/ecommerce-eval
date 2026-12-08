@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import shop.shopping.customer.Caller;
@@ -25,6 +26,10 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * <p>Like every route that answers basket content it pulls before it answers (D66), so the rows it returns are the catalog's
  * current answer, not the one they were added with — which is what makes step 15 of the contract possible without a transport.
  * A basket owned by another customer answers {@code 404 BASKET_NOT_FOUND} (D68).
+ *
+ * <p>It takes the offer route's {@code confirm_at} probe for the reason the read does (element 12 RULE-4, {@link ConfirmAt}): the
+ * body it answers carries one delivery estimate per shipment, so a golden states the instant the dates are computed from instead of
+ * asserting a day that moves every midnight (D26).
  */
 @RestController
 @RequiredArgsConstructor
@@ -34,10 +39,11 @@ class BasketSelectionController {
 
     @PatchMapping(path = "/baskets/{basketId}/selection", consumes = APPLICATION_JSON_VALUE,
             produces = APPLICATION_JSON_VALUE)
-    BasketContent select(@PathVariable String basketId, @RequestBody @Valid SelectItems command,
-            @AuthenticationPrincipal Jwt caller) {
+    BasketContent select(@PathVariable String basketId,
+            @RequestParam(name = "confirm_at", required = false) String confirmAt,
+            @RequestBody @Valid SelectItems command, @AuthenticationPrincipal Jwt caller) {
         return baskets.updateSelection(new BasketId(basketId), command.asSelection(), command.selected(),
-                callerOf(caller));
+                callerOf(caller), confirmAt);
     }
 
     private static Caller callerOf(Jwt caller) {

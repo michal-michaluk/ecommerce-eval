@@ -90,6 +90,17 @@ spec:
         - name: postgres
           image: docker.io/library/postgres:16
           imagePullPolicy: IfNotPresent
+          # Logical decoding is what cli/pgoutbox consumes: without `wal_level=logical` the WAL carries
+          # no row images and a replication slot cannot be created. It is not a runtime-changeable
+          # parameter, so it is set here for every fresh instance; an instance created before this
+          # line needs `ALTER SYSTEM SET wal_level='logical'` plus a restart of the process.
+          args:
+            - -c
+            - wal_level=logical
+            - -c
+            - max_replication_slots=10
+            - -c
+            - max_wal_senders=10
           securityContext:
             runAsNonRoot: true
             runAsUser: 999

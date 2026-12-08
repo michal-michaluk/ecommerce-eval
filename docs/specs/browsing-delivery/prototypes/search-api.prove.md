@@ -20,10 +20,40 @@ Status: 200
   "query": "iPhone charger",
   "total": 2000,
   "page": 1,
+  "page_size": 60,
   "pages": 34,
   "sort": "relevance",
-  "state": "listed",
-  "applied": []
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
+  "applied": [],
+  "items": [
+    {
+      "offer_number": "17215270927",
+      "position": 1,
+      "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 85670, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    },
+    {
+      "offer_number": "15817326864",
+      "position": 2,
+      "title": "UGREEN Nexode Air 65W szara",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 97930, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    }
+  ],
+  "item_count": 2,
+  "state": "listed"
 }
 ```
 
@@ -37,20 +67,49 @@ Authorization: Bearer {{customer_token}}
 Status: 200
 
 ```json response
-{ "query": "iPhone charger", "total": 1916, "pages": 32, "page_size": 60, "state": "listed", "applied": [ { "group": "Stan", "value": "nowe" } ] }
+{
+  "query": "iPhone charger",
+  "total": 1916,
+  "page": 1,
+  "page_size": 60,
+  "pages": 32,
+  "sort": "relevance",
+  "facets": [
+    { "group": "Stan", "value": "nowe", "count": 1916 },
+    { "group": "Stan", "value": "odnowione", "count": 84 }
+  ],
+  "applied": [
+    { "group": "Stan", "value": "nowe" }
+  ],
+  "items": [
+    {
+      "offer_number": "17215270927",
+      "position": 1,
+      "title": "UGREEN Hub Adapter Stacja Revodok USB-C",
+      "photo": null,
+      "other_options": null,
+      "price": { "amount": 85670, "currency": "PLN", "kind": "charge" },
+      "availability": "available",
+      "sellers": null,
+      "variants": null
+    }
+  ],
+  "item_count": 1,
+  "state": "listed"
+}
 ```
 
 
 ## 3. A combination with no results is an error under that URL, not an empty list
 
-**HTTP request: GET {{base_url}}/search?q=iPhone+charger&stan=używane&page=1**
+**HTTP request: GET {{base_url}}/search?q=iPhone+charger&stan=u%C5%BCywane&page=1**
 Authorization: Bearer {{customer_token}}
 
 **response:**
 Status: 404
 
 ```json response
-{ "code": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }
+{ "error": "NO_RESULTS", "applied": [ { "group": "Stan", "value": "używane" } ] }
 ```
 
 ## 4. A query with no text is refused
@@ -62,5 +121,5 @@ Authorization: Bearer {{customer_token}}
 Status: 422
 
 ```json response
-{ "code": "QUERY_REQUIRED" }
+{ "error": "QUERY_REQUIRED" }
 ```

@@ -18,10 +18,6 @@ import shop.fulfillment.kernel.ProcessingState;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 02's aggregate: every edge of its state machine is one command, one event, and a state no caller can write; a
- * position never regresses and a hold never moves on a polled signal.
- */
 class OrderFulfillmentProcessTest {
 
     @Test

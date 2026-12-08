@@ -23,20 +23,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static shop.shopping.checkout.CheckoutApiFixture.BASKET_ID;
 import static shop.shopping.checkout.CheckoutApiFixture.routesOf;
 
-/**
- * Element 11 §1–§3 over the real chain: the whole view one render consumes, the two whole-block replacements and their refusals, the
- * read-only shape of a checkout whose order exists, and the two authentication answers no route repeats (element 07 §Auth).
- *
- * <p>The goldens are element 11's own: one handover row of {@code OF-1001}, the two configured delivery entries and the amounts the
- * element's example adds up to — {@code 99890} of product value, the handover's {@code 9990} rate before a method is chosen and the
- * difference {@code same} on every part. Choosing the point method then lowers the delivery to its configured {@code 0}, which is
- * element 08 RP-2 and D16 rather than a discount, and the guard's {@code missing[]} names the block the customer has not filled yet
- * (D37).
- *
- * <p>The frozen and ordered reads assert what element 11 §1 fixes for those states: {@code order} present with fulfilment nested and
- * {@code duplicate: false}, {@code guard.ready: true} with both lists empty because nothing re-consults C1–C5 once an order exists,
- * and both {@code PATCH} routes answering {@code 422 CHECKOUT_NOT_OPEN} while the same delivery still renders (D27, D35).
- */
 @IntegrationTest
 @Import({FixedClockFixture.class, CheckoutApiFixture.Ports.class})
 class CheckoutControllerTest {
@@ -89,7 +75,7 @@ class CheckoutControllerTest {
                   "currency": "PLN",
                   "lines": [
                     {
-                      "offerId": "OF-1001", "productNumber": "75423", "name": "LEGO Star Wars X-Wing",
+                      "offerId": "OF-1001", "productNumber": "OF-1001", "name": "LEGO Star Wars X-Wing",
                       "seller": "UGREEN_POLSKA", "quantity": 1,
                       "handoverPrice": { "amount": 99890, "currency": "PLN", "kind": "charge" },
                       "currentPrice": { "amount": 99890, "currency": "PLN", "kind": "charge" },

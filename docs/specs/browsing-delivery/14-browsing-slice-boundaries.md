@@ -19,7 +19,7 @@
 | RULE-1 | No slice type crosses a slice boundary; the shared packages `offer/`, `delivery/`, `money/`, `customer/`, `error/` are the only crossing |
 | RULE-2 | A browsing adapter depends on shared model, its own package and `tools/` — nothing else (same rule shape as `basketAdaptersDependencies`) |
 | RULE-3 | `structure.*` checks are added **with** the package: a slice without its `.sqt.yaml` is an unfinished change |
-| RULE-4 | Error bodies stay one vocabulary: `{ code, ... }` with the codes the prove files assert (`OFFER_NOT_FOUND`, `PAGE_OUT_OF_RANGE`, `NO_RESULTS`, `QUERY_REQUIRED`) |
+| RULE-4 | Error bodies stay one vocabulary: `{ error: "<CODE>", ... }` — the envelope the basket and checkout steps already assert — with the codes the prove files assert (`OFFER_NOT_FOUND`, `PAGE_OUT_OF_RANGE`, `NO_RESULTS`, `QUERY_REQUIRED`) |
 | RULE-5 | One `Clock` bean, one security matrix — the slice adds neither |
 
 ## Not this element

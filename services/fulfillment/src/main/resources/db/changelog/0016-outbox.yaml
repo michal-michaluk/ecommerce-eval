@@ -1,0 +1,23 @@
+databaseChangeLog:
+
+  # The transactional outbox: one row per published snapshot, written in the transaction of the business write. The Relay's
+  # shape is owned by github.com/shani8615/go-outbox (v0.1.1) — its Go relay polls this table, so the DDL below is the
+  # library's own and only gains a `CREATE ... IF NOT EXISTS` guard against a table the relay created first.
+  - changeSet:
+      id: 0016-outbox
+      author: michal.michaluk
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE IF NOT EXISTS outbox (
+                  id BIGSERIAL PRIMARY KEY,
+                  topic TEXT NOT NULL,
+                  msg_key TEXT NOT NULL DEFAULT '',
+                  payload BYTEA NOT NULL,
+                  headers JSONB NOT NULL DEFAULT '{}',
+                  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                  published_at TIMESTAMPTZ,
+                  attempts INT NOT NULL DEFAULT 0,
+                  last_error TEXT
+              );
+              CREATE INDEX IF NOT EXISTS outbox_pending_idx ON outbox (id) WHERE published_at IS NULL;

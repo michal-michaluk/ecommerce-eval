@@ -16,11 +16,6 @@ import shop.fulfillment.kernel.ProcessingState;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * The document-snapshot adapter of the process aggregate: one JSONB row survives the round trip with the order, the
- * positions and the state it was saved with, the idempotency key answers its processing, the identity sequence mints, and a
- * save publishes what the aggregate recorded — once.
- */
 @IntegrationTest
 class DocumentOrderProcessingRepositoryTest {
 
@@ -110,11 +105,35 @@ class DocumentOrderProcessingRepositoryTest {
     }
 
     @Test
-    void publishesNothingForASaveThatRecordedNothing() {
+    void publishesTheSnapshotOfAChangedSave() {
+        OrderFulfillmentProcess processing = AggregateFixture.anAssignedProcessing();
+
+        saved(processing);
+
+        assertThat(emitted.of(OrderProcessing.class)).containsExactly(processing.toSnapshot());
+    }
+
+    @Test
+    void publishesTheSnapshotOfAChangeThatRecordedNoEvent() {
+        saved(AggregateFixture.aPendingProcessing());
+        OrderFulfillmentProcess processing = processings.get(ProcessingFixture.PROCESSING_ID.value()).orElseThrow();
+        processing.assignTo(ProcessingFixture.EMPLOYEE);
+        DocumentOrderProcessingRepository.eventsEmittedFrom(processing);
+
+        saved(processing);
+
+        assertThat(emitted.of(OrderProcessing.class)).hasSize(2);
+        assertThat(emitted.of(OrderProcessing.class).get(1).state()).isEqualTo(ProcessingState.ASSIGNED);
+        assertThat(emitted.of(DomainEvent.EmployeeAssigned.class)).isEmpty();
+    }
+
+    @Test
+    void publishesNothingForASaveThatChangedNothing() {
         saved(AggregateFixture.aPendingProcessing());
         saved(processings.get(ProcessingFixture.PROCESSING_ID.value()).orElseThrow());
 
-        assertThat(emitted.of(DomainEvent.EmployeeAssigned.class)).isEmpty();
+        assertThat(emitted.of(OrderProcessing.class)).hasSize(1);
+        assertThat(emitted.of(DomainEvent.OrderProcessingStarted.class)).hasSize(1);
     }
 
     @Test
@@ -163,7 +182,6 @@ class DocumentOrderProcessingRepositoryTest {
         return context.find(DocumentOrderProcessingRepository.OrderProcessingEntity.class, STALE.value());
     }
 
-    /** Writes the aggregate, then leaves it: the row is read back from the database rather than from the first-level cache. */
     private void saved(OrderFulfillmentProcess processing) {
         processings.save(processing);
         entityManager.flush();

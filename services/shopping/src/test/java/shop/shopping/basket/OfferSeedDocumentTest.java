@@ -19,19 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import shop.shopping.offer.OfferObservation;
 
-/**
- * The seed this deployment actually carries: {@code k8s/base/configmap.yaml} is parsed and bound with the machinery the pod
- * uses, so the document that answers element 08's adapter is asserted here rather than discovered on a cluster.
- *
- * <p>Without this, the seed is the one part of the contract nothing gates: a key that binds to nothing, a missing price or a
- * queue the fixture cannot read would surface as {@code 404 OFFER_NOT_FOUND} on step 3 or as an {@code outOfStock} row one
- * step early, which reads like a basket bug. Binding the shipped document makes the failure name the file — and it is the
- * authority for the prices in {@code docs/offer-fixture.md}, which only mirrors it.
- *
- * <p>The queue the document states is pinned, not just the offers: {@code OF-1002} answers nine units for nine reads and none
- * from the tenth, which is the transition the contract's step 15 needs, and the count is only right while this many reads land
- * before it (see {@code services/shopping/docs/offer-fixture.md} §The answer queue).
- */
 class OfferSeedDocumentTest {
 
     private static final Path CONFIG_MAP = Path.of("k8s/base/configmap.yaml");

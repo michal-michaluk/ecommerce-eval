@@ -42,18 +42,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * Element 12 §What we send: the body fulfilment's contract of record accepts, the one credential both hops present, and the two
- * configured timeouts that bound the one blocking call.
- *
- * <p>Two bodies are asserted whole and strictly — the pick-up point and the address — because that is where our model and
- * fulfilment's wire differ: a destination carries its kind and <strong>exactly one</strong> payload, and {@code placedAt} crosses
- * as an ISO-8601 instant. Everything else the order carries is already spelled as fulfilment spells it (element 06 §Field
- * mapping, fulfilment element 12 §Contract).
- *
- * <p>The token is proven twice: it is minted by a {@code grant_type=client_credentials} request carrying the configured client
- * and secret, and it is reused, because a second order makes no second token request (element 12 §Obtaining the scope, D45).
- */
 class FulfilmentOrderIntakeTest {
 
     private static final String ORDERS = OrderIntakeTest.FULFILMENT + "/orders";
@@ -221,10 +209,6 @@ class FulfilmentOrderIntakeTest {
                 OrderFixture.aRepricing(OrderFixture.aLine()), OrderFixture.PAY_DEFERRED, OrderFixture.PLACED_AT);
     }
 
-    /**
-     * The request body exactly as it crossed the wire — bytes, not a decoded string, so a wire-shape change that left the
-     * {@code orderHash} alone cannot pass for a byte-identical retry (element 03 RULE-12).
-     */
     private RequestMatcher captured() {
         return request -> sent.add(((MockClientHttpRequest) request).getBodyAsBytes());
     }
@@ -295,10 +279,6 @@ class FulfilmentOrderIntakeTest {
         exchange.close();
     }
 
-    /**
-     * The instant the token's lifetime is counted from, moved by the test: the only way to observe a cache that expires
-     * without waiting for it.
-     */
     private static final class SteppingClock extends Clock {
 
         private Instant now = Instant.parse("2026-11-26T10:00:00Z");

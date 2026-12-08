@@ -1,8 +1,9 @@
 ## 3 Business rules
 
-Twenty rules, each with the four parts an auditor needs: what goes in, what comes out, what configures it and
-what the service reads to decide. Twelve belong to the basket and eight to the checkout. Where the code states a rule but the business meaning behind it is absent
-from the repository, the entry says so instead of inventing one.
+Twenty-three rules, each with the four parts an auditor needs: what goes in, what comes out, what configures it
+and what the service reads to decide. Twelve belong to the basket, eight to the checkout and three to the reading
+a customer does before anything is bought. Where the code states a rule but the business meaning behind it is
+absent from the repository, the entry says so instead of inventing one.
 
 ### 3.1 A customer always has exactly one active basket
 
@@ -17,7 +18,7 @@ The uniqueness is the schema's promise, not the code's: a partial unique index o
 restricted to active rows. That is what makes two concurrent first requests end with one basket instead of
 two.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:74-84, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:358-370, services/shopping/src/main/resources/db/changelog/0001-basket.yaml:41-47 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketService.java:48-52, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:214-226, services/shopping/src/main/resources/db/changelog/0001-basket.yaml:41-47 -->
 
 ### 3.2 A basket holds one currency, and offers in another are refused
 
@@ -28,7 +29,7 @@ because no rate exists in the service.
 `pln` and `PLN` are one currency. A code ISO-4217 does not know stops the process at start.
 **Internal data fetched** — nothing; the decision compares the offer's currency with the basket's own.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:300-304, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:52-63 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:195-199, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:27-30 -->
 
 ### 3.3 A quantity is at least one; removal is a different command
 
@@ -43,7 +44,7 @@ quantity, and the route that carries none is the only one that removes. A relati
 basket when a client retries; a removal that quietly ignored a quantity would remove what the client meant to
 keep.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:82-95, services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:58-85 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:52-59, services/shopping/src/main/java/shop/shopping/basket/BasketItemsController.java:58-85 -->
 
 ### 3.4 A repeated add merges into the row and selects it
 
@@ -55,7 +56,7 @@ seller, the availability and the last-known description untouched; a new row is 
 that offer through the offer port, which is refused with `404` when the catalogue no longer has it and with
 `503` when the read failed and there is no snapshot to describe a row with.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:65-80, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:212-218, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:320-346 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:43-50, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:113-118, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:185-202 -->
 
 ### 3.5 The quantity of an unavailable row cannot change; an out-of-stock row may
 
@@ -69,7 +70,7 @@ handover is where the blockage belongs.
 One deliberate exception: a repeated *add* of an unavailable row still merges its quantity. The customer
 asked for more units of something already in the basket, and the row stays blocked and excluded either way.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:82-95, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:312-316, docs/specs/basket/log.md:122 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:52-59, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:207-211, docs/specs/basket/log.md:122 -->
 
 ### 3.6 The selection decides what is priced
 
@@ -82,7 +83,7 @@ rule and no discount policy exists in the basket.
 **Internal data fetched** — the basket document only. The catalogue's price is what the row stores as
 last-known; the calculation re-derives nothing.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:47-74, services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:12-35 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:18-43, services/shopping/src/main/java/shop/shopping/basket/BasketPriceCalculation.java:12 -->
 
 ### 3.7 Delivery is charged per seller shipment, and is free on the SMART channel
 
@@ -97,19 +98,30 @@ block defaults key by key, never as a pair.
 There is no free-delivery threshold and no per-unit delivery: one shipment costs the same whether it holds
 one unit or a hundred, and the only thing that changes the price is how the customer arrived.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryRates.java:8-31, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:114-134, docs/specs/basket/log.md:103 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/delivery/DeliveryRates.java:8, services/shopping/src/main/java/shop/shopping/basket/BasketConfiguration.java:47-53, docs/specs/basket/log.md:103 -->
 
-### 3.8 The basket publishes one delivery range, or a named non-answer
+### 3.8 The basket publishes one computed delivery date per shipment, or a named non-answer
 
-**Inputs** — every row's seller; the instant of the read; the customer's channel.
-**Output** — the latest end date across the seller shipments that answered a range, inclusive, or the named
-`unknown` when no shipment answered one. The channel changes the price, never the range.
-**Configuration** — `basket.estimate.default-days.from`, `.to`, `basket.estimate.zone` and
-`basket.estimate.fallback`. The policy carries no built-in number, so a deployment that omits the block
-answers `unknown` rather than guessing a range.
-**Internal data fetched** — the basket document; nothing else, and no clock beyond the instant passed in.
+**Inputs** — the counted rows grouped by seller; the instant of the read, or the caller's `confirm_at` while the
+deployment honours that probe; the warehouse the first counted row's offer names; the lane and destination zone
+the delivery-time configuration states; every row's availability and the shipment's made-to-order flag.
+**Output** — one dated answer per seller shipment, in the order the shipments are rendered: the quoted day, the
+day the warehouse hands over, the lane's working days and the calendar walked. When there is no day the answer
+names exactly one of five reasons — the line's `OUT_OF_STOCK` or `UNAVAILABLE`, or the shipment's
+`CUSTOM_ORDER`, `NO_CUTOFF_CONFIGURED`, `NO_LEG_DATA`. There is no basket-level date, no latest day and no
+window: two shipments are two answers.
+**Configuration** — none of the numbers are this service's. The calendar, the cut-offs and the transit days come
+from the provider's `delivery-time-configuration`, which is deployment data on the provider's side; the two
+switches this service carries — the quantile and the horizon cap — are read as stated and applied to nothing.
+**Internal data fetched** — the basket document, the offer read's `fulfilment` per shipment (its warehouse and
+its made-to-order flag) and the one configuration document.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:40-57, services/shopping/src/main/resources/application.yml:32-40, docs/specs/basket/log.md:128 -->
+The checks run in one stated order, and the first that applies names the absence: a blocked line first, then the
+made-to-order flag, then a warehouse with no cut-off, then a lane with no transit row. The cut-off is asked
+before the lane because a shipment whose warehouse cannot dispatch at all is not a shipment whose lane is
+unconfigured. A reason never shares an answer with a date.
+
+
 
 ### 3.9 A selection never exceeds the basket
 
@@ -120,7 +132,7 @@ an empty selection is a valid basket.
 **Configuration** — none.
 **Internal data fetched** — the basket document; the selection is stored on each row, never as a second list.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:121-141, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:318-322 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:78-87, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:213-217 -->
 
 ### 3.10 A handover is refused when nothing is selected or a selected row is blocked
 
@@ -132,7 +144,7 @@ customer's remedy is to untick the blocking row, which is then the only thing no
 **Internal data fetched** — the basket document. The decision table is element 06's and is consulted before
 the handover, so a refused handover reaches no port and writes nothing.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:324-336, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:224-229, docs/specs/basket/log.md:103 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:219-231, services/shopping/src/main/java/shop/shopping/basket/BasketService.java:124-126, docs/specs/basket/log.md:103 -->
 
 ### 3.11 A repeat of unchanged content is the same handover
 
@@ -147,7 +159,7 @@ and instant.
 The estimate is excluded from the identity because it is derived from the clock; the channel is not, because
 another channel moves the delivery rate, and therefore the totals.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/Handover.java:120-151, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:143-172, docs/specs/basket/log.md:121 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/handover/Handover.java:65-74, services/shopping/src/main/java/shop/shopping/basket/BasketEditor.java:89-101, docs/specs/basket/log.md:121 -->
 
 ### 3.12 An offer's availability is decided from one observation, and a failed read greys the row
 
@@ -161,7 +173,7 @@ not consultable and cannot survive a failure.
 **Internal data fetched** — nothing beyond the observation. The row's own read instant is the ordering key: an
 observation older than the row's own read is discarded.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/OfferAvailabilityDecision.java:29-56, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:91-108, docs/specs/basket/log.md:126 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/basket/OfferAvailabilityDecision.java:8-29, services/shopping/src/main/java/shop/shopping/basket/BasketItem.java:51, docs/specs/basket/log.md:126 -->
 
 The business meaning of a `stale available` row — the offer answered but its stock did not — is the one place
 where the repository states a rule without stating its intent: element 06 records the outcome and the
@@ -180,7 +192,7 @@ computes a discount: the strike is a stated amount, and `oszczędzasz` is its di
 **Internal data fetched** — the checkout's own row and one batched offer read; the price charged is the one
 copied at the choice, so a configuration change afterwards cannot move a total nobody re-chose.
 
-<!-- evidence: docs/specs/checkout/log.md:28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:33-38, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:248-267 -->
+<!-- evidence: docs/specs/checkout/log.md:28, services/shopping/src/main/java/shop/shopping/checkout/CheckoutRepricing.java:21-29, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:166-173 -->
 
 ### 3.14 Only a configured method is offered, and only a feasible one may be chosen
 
@@ -193,7 +205,7 @@ absent from the list and answered as unknown, never as a second kind of refusal.
 **Internal data fetched** — nothing beyond the request: the policy is a total function over the catalogue, the
 content and the destination, and it reads no price.
 
-<!-- evidence: docs/specs/checkout/log.md:7, docs/specs/checkout/log.md:75, services/shopping/src/main/java/shop/shopping/checkout/DeliveryMethodsPolicy.java:18-26, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:27-32 -->
+<!-- evidence: docs/specs/checkout/log.md:7, docs/specs/checkout/log.md:75, services/shopping/src/main/java/shop/shopping/checkout/DeliveryMethodsPolicy.java:6, services/shopping/src/main/java/shop/shopping/checkout/FixtureDeliveryMethodsPolicy.java:14 -->
 
 The content half of that rule has no data behind it in this increment: no material states what makes content
 ineligible, both configured entries declare an empty content list, and the exclusion is reachable only through
@@ -211,7 +223,7 @@ checkout answers the same recipient as a prefill.
 **Internal data fetched** — the checkout's row; on `ordered`, one row per customer in the last-recipient store;
 the CRM is a best-effort contact write and a fallback source of the prefill, and never a veto.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:149-155, services/shopping/src/main/java/shop/shopping/checkout/LastRecipientStore.java:7-18, docs/specs/checkout/log.md:18 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:83-87, services/shopping/src/main/java/shop/shopping/checkout/LastRecipientStore.java:7, docs/specs/checkout/log.md:18 -->
 
 ### 3.16 Nothing crosses to fulfilment until every condition holds
 
@@ -224,7 +236,7 @@ read.
 **Internal data fetched** — nothing: the decision is a total function of the state, it writes nothing and it
 reads no clock, which is why the same state answers the same refusal every time.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:14-36, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:180-189 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:33-53, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:98-107 -->
 
 ### 3.17 Nobody confirms a number they never saw
 
@@ -235,7 +247,7 @@ refused with the three movements between the total the page showed and the total
 **Internal data fetched** — the checkout's row and the offer read; the total the page showed is reconstructed
 from the handover's product value and the frozen choice's price, because no column stores the rendered number.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:426-452, docs/specs/checkout/log.md:32 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:315-329, docs/specs/checkout/log.md:32 -->
 
 ### 3.18 The amount confirmed must equal the total, exactly
 
@@ -246,7 +258,7 @@ refused otherwise with both amounts named. No tolerance, no rounding, no convers
 **Internal data fetched** — nothing. Only the method reaches the order, because fulfilment's payment carries a
 method and no money.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:468-486, docs/specs/checkout/log.md:48 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:344-357, docs/specs/checkout/log.md:48 -->
 
 ### 3.19 One order per checkout, and it is never created twice
 
@@ -258,7 +270,7 @@ second order and never calls fulfilment again once the order is accepted.
 **Internal data fetched** — the frozen order the checkout stores, re-sent byte-identically on a retry; on a
 definite refusal from fulfilment the freeze is released and nothing is re-sent.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderComposition.java:22-40, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:191-219, docs/specs/checkout/11-checkout-http-api.md:221-223 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/OrderComposition.java:18, services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:109-137, docs/specs/checkout/11-checkout-http-api.md:221-223 -->
 
 ### 3.20 An accepted order closes the basket and remembers the recipient
 
@@ -270,5 +282,59 @@ the same transition, and a repeat writes nothing.
 **Internal data fetched** — the basket row and its summary, rewritten in the archive's transaction; the
 checkout's own row.
 
-<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:211-219, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:35-48, docs/specs/checkout/log.md:41 -->
+<!-- evidence: services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:129-137, services/shopping/src/main/java/shop/shopping/basket/BasketArchiveService.java:22-35, docs/specs/checkout/log.md:41 -->
+
+### 3.21 A listing and a query answer are one object, and a page past the end is refused
+
+**Inputs** — the category or the query text; the page and page size; the sort key; every other query parameter as
+a facet; the customer's authority.
+**Output** — one result set: the total, the page size used, the page count derived from the two, the order
+applied, the facet counts, the facets that were applied, the rows of this page and how many rows the page carries.
+A page past the last one is `404 PAGE_OUT_OF_RANGE` with the page asked for and the count the set holds, never a
+clamp to the last page; a query that matched nothing is `404 NO_RESULTS` carrying the applied facets, never an
+empty list.
+**Configuration** — the page size is the deployment's, seeded at 60, and a request may override it; nothing else.
+The facet groups and their counts are the provider's, and this service recomputes none of them.
+**Internal data fetched** — one provider read per answer. The page arithmetic, the sort fallback and the two
+refusals are this service's; every number about the set is the provider's.
+
+An unknown sort key is not an error: the answer falls back to `relevance` and says so in its state, because a
+customer who names an order the page does not know still wants to see the offers.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/ResultSet.java:6-17, services/shopping/src/main/java/shop/shopping/browsing/ResultSetState.java:3-15, services/shopping/src/main/java/shop/shopping/browsing/SortKey.java:5 -->
+
+### 3.22 The offer page answers content and delivery day in one request
+
+**Inputs** — the offer number; the provider's offer document; the configuration its date is walked with; the
+confirmation instant.
+**Output** — the offer's identity, variants, price, availability and seller, plus the delivery sentence: the day,
+the cut-off printed beside it, what delivery costs and the condition that made it free. An offer that cannot be
+shipped is still a page: the sentence is absent with its reason, and the offer's own price stays. Only an offer
+nobody sells is refused, as `404 OFFER_NOT_FOUND`.
+**Configuration** — the delivery rate table and the SMART label, both shared with the basket, and the probe
+switch that decides whether a caller may name the confirmation instant.
+**Internal data fetched** — the offer read, the one configuration the day is walked with, and the offer's own
+`fulfilment` block, which names the warehouse. No second call is made for the date: that is the defect the
+single-request answer exists to prevent.
+
+The channel that frees delivery is read from two different facts on two pages, and that is a real inconsistency
+of this deployment: the offer page reads the offer's own `SMART` badge, the basket reads the token's `channel`
+claim. A customer can therefore see delivery free in the basket and charged on the page.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/OfferView.java:27-33, services/shopping/src/main/java/shop/shopping/browsing/EtaView.java:11-17, services/shopping/src/main/java/shop/shopping/browsing/OfferView.java:70-76 -->
+
+### 3.23 A catalogue read writes nothing
+
+**Inputs** — the authority the token carries; the request's own words.
+**Output** — a body, or one of the three named read refusals. No basket is created, no stock is reserved and no
+observation is stored, so a read may be repeated as often as a page likes and leaves nothing behind.
+**Configuration** — the provider's address and its four fault profiles; no read is cached and none is retried.
+**Internal data fetched** — the provider's documents only; this service holds no catalogue, no facet and no
+count of its own.
+
+That is what makes the first add from a cold page two calls — the basket is created by `GET /baskets`, and the
+add is the `PATCH` that follows it. The offer route never creates a basket implicitly.
+
+<!-- evidence: services/shopping/src/main/java/shop/shopping/browsing/BrowsingService.java:51-55, services/shopping/src/test/java/shop/shopping/browsing/BrowsingNoReservationTest.java:23-24, docs/specs/browsing-delivery/15-basket-handoff.md:11-28 -->
+
 

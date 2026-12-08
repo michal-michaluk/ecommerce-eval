@@ -13,7 +13,7 @@ imported by `delivery-estimate.prove.md`). A reusable file is validated through 
 
 | Declaration | Fields |
 | --- | --- |
-| `delivery-time-configuration` | `version`, `country`, `time_zone`, `granularity`, `quantile`, `cap`, `weekend_days[]`, `holidays[]`, `cutoffs[warehouse, carrier, service, time]`, `transit[carrier, service, zone, days]` |
+| `delivery-time-configuration` | `version`, `country`, `time_zone`, `granularity`, `quantile`, `cap`, `weekend_days[]`, `holidays[]`, `default_lane{carrier, service}`, `default_delivery_zone`, `cutoffs[warehouse, carrier, service, time]`, `transit[carrier, service, zone, days]` |
 | `calendar` | `zone`, `weekend_days[]`, `holidays[]` — the projection the calculation actually walks |
 | `legs` | `carrier`, `service`, `zone`, `days`, `source` — the table the customer may be offered |
 

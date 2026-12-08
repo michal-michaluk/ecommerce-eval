@@ -19,11 +19,6 @@ import shop.fulfillment.kernel.ProcessingFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Elements 02, 08 and 16 behind the three commands of the processing resource: one scan closes one position and starts the
- * picking — and registers the order's one parcel (register D11) — packing needs picked positions, and readiness declares the
- * order done with both of its effects, once.
- */
 class ProcessingServiceTest {
 
     final FakeOrderProcessingRepository processings = new FakeOrderProcessingRepository();

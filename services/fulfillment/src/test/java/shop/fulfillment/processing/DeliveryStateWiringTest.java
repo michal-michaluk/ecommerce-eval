@@ -21,11 +21,6 @@ import shop.fulfillment.parcel.FakeCarrierPort;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * The consumed edge of element 02 end to end: the {@code delivery state notification} the parcel slice publishes reaches the
- * order, and the order answers {@code delivered} — so the state element 18 binds is reachable through the lane and not only
- * through the aggregate.
- */
 @IntegrationTest
 class DeliveryStateWiringTest {
 
@@ -55,7 +50,6 @@ class DeliveryStateWiringTest {
         assertThat(snapshots.findProcessing(processingId).state()).isEqualTo("delivered");
     }
 
-    /** The parcel this order carries, as the readiness command itself recorded it. */
     private ParcelId registeredParcel() {
         return recorded.of(DomainEvent.ReadyForDeliveryConfirmed.class).get(0).parcelId();
     }

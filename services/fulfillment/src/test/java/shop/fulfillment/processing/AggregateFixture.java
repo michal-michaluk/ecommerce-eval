@@ -4,10 +4,6 @@ import shop.fulfillment.kernel.Order;
 import shop.fulfillment.kernel.OrderFixture;
 import shop.fulfillment.kernel.ProcessingFixture;
 
-/**
- * The aggregate in the states the commands are decided on — each one reached through the commands themselves, never by
- * writing a field, so a test precondition is a legal history of the aggregate.
- */
 public class AggregateFixture {
 
     private AggregateFixture() {

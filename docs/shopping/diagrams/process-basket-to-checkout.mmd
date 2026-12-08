@@ -1,13 +1,17 @@
 %% The process a customer goes through, with the routes that carry each step.
-%% Drawn from: docs/specs/basket/prototypes/basket-api.prove.md (24 steps) and docs/specs/checkout/prototypes/checkout-api.prove.md (24 steps)
-%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:101-157      render, set quantity, remove, select
-%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:231-237      the handover
+%% Drawn from: docs/specs/browsing-delivery/prototypes/catalog-api.prove.md (5 steps) and offer-api.prove.md (4 steps)
+%% docs/specs/basket/prototypes/basket-api.prove.md (24 steps) and docs/specs/checkout/prototypes/checkout-api.prove.md (24 steps)
+%% services/shopping/src/main/java/shop/shopping/browsing/OfferController.java:51-57        the offer page: content and sentence in one answer
+%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:101-157          render, set quantity, remove, select
+%% services/shopping/src/main/java/shop/shopping/basket/ShipmentEstimates.java:75-85        one computed answer per shipment
+%% services/shopping/src/main/java/shop/shopping/basket/BasketService.java:231-237          the handover
 %% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:113-138   choose the delivery, save the recipient
 %% services/shopping/src/main/java/shop/shopping/checkout/CheckoutProcessService.java:154-202   the confirm, the freeze, the handover, the archive
-%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-33       the five conditions
-%% services/shopping/src/main/java/shop/shopping/order/BasketArchive.java:3-16           ordered closes the basket
+%% services/shopping/src/main/java/shop/shopping/checkout/CheckoutGuard.java:10-33         the five conditions
 flowchart LR
-  A["Customer opens the basket<br/>GET /baskets"] --> B["Basket shown<br/>content, totals, estimate"]
+  P["Customer browses<br/>GET /catalog/{id}, GET /search"] --> Q["Offer page, one request<br/>GET /offers/{offerNumber}<br/>content, price, delivery sentence"]
+  Q -->|"DODAJ DO KOSZYKA<br/>after GET /baskets"| A["Basket opened<br/>GET /baskets"]
+  A --> B["Basket shown<br/>content, totals,<br/>one estimate per shipment"]
   B --> C{"Add, change or remove?"}
   C -->|"add or set quantity"| D["PATCH /baskets/{id}/items/{offerId}"]
   C -->|"remove"| E["PATCH /baskets/{id}/items"]
@@ -16,7 +20,6 @@ flowchart LR
   E --> G
   F --> G
   G --> B
-  B -->|"nothing selected, blocked row, or inactive basket"| G
   B --> H["Customer goes to checkout<br/>PATCH /baskets/{id}/checkout"]
   H -->|"refused"| R["422, the basket is unchanged"]
   H -->|"a selection worth handing over"| I["Checkout opened<br/>GET /checkouts/{basketId}"]

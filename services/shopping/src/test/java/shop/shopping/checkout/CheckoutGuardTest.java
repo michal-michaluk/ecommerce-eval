@@ -19,23 +19,6 @@ import shop.shopping.money.MoneyFixture;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Element 10 as a table (G1–G16): every row states one checkout state and asserts the whole verdict — whether it is allowed, the
- * exact ordered {@code reasons[]} and the exact {@code missing[]} — so a row proves the condition, its order in the wire list and
- * the component paths beside it (D27, D37, D50).
- *
- * <p>The rows are the spec's own: G1 the complete checkout, G2 the delivery not chosen with C2 not applicable, G3 the invoice branch
- * adding requirements without moving the price, G4 an infeasible method, G5/G6 the recipient absent and incomplete behind one code,
- * G7 the invoice missing both company fields, G8 the consumer order, G9/G10 a line without details and a line no longer for sale,
- * G11 a {@code stale} line whose read answered and therefore blocks nothing, G12/G13 every applicable condition reported once each
- * in wire order, G14 an allowed verdict answered twice, G15 the page order differing from the evaluation order and G16 an allowed
- * state that carries no payment confirmation anywhere.
- *
- * <p>The rows outside the table pin what a row cannot: determinism with the state unchanged (G14, D27), the other {@code stale}
- * branch — a failed read leaves no identifiers, so C5 refuses (element 08 B-2/RULE-3) — C2 failing closed when element 09's list names
- * no verdict for the choice, the absence of any payment field on the state and of any total on the verdict (G16), the wire spelling
- * and order of the five codes, and the two shapes a verdict refuses to be built in (element 10 rule 1, §Reason codes).
- */
 class CheckoutGuardTest {
 
     @ParameterizedTest(name = "{0}")
@@ -162,10 +145,6 @@ class CheckoutGuardTest {
         return CheckoutGuardFixture.rows();
     }
 
-    /**
-     * The state of every row and the verdict it must answer, plus the builders a state is made of — all here because a state is
-     * wider than two parameters ({@code test.new-needs-factory}).
-     */
     public static final class CheckoutGuardFixture {
 
         static final String ONE_BOX = "ALLEGRO_ONE_BOX";
@@ -407,16 +386,6 @@ class CheckoutGuardTest {
             return new Money(amount, PLN);
         }
 
-        /**
-         * One row of the table: the state the decision reads and the verdict element 10 expects — allowed or not, the ordered codes,
-         * and the payload paths of the absent components.
-         *
-         * @param row     the row's identity, so a failed assertion names G13 rather than a payload
-         * @param state   the lines, the choice, element 09's verdicts, the recipient and its invoice block
-         * @param allowed whether every applicable condition is satisfied
-         * @param reasons the expected {@code reasons[]}, in wire order
-         * @param missing the expected {@code missing[]}, in element 11 §3's field order
-         */
         record Row(
                 String row,
                 GuardState state,

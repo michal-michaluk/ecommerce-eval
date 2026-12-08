@@ -1,8 +1,5 @@
 package shop.fulfillment.kernel;
 
-/**
- * The shop's product number, the id every warehouse and pick-list question is asked with.
- */
 public record ProductId(String value) {
 
     public ProductId {
