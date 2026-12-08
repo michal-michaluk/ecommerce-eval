@@ -128,7 +128,7 @@ row + outbox row" without either CDC or a distributed transaction.
 | R3 compaction | E2 | **PROVEN** | `kafka-configs --describe` on `fulfillment-process`, `parcel`, `basket`: `cleanup.policy=compact source=DYNAMIC_TOPIC_CONFIG` — none created by hand |
 | R4 per-service topics | E2 | **PROVEN** | each relay creates only its own service's topics on start (`topic-created topic=fulfillment-process`, `topic-created topic=parcel`; shopping found `basket` present) |
 | R5 adapter shape | E2 | **PROVEN** | `./gradlew test --tests '*Architecture*'` 28/28 and `sqt check` 0 errors in both services |
-| R6 e2e assertion | E4 | **PROVEN** | `docs/specs/publishing/prototypes/prove-publications.sh` exits 0 with one `OK` line per aggregate; prove answers HTTP, the record and its key are read from the broker after the outbox drains |
+| R6 e2e assertion | E4 | **PROVEN** | `prove run` on the three documents in `docs/specs/publishing/prototypes/` — 2 + 4 + 8 steps, each Kafka claim a `**kafka expect:**` step; `prove-publications.sh` only mints the tokens |
 | R7 no duplicate per change | E3 | **PROVEN after fix** | the gate's `replay published nothing` / `unchanged save added no row and no record` claims hold for both aggregates. Before the fix a no-op `PATCH` on a basket with items published a byte-identical record (offsets 12 and 13) |
 
 ## Negative control

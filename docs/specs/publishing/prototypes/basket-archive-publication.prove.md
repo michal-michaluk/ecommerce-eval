@@ -466,3 +466,19 @@ Status: 201
 - $.order.orderHash
 - $.order.placedAt
 - $.order.fulfilment.processingId
+
+## 8. The archive is a tombstone on the topic
+
+`archived` is the deletion: the listener turns that snapshot into a row with `payload = NULL`, and the
+sidecar publishes a Kafka **tombstone** — the record's value is `null`, which is what makes a compacted
+topic forget the key. No `filter by body` here: a tombstone has no body to filter on, and this run
+publishes exactly one.
+
+**timeout: 20s**
+**filter by body:** $ = null
+
+**kafka expect: basket**
+
+```json
+null
+```
