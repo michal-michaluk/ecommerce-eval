@@ -2,7 +2,7 @@
 #
 # Declared but not deployable: `services/catalog` has no outbox writer on this branch (its
 # `OfferEditor` lives on `feat/catalog-service`), so there is no table to decode and no `offer`
-# topic to fill. scripts/pgoutbox.sh refuses `up`/`down` for catalog and says so; `build` and
+# topic to fill. deploy/pgoutbox/pgoutbox.sh refuses `up`/`down` for catalog and says so; `build` and
 # `import` are image actions and work for any service.
 database:
   dsn: __DSN__

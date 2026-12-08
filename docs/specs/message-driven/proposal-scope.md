@@ -123,7 +123,7 @@ listed so the cost is visible, not because it is cheap.
 | `checkout/CheckoutController` response | drops `order.fulfilment.processingId` (option A) |
 | `tools/Outbox` | unchanged |
 | migration | none (the table already exists) |
-| `cli/pgoutbox/config/shopping.yaml` + `ensure_topics` | declare `order-intake` with `cleanup.policy=delete` |
+| `deploy/pgoutbox/shopping.yaml` + `ensure_topics` | declare `order-intake` with `cleanup.policy=delete` |
 | architecture test | new rule: a slice may not call fulfillment over HTTP (`FulfilmentOrderIntakeClient` gone proves it) |
 
 ### fulfillment (consumer)

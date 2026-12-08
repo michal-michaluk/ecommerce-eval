@@ -12,7 +12,7 @@ would match the creation record and compare it against the wrong golden.
 
 No step asserts "an unchanged save published nothing": absence is a timeout, not a claim. That case is
 `BasketOutboxTest`. Likewise "the topic is compacted" is a property of the topic, not of a message — it is
-asserted where the topic is created (`cli/pgoutbox/scripts/pgoutbox.sh`).
+asserted where the topic is created (`deploy/pgoutbox/pgoutbox.sh`).
 
 ```bash
 # from this directory; the cluster is expected up and the topics to exist already

@@ -13,7 +13,7 @@ row ever survives the commit.
 |---|---|---|---|
 | service (catalog / fulfillment / shopping) | Java 25, Spring Boot 4 | the business write, the `outbox` row, the `*Message` shape | existing Deployment |
 | `outbox` table | PostgreSQL, Liquibase | the durable publication intent | inside the service's database |
-| `cli/pgoutbox` | Go, `kubectl`-free sidecar: vendored `kubeops/pgoutbox` (logical replication) | slot/publication, WAL decode, topic from the `topic` column, key from `msg_key`, raw `payload`, tombstones | one Deployment per service database, `FROM scratch`, static binary |
+| `cli/pgoutbox` (workspace submodule; this repo keeps the glue in `deploy/pgoutbox`) | Go, `kubectl`-free sidecar: vendored `kubeops/pgoutbox` (logical replication) | slot/publication, WAL decode, topic from the `topic` column, key from `msg_key`, raw `payload`, tombstones | one Deployment per service database, `FROM scratch`, static binary |
 | Kafka | `apache/kafka:4.1.0` KRaft | compacted topics, one per aggregate | shop-wide cluster |
 
 ## Flow

@@ -10,6 +10,10 @@
 #   down    delete the Deployment and the Secret; `--purge` also drops the slot and the publication
 #   status  deployment, pods, and the replication lag measured on the slot
 #
+# The sidecar itself is a product of its own: the source, the Dockerfile and the Deployment shape are
+# the workspace submodule `cli/pgoutbox`. This directory is this repo's glue — the per-service configs
+# and the cluster-side actions the sidecar cannot do for itself.
+#
 # The sidecar cannot take its database URL from the environment: it reads a config file, and that
 # file carries the password, so it is built per service from the service's own *-db-* secret and
 # mounted out of a Secret.
@@ -31,8 +35,9 @@ case "$PURGE" in
   *) echo "pgoutbox: unknown option '$PURGE' (only --purge)" >&2; exit 2 ;;
 esac
 
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
-PGOUTBOX=$ROOT/cli/pgoutbox
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+HERE=$ROOT/deploy/pgoutbox
+PGOUTBOX=$(cd "$ROOT/../.." && pwd)/cli/pgoutbox
 export KUBECONFIG=${KUBECONFIG:-$ROOT/.agents/runtime/kubeconfig-shop.yaml}
 
 IMAGE=pgoutbox:latest
@@ -46,7 +51,7 @@ KAFKA_POD_SELECTOR=app=kafka
 BROKER=localhost:9092
 BROKER_BIN=/opt/kafka/bin
 PUBLICATION=outbox_pub
-SLOT=$(sed -n 's/^  *slot: *//p' "$PGOUTBOX/config/$SVC.yaml")
+SLOT=$(sed -n 's/^  *slot: *//p' "$HERE/$SVC.yaml")
 # The service's own login must not be able to open a replication connection, so the sidecar reads the
 # WAL through its own role: LOGIN + REPLICATION and SELECT on `outbox`, nothing else. Role names are
 # cluster-wide, so they are per service.
@@ -150,7 +155,7 @@ apply_config() {
   local tmp
   tmp=$(mktemp)
   chmod 600 "$tmp"
-  PGOUTBOX_DSN=$DSN python3 - "$PGOUTBOX/config/$SVC.yaml" "$tmp" <<'PY'
+  PGOUTBOX_DSN=$DSN python3 - "$HERE/$SVC.yaml" "$tmp" <<'PY'
 import os, sys
 text = open(sys.argv[1]).read()
 if "__DSN__" not in text:
@@ -161,7 +166,7 @@ PY
     --from-literal=role-password="$ROLE_PASSWORD" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
   CONFIG_SHA=$(shasum -a 256 "$tmp" | cut -d' ' -f1)
   rm -f "$tmp"
-  echo "pgoutbox: Secret $SVC/$SECRET written from config/$SVC.yaml"
+  echo "pgoutbox: Secret $SVC/$SECRET written from deploy/pgoutbox/$SVC.yaml"
 }
 
 # Idempotent, least privilege, and no credential is minted twice: the password already in the Secret is
@@ -217,83 +222,31 @@ ensure_topics() {
     [ "$policy" = compact ] ||
       { echo "pgoutbox: topic $topic exists with cleanup.policy='$policy', not compact — refusing to rewrite it" >&2; exit 1; }
     echo "pgoutbox: topic $topic is compact"
-  done <"$PGOUTBOX/config/$SVC.topics"
+  done <"$HERE/$SVC.topics"
 }
 
+# The Deployment shape is the product's — manifests/example.yaml in the submodule. This repo fills in
+# only what is its own: the namespace, the image, the Secret, and the two annotations that force a
+# rollout. An unchanged pod template is not rolled out, so a rebuilt :latest would keep running the
+# old process and an edited Secret would never be read; both annotations stay identical when nothing
+# changed.
 apply_deployment() {
-  cat <<EOF | kubectl apply -f - >/dev/null
-# One slot, one replica: Recreate, because two replicas would both decode the same slot.
-#
-# No probes: the image is FROM scratch, so there is no shell for an exec probe, and the sidecar
-# exposes no port to probe — the probe server was removed on purpose (see PROVENANCE.md). Process
-# liveness is the only readiness signal there is: the sidecar exits non-zero on every fatal
-# condition (lost stream, broker rejection, WAL decode failure) and kubelet restarts it. A pod that
-# is up while the broker is down is *not* taken out of rotation, because there is no broker to be
-# rotated away from and the slot must keep draining.
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: $DEPLOYMENT
-  namespace: $SVC
-  labels:
-    app: $DEPLOYMENT
-spec:
-  replicas: 1
-  strategy:
-    type: Recreate
-  selector:
-    matchLabels:
-      app: $DEPLOYMENT
-  template:
-    metadata:
-      labels:
-        app: $DEPLOYMENT
-      annotations:
-        # An unchanged pod template is not rolled out, so a rebuilt :latest would keep running the
-        # old process and an edited Secret would never be read: the image id and the config's
-        # checksum force the restart, and both stay identical when nothing changed.
-        pgoutbox/image: "$1"
-        pgoutbox/config: "$2"
-    spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 65532
-        runAsGroup: 65532
-        seccompProfile:
-          type: RuntimeDefault
-      containers:
-        - name: pgoutbox
-          image: $IMAGE
-          imagePullPolicy: IfNotPresent
-          args: ["-config", "/etc/pgoutbox/config.yaml"]
-          volumeMounts:
-            - name: config
-              mountPath: /etc/pgoutbox
-              readOnly: true
-          resources:
-            requests:
-              cpu: 50m
-              memory: 64Mi
-            limits:
-              cpu: 500m
-              memory: 256Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
-      volumes:
-        - name: config
-          secret:
-            secretName: $SECRET
-EOF
+  PGOUTBOX_NAMESPACE=$SVC PGOUTBOX_IMAGE=$IMAGE PGOUTBOX_SECRET=$SECRET \
+    PGOUTBOX_IMAGE_ID=$1 PGOUTBOX_CONFIG_SHA=$2 \
+    python3 - "$PGOUTBOX/manifests/example.yaml" <<'PY' | kubectl apply -f - >/dev/null
+import os, re, sys
+
+text = open(sys.argv[1]).read()
+
+sys.stdout.write(re.sub(r"\$\{(\w+)\}", lambda m: os.environ["PGOUTBOX_" + m.group(1)], text))
+PY
 }
 
 not_deployable() {
   cat >&2 <<EOF
 pgoutbox: $SVC is declared but not deployable — services/catalog has no outbox writer on this
 branch (OfferEditor lives on feat/catalog-service), so there is no outbox table to decode and no
-offer topic to fill. Its config stays at cli/pgoutbox/config/catalog.yaml for the branch that adds
+offer topic to fill. Its config stays at deploy/pgoutbox/catalog.yaml for the branch that adds
 that aggregate. Nothing was changed.
 EOF
 }
