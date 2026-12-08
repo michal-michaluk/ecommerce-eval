@@ -6,7 +6,9 @@
 #   /offers/{offerId}/review     — review process
 # POST = start / init / create · PATCH = edit · GET = read
 #
-# Usage: hurl --test --variable BASE_URL=http://localhost:8080 prototypes/catalog-http-api.hurl
+# DESIGN SKETCH — not runnable as shipped: it reads ten variables it never captures (F16) and two of its assertions predate the
+# served shapes (the `visible` field of the offer read, and the order that makes REVIEW_ALREADY_OPEN reachable). The executable
+# contract is services/catalog/e2e/catalog-http-api.hurl, run by `cd services/catalog && ./gradlew e2eHurl`.
 # Scopes: catalog-author, catalog-reviewer, catalog-photographer, catalog-sales
 
 # ── 0. Unauthenticated is refused ───────────────────────────────────────────────────────────────
@@ -292,7 +294,7 @@ Content-Type: application/json
 {}
 HTTP 409
 [Asserts]
-jsonpath "$.reason" == "MEDIA_PRIMARY_REQUIRED"
+jsonpath "$.reason" == "MEDIA_IMAGE_MISSING"
 
 # 409 — acceptance blocked by blocking findings, no override exists (09 R2)
 PATCH {{BASE_URL}}/offers/{{offer_with_findings}}/review
@@ -324,7 +326,9 @@ HTTP 409
 jsonpath "$.reason" == "PRICE_ALREADY_STARTED"
 
 # 409 — second open review for the same offer (04 RULE-1)
-POST {{BASE_URL}}/offers/{{offer_id}}/review
+# The offer is the one whose review the author started with an override above and nobody has decided yet: `{{offer_id}}` is removed
+# by now, and the request asks the offer first (12 D49, 17 RULE-3), so it would answer OFFER_REMOVED instead.
+POST {{BASE_URL}}/offers/{{offer_with_findings}}/review
 Authorization: Bearer {{author_token}}
 Content-Type: application/json
 {}

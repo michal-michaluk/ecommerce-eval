@@ -1,5 +1,10 @@
 spring:
   application.name: catalog
+  # 12 D18 — a request body is the components its command declares: an unknown component is `400 {errors[]}`. Service-wide, because
+  # the servlet stack reads every body with Boot's mapper; the documents keep the lenient one (tools.JsonConfiguration).
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
   datasource:
     driverClassName: org.postgresql.Driver
     hikari:
@@ -19,6 +24,29 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${JWT_ISSUER_URI:https://keycloak.auth/realms/iot}
+
+catalog:
+  events:
+    topic: catalog.offer.events.v1
+    bootstrap-servers: ${spring.kafka.bootstrap-servers:localhost:9092}
+    payload: snapshot
+  pricing:
+    activation-interval: PT60S
+    order: fixed-first
+    stacking: stacked
+  quality:
+    min-prose-chars: 1000
+    grammar:
+      enabled: false
+    required-parameters:
+      - prefix: [Dziecko, Zabawki, Klocki, LEGO]
+        parameters:
+          condition: { value-type: text, required: true }
+          childAge: { value-type: rangeFrom, required: true }
+          pieceCount: { value-type: integer, required: true }
+          gender: { value-type: enumSet, required: true }
+          certificates: { value-type: list, required: true }
+          safetyInfo: { value-type: text, required: true }
 
 server:
   shutdown: graceful

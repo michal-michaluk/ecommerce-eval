@@ -27,9 +27,9 @@ prose(draft) = sum(length(block.text) for paragraph blocks)
 | QP-7 | every `image` block references an existing media id | `description.blocks` | blocking |
 | QP-8 | media `position` contiguous from 1, at most one video | `media` | warning |
 | QP-9 | grammar / correctness validation | `description` | **out of scope** (Q1a: needs a new external technology; reserved as a `grammar-enabled` variant, unimplemented) |
-| QP-10 | every required parameter of the matched category is present | `description.parameters` | blocking |
-| QP-11 | a configured parameter's `valueType` matches the draft's | `description.parameters` | blocking |
-| QP-12 | a parameter is present that the category config does not name | `description.parameters` | warning |
+| QP-10 | every required parameter of the matched category is present | `parameters.<code>` | blocking |
+| QP-11 | a configured parameter's `valueType` matches the draft's | `parameters.<code>` | blocking |
+| QP-12 | a parameter is present that the category config does not name | `parameters.<code>` | warning |
 
 ### QP-6 threshold — derived from the LEGO sample (Q1b)
 
@@ -53,20 +53,35 @@ multi-block description, which is what the sample actually looks like. Heading t
 ```yaml
 catalog:
   quality:
-    minProseChars: 1000
-    requiredParameters:            # keyed by a categoryPath prefix; longest matching prefix wins
-      "[Dziecko, Zabawki, Klocki, LEGO]":
-        condition:    { valueType: text,     required: true }
-        childAge:     { valueType: rangeFrom, required: true }
-        pieceCount:   { valueType: integer,  required: true }
-        gender:       { valueType: enumSet,  required: true }
-        certificates: { valueType: list,     required: true }
-        safetyInfo:   { valueType: text,     required: true }
+    min-prose-chars: 1000
+    severity:                      # per-rule severity override; absent = 08's table
+      QP-8: warning                # | blocking  (the `strict-media` variant)
+    grammar:
+      enabled: false               # reserved, unimplemented (QP-9)
+    required-parameters:           # a list, not a map key: the prefix is a real list value
+      - prefix: [Dziecko, Zabawki, Klocki, LEGO]
+        parameters:                # declaration order is the report order for QP-10..QP-12
+          condition:    { value-type: text,      required: true }
+          childAge:     { value-type: rangeFrom, required: true }
+          pieceCount:   { value-type: integer,   required: true }
+          gender:       { value-type: enumSet,   required: true }
+          certificates: { value-type: list,      required: true }
+          safetyInfo:   { value-type: text,      required: true }
 ```
 
+This is the binding shape (`@ConfigurationProperties`, key `catalog.quality`): a list of `{prefix, parameters}`, because a category
+path is a list and a YAML map key cannot carry one (D33).
+
+- `required` has no default: an omitted key binds to `false`, so the category allows that parameter to be absent and QP-10 stays
+  silent for it. Every parameter of a blocking set therefore states `required: true` explicitly.
+- `severity` names a rule id and a severity word, both of which must exist: an unknown key (`QP-9`, a typo) or an unknown word fails
+  binding at startup and is never ignored, because a severity nobody reads is a silently misconfigured policy.
 - Ordering and matching: findings are ordered by rule number, then by the configuration's **declaration order** within one rule. The draft's `categoryPath` is matched against configured prefixes; the **longest matching prefix wins**;
   the first match is final (deterministic).
 - No match → no QP-10…QP-12 findings; universal rules still apply. One category (`LEGO`) is configured today.
+- A deeper prefix **inherits nothing**: the matched prefix's parameter set is the whole set. `[Dziecko, Zabawki, Klocki, LEGO, Star Wars]`
+  matches the LEGO entry only because that entry is its longest configured prefix, not because `Star Wars` adds rules. If a future category
+  needs the LEGO set plus its own, the configuration repeats the inherited parameters (binding composes, the policy does not).
 - Adding a category is a config change only — no code change, no migration.
 
 ## Parameter and value-object origins
@@ -75,8 +90,8 @@ catalog:
 |---|---|---|---|
 | DescriptionDraft | title, ids, parameters, blocks | Business concept | 01 ProductDescription (`Draft`) |
 | MediaSet | items, primary, position | Business concept | 02 Offer |
-| CategoryPath | path | Business concept | 02 Offer (draft) |
-| QualityConfig | minProseChars, requiredParameters | Configuration | config keys `catalog.quality.*` |
+| CategoryPath | path | Business concept | 01 ProductDescription (component of the value) |
+| QualityConfig | minProseChars, categories (per-category required parameters), severityOverrides | Configuration | config keys `catalog.quality.*` |
 
 ## Variants and configurations
 
@@ -85,6 +100,9 @@ catalog:
 | default | no match | QP-1…QP-8 + category rules | — |
 | grammar-enabled | config `catalog.quality.grammar.enabled = true` | QP-9 added — **not implemented**, needs a `poc` and an external service | config key `catalog.quality.grammar.enabled` |
 | strict-media | config `catalog.quality.severity.QP-8 = blocking` | QP-8 promoted to blocking (the name states the stricter behaviour) | config key `catalog.quality.severity.*` |
+
+Every variant above except `grammar-enabled` is implemented as a bound config property and covered by a scenario in this file's
+list (D29); `grammar-enabled` stays a documented key with no behaviour.
 
 ## Executable scenarios
 
@@ -132,9 +150,9 @@ draft:
     - { type: heading, text: "LEGO Star Wars SMART Play X-Wing Czerwona Piątka Luke'a 75423" }
     - { type: paragraph, text: "Odkryj nową galaktykę LEGO® Star Wars™ dzięki interaktywnej zabawce konstrukcyjnej …" }   # 620 chars
 media:
-  - { id: M-01, kind: image, position: 1, primary: true,  format: jpg }
-  - { id: M-02, kind: image, position: 2, primary: false, format: jpg }
-  - { id: M-03, kind: video, position: 3, primary: false, format: mp4 }
+  - { id: M-01, kind: image, position: 1, primary: true,  format: jpg, url: "https://cdn.example/M-01.jpg" }
+  - { id: M-02, kind: image, position: 2, primary: false, format: jpg, url: "https://cdn.example/M-02.jpg" }
+  - { id: M-03, kind: video, position: 3, primary: false, format: mp4, url: "https://cdn.example/M-03.mp4" }
 categoryPath: [Dziecko, Zabawki, Klocki, LEGO, Zestawy, Star Wars]
 ```
 
@@ -143,15 +161,16 @@ categoryPath: [Dziecko, Zabawki, Klocki, LEGO, Zestawy, Star Wars]
 ```yaml
 catalog:
   quality:
-    minProseChars: 1000
-    requiredParameters:
-      "[Dziecko, Zabawki, Klocki, LEGO]":
-        condition:    { valueType: text,      required: true }
-        childAge:     { valueType: rangeFrom, required: true }
-        pieceCount:   { valueType: integer,   required: true }
-        gender:       { valueType: enumSet,   required: true }
-        certificates: { valueType: list,      required: true }
-        safetyInfo:   { valueType: text,      required: true }
+    min-prose-chars: 1000
+    required-parameters:
+      - prefix: [Dziecko, Zabawki, Klocki, LEGO]
+        parameters:
+          condition:    { value-type: text,      required: true }
+          childAge:     { value-type: rangeFrom, required: true }
+          pieceCount:   { value-type: integer,   required: true }
+          gender:       { value-type: enumSet,   required: true }
+          certificates: { value-type: list,      required: true }
+          safetyInfo:   { value-type: text,      required: true }
 ```
 
 Matched prefix: `[Dziecko, Zabawki, Klocki, LEGO]` (longest of the configured prefixes; `…, Star Wars` is not configured).
