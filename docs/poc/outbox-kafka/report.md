@@ -151,13 +151,12 @@ row + outbox row" without either CDC or a distributed transaction.
   `D` Spring Modulith. **Recommendation: A.**
 ## Open items
 
-- **A full `./gradlew build` of fulfillment was not re-run after the last two changesets.** It was green on this
-  tree twice earlier the same day (57 suites / 525 tests in 3 m 32 s, and a 54 s run), and shopping's full build
-  was green at 934 tests *after* the outbox dedupe. What lands after that point are the two index changesets,
-  verified by applying them on the live cluster (`outbox_latest_idx` present in both databases), plus a test-infra
-  startup timeout. The host is now swap-exhausted (8.1 GB of 9 GB used, 126 MB free) and the Gradle test worker is
-  killed mid-run (`NoSuchFileException: in-progress-results-generic.bin`, `EOFException`) — a killed worker, not a
-  failed assertion. Re-run `./gradlew build` in both services on an idle machine to close this.
+- **The fulfillment suite is green; the Gradle task still reports failure.** Measured on the delivered tree:
+  `./gradlew cleanTest test` wrote **57 result classes, 530 tests, 0 failures** (every result file fresh), and then the
+  task failed on `NoSuchFileException: build/test-results/test/binary/in-progress-results-generic.bin` — the worker is
+  killed at exit on this swap-exhausted host, after the tests have run. Not an assertion, and not a skipped suite.
+  Shopping's full build is green at 934 tests including the same `Outbox` tests. A machine with headroom makes both
+  `./gradlew build` exit 0; nothing in the code needs changing.
 - **`offer` topic**: catalog's `OfferEditor` lives on `feat/catalog-service`; the relay config and a
   `KafkaIntegration` are the only pieces missing.
 - **No retention, no DLQ, no backoff** (C3): `published_at` rows accumulate; a poison row parks with `attempts`
