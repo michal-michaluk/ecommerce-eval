@@ -1,19 +1,19 @@
 package shop.fulfillment.parcel;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
 import shop.fulfillment.IntegrationTest;
+import shop.fulfillment.RecordedEvents;
 import shop.fulfillment.kernel.CarrierFixture;
 import shop.fulfillment.kernel.DomainEvent;
 import shop.fulfillment.kernel.Leg;
 import shop.fulfillment.kernel.LegState;
-import shop.fulfillment.kernel.OrderFixture;
 import shop.fulfillment.kernel.ParcelId;
 import shop.fulfillment.kernel.ProcessingFixture;
-import shop.fulfillment.kernel.RegistrationRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -24,10 +24,14 @@ class DocumentParcelRepositoryTest {
 
     @Autowired
     DocumentParcelRepository parcels;
+    @Autowired
+    RecordedEvents emitted;
+    @Autowired
+    EntityManager entityManager;
 
     @Test
     void storesTheAggregateAndReadsItBackWithItsLegs() {
-        parcels.save(aRegisteredParcel());
+        parcels.save(ParcelFixture.aRegisteredParcel(PARCEL_ID));
 
         assertThat(parcels.get(PARCEL_ID)).get().satisfies(parcel -> {
             Parcel snapshot = parcel.toSnapshot();
@@ -43,7 +47,7 @@ class DocumentParcelRepositoryTest {
 
     @Test
     void appliesALegToTheStoredAggregate() {
-        parcels.save(aRegisteredParcel());
+        parcels.save(ParcelFixture.aRegisteredParcel(PARCEL_ID));
         ParcelEditor stored = parcels.get(PARCEL_ID).orElseThrow();
 
         stored.applyNotification(CarrierFixture.aLegObservation(Leg.L3));
@@ -58,7 +62,7 @@ class DocumentParcelRepositoryTest {
         ParcelId minted = parcels.nextIdentity();
 
         assertThat(minted.value()).matches("PCL-\\d{4}-\\d{4}");
-        parcels.save(aRegisteredParcel());
+        parcels.save(ParcelFixture.aRegisteredParcel(PARCEL_ID));
         assertThat(parcels.awaitingDelivery()).extracting(parcel -> parcel.toSnapshot().parcelId())
                 .contains(PARCEL_ID);
     }
@@ -76,7 +80,7 @@ class DocumentParcelRepositoryTest {
 
     @Test
     void publishesTheEventsOfOneWriteOnce() {
-        ParcelEditor parcel = aRegisteredParcel();
+        ParcelEditor parcel = ParcelFixture.aRegisteredParcel(PARCEL_ID);
 
         List<DomainEvent> emitted = DocumentParcelRepository.eventsEmittedFrom(parcel);
 
@@ -84,9 +88,44 @@ class DocumentParcelRepositoryTest {
         assertThat(parcel.events).isEmpty();
     }
 
-    private static ParcelEditor aRegisteredParcel() {
-        RegistrationRequest request = CarrierFixture.aRegistrationRequest();
-        return ParcelEditor.registerFor(PARCEL_ID, ProcessingFixture.PROCESSING_ID, request,
-                CarrierFixture.aRegistration(), OrderFixture.PLACED_AT);
+    @Test
+    void publishesTheSnapshotOfAChangedSave() {
+        ParcelEditor parcel = ParcelFixture.aRegisteredParcel(PARCEL_ID);
+
+        parcels.save(parcel);
+
+        assertThat(emitted.of(Parcel.class)).containsExactly(parcel.toSnapshot());
+    }
+
+    @Test
+    void publishesTheSnapshotOfAChangeThatRecordedNoEvent() {
+        saved(ParcelFixture.aRegisteredParcel(PARCEL_ID));
+        ParcelEditor parcel = rehydrated();
+        parcel.applyNotification(CarrierFixture.aLegObservation(Leg.L3));
+        DocumentParcelRepository.eventsEmittedFrom(parcel);
+
+        saved(parcel);
+
+        assertThat(emitted.of(Parcel.class)).hasSize(2);
+        assertThat(emitted.of(Parcel.class).get(1).legState()).isEqualTo(LegState.ASSIGNED_TO_PICKUP);
+    }
+
+    @Test
+    void publishesNothingForASaveThatChangedNothing() {
+        saved(ParcelFixture.aRegisteredParcel(PARCEL_ID));
+
+        saved(rehydrated());
+
+        assertThat(emitted.of(Parcel.class)).hasSize(1);
+    }
+
+    private void saved(ParcelEditor parcel) {
+        parcels.save(parcel);
+        entityManager.flush();
+        entityManager.clear();
+    }
+
+    private ParcelEditor rehydrated() {
+        return parcels.get(PARCEL_ID).orElseThrow();
     }
 }

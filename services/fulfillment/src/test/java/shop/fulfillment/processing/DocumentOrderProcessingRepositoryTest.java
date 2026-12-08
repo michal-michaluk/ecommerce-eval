@@ -5,6 +5,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import shop.fulfillment.IntegrationTest;
 import shop.fulfillment.RecordedEvents;
@@ -31,6 +32,8 @@ class DocumentOrderProcessingRepositoryTest {
     EntityManager entityManager;
     @Autowired
     EntityManagerFactory entityManagerFactory;
+    @Autowired
+    JdbcTemplate jdbc;
 
     @Test
     void roundTripsTheProcessingThroughItsDocument() {
@@ -105,11 +108,35 @@ class DocumentOrderProcessingRepositoryTest {
     }
 
     @Test
-    void publishesNothingForASaveThatRecordedNothing() {
+    void publishesTheSnapshotOfAChangedSave() {
+        OrderFulfillmentProcess processing = AggregateFixture.anAssignedProcessing();
+
+        saved(processing);
+
+        assertThat(emitted.of(OrderProcessing.class)).containsExactly(processing.toSnapshot());
+    }
+
+    @Test
+    void publishesTheSnapshotOfAChangeThatRecordedNoEvent() {
+        saved(AggregateFixture.aPendingProcessing());
+        OrderFulfillmentProcess processing = processings.get(ProcessingFixture.PROCESSING_ID.value()).orElseThrow();
+        processing.assignTo(ProcessingFixture.EMPLOYEE);
+        DocumentOrderProcessingRepository.eventsEmittedFrom(processing);
+
+        saved(processing);
+
+        assertThat(emitted.of(OrderProcessing.class)).hasSize(2);
+        assertThat(emitted.of(OrderProcessing.class).get(1).state()).isEqualTo(ProcessingState.ASSIGNED);
+        assertThat(emitted.of(DomainEvent.EmployeeAssigned.class)).isEmpty();
+    }
+
+    @Test
+    void publishesNothingForASaveThatChangedNothing() {
         saved(AggregateFixture.aPendingProcessing());
         saved(processings.get(ProcessingFixture.PROCESSING_ID.value()).orElseThrow());
 
-        assertThat(emitted.of(DomainEvent.EmployeeAssigned.class)).isEmpty();
+        assertThat(emitted.of(OrderProcessing.class)).hasSize(1);
+        assertThat(emitted.of(DomainEvent.OrderProcessingStarted.class)).hasSize(1);
     }
 
     @Test
@@ -133,8 +160,11 @@ class DocumentOrderProcessingRepositoryTest {
 
     @Test
     void refusesAStaleWriteOfTheSameRow() {
-        TestTransaction.transactional(() -> processings.save(AggregateFixture.pendingProcessingAs(STALE,
-                shop.fulfillment.kernel.OrderFixture.anOrder("sha256:stale-write"))));
+        TestTransaction.transactional(() -> {
+            processings.save(AggregateFixture.pendingProcessingAs(STALE,
+                    shop.fulfillment.kernel.OrderFixture.anOrder("sha256:stale-write")));
+            jdbc.update("delete from outbox where msg_key = ?", STALE.value());
+        });
         EntityManager first = entityManagerFactory.createEntityManager();
         EntityManager second = entityManagerFactory.createEntityManager();
         try {

@@ -42,3 +42,11 @@ databaseChangeLog:
   - include:
       file: db/changelog/0004-last-recipient.yaml
       relativeToChangelogFile: false
+
+  - include:
+      file: db/changelog/0005-outbox.yaml
+      relativeToChangelogFile: false
+
+  - include:
+      file: db/changelog/0006-outbox-latest-index.yaml
+      relativeToChangelogFile: false

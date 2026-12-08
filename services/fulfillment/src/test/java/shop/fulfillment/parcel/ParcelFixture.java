@@ -5,7 +5,11 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
+import shop.fulfillment.kernel.CarrierFixture;
 import shop.fulfillment.kernel.CarrierPort;
+import shop.fulfillment.kernel.OrderFixture;
+import shop.fulfillment.kernel.ParcelId;
+import shop.fulfillment.kernel.ProcessingFixture;
 
 public class ParcelFixture {
 
@@ -33,6 +37,11 @@ public class ParcelFixture {
                 .senderCountry("")
                 .weightGrams(WEIGHT_GRAMS)
                 .build();
+    }
+
+    public static ParcelEditor aRegisteredParcel(ParcelId parcelId) {
+        return ParcelEditor.registerFor(parcelId, ProcessingFixture.PROCESSING_ID,
+                CarrierFixture.aRegistrationRequest(), CarrierFixture.aRegistration(), OrderFixture.PLACED_AT);
     }
 
     public static ParcelService service(ParcelRepository parcels, CarrierPort carrier) {

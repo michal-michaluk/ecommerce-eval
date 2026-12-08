@@ -67,3 +67,9 @@ databaseChangeLog:
   - include:
       file: db/changelog/0015-orders-list-progress.yaml
       relativeToChangelogFile: false
+  - include:
+      file: db/changelog/0016-outbox.yaml
+      relativeToChangelogFile: false
+  - include:
+      file: db/changelog/0017-outbox-latest-index.yaml
+      relativeToChangelogFile: false

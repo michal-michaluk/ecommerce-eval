@@ -1,0 +1,71 @@
+# The shopping relay: topic basket, database shopping.
+# `__DB_SECRET__` and `__IMAGE_ID__` are replaced per namespace by scripts/relay.sh:
+# the service's own *-db-* secret has keys jdbc-url, username and password.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: outbox-relay
+  namespace: shopping
+  labels:
+    app: outbox-relay
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: outbox-relay
+  template:
+    metadata:
+      labels:
+        app: outbox-relay
+      annotations:
+        outbox-relay/image: "__IMAGE_ID__"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: relay
+          image: outbox-relay:latest
+          imagePullPolicy: IfNotPresent
+          args: ["serve"]
+          env:
+            - name: JDBC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: __DB_SECRET__
+                  key: jdbc-url
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: __DB_SECRET__
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: __DB_SECRET__
+                  key: password
+          volumeMounts:
+            - name: config
+              mountPath: /etc/outbox-relay
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: config
+          configMap:
+            name: outbox-relay

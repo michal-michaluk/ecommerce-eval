@@ -11,6 +11,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Year;
@@ -64,9 +65,13 @@ class DocumentParcelRepository implements ParcelRepository {
     }
 
     @Override
+    @Transactional
     public void save(ParcelEditor parcel) {
         List<DomainEvent> emitted = eventsEmittedFrom(parcel);
-        parcels.save(stored(parcel.toSnapshot()));
+        Parcel snapshot = parcel.toSnapshot();
+        if (write(snapshot)) {
+            publisher.publishEvent(snapshot);
+        }
         emitted.forEach(event -> publisher.publishEvent(event));
     }
 
@@ -96,10 +101,12 @@ class DocumentParcelRepository implements ParcelRepository {
                 new ArrayList<>(snapshot.unmappedPayloads()), snapshot.legState(), snapshot.collectionHandle());
     }
 
-    private ParcelEntity stored(Parcel snapshot) {
-        return parcels.findById(snapshot.parcelId().value())
-                .orElseGet(() -> new ParcelEntity(snapshot.parcelId().value()))
-                .setSnapshot(snapshot);
+    private boolean write(Parcel snapshot) {
+        Optional<ParcelEntity> stored = parcels.findById(snapshot.parcelId().value());
+        boolean changed = stored.map(row -> !snapshot.equals(row.snapshot())).orElse(true);
+        parcels.save(stored.orElseGet(() -> new ParcelEntity(snapshot.parcelId().value()))
+                .setSnapshot(snapshot));
+        return changed;
     }
 
     interface ParcelRows extends JpaRepository<ParcelEntity, String> {

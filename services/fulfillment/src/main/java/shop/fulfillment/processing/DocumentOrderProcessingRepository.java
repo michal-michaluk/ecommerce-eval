@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Year;
@@ -69,9 +70,13 @@ class DocumentOrderProcessingRepository implements OrderProcessingRepository {
     }
 
     @Override
+    @Transactional
     public void save(OrderFulfillmentProcess processing) {
         List<DomainEvent> emitted = eventsEmittedFrom(processing);
-        processings.save(stored(processing.toSnapshot()));
+        OrderProcessing snapshot = processing.toSnapshot();
+        if (write(snapshot)) {
+            publisher.publishEvent(snapshot);
+        }
         emitted.forEach(event -> publisher.publishEvent(event));
     }
 
@@ -88,10 +93,12 @@ class DocumentOrderProcessingRepository implements OrderProcessingRepository {
                 snapshot.heldState(), new ArrayList<>(snapshot.issues()));
     }
 
-    private OrderProcessingEntity stored(OrderProcessing snapshot) {
-        return processings.findById(snapshot.processingId().value())
-                .orElseGet(() -> new OrderProcessingEntity(snapshot.processingId().value()))
-                .setSnapshot(snapshot);
+    private boolean write(OrderProcessing snapshot) {
+        Optional<OrderProcessingEntity> stored = processings.findById(snapshot.processingId().value());
+        boolean changed = stored.map(row -> !snapshot.equals(row.snapshot())).orElse(true);
+        processings.save(stored.orElseGet(() -> new OrderProcessingEntity(snapshot.processingId().value()))
+                .setSnapshot(snapshot));
+        return changed;
     }
 
     interface Processings extends JpaRepository<OrderProcessingEntity, String> {

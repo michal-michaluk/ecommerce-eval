@@ -12,6 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -45,10 +46,14 @@ class DocumentBasketRepository implements BasketRepository {
     }
 
     @Override
+    @Transactional
     public void save(BasketEditor basket) {
         List<DomainEvent> emitted = eventsEmittedFrom(basket);
-        write(basket.toSnapshot());
-        emitted.forEach(event -> publisher.publishEvent(event));
+        Basket snapshot = basket.toSnapshot();
+        if (write(snapshot)) {
+            publisher.publishEvent(snapshot);
+        }
+        emitted.forEach(publisher::publishEvent);
     }
 
     static List<DomainEvent> eventsEmittedFrom(BasketEditor basket) {
@@ -63,14 +68,17 @@ class DocumentBasketRepository implements BasketRepository {
                 new ArrayList<>(snapshot.items()), snapshot.state(), snapshot.revision(), snapshot.lastHandover());
     }
 
-    private void write(Basket snapshot) {
+    private boolean write(Basket snapshot) {
+        Optional<BasketEntity> stored = baskets.findById(snapshot.basketId().value());
+        boolean changed = stored.map(row -> !snapshot.equals(row.snapshot())).orElse(true);
         try {
-            baskets.saveAndFlush(stored(snapshot));
+            baskets.saveAndFlush(stored.orElseGet(() -> new BasketEntity(snapshot)).setSnapshot(snapshot));
         } catch (OptimisticLockingFailureException lost) {
             throw concurrentModification(snapshot, lost);
         } catch (DataIntegrityViolationException refused) {
             throw isSecondActiveBasket(refused) ? concurrentModification(snapshot, refused) : refused;
         }
+        return changed;
     }
 
     private static ShoppingException concurrentModification(Basket snapshot, RuntimeException cause) {
@@ -92,12 +100,6 @@ class DocumentBasketRepository implements BasketRepository {
             causes.add(cause);
         }
         return causes;
-    }
-
-    private BasketEntity stored(Basket snapshot) {
-        return baskets.findById(snapshot.basketId().value())
-                .orElseGet(() -> new BasketEntity(snapshot))
-                .setSnapshot(snapshot);
     }
 
     interface BasketRows extends JpaRepository<BasketEntity, String> {
