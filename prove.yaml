@@ -1,0 +1,40 @@
+# prove run configuration for this repo's scenarios (one environment per service).
+#
+# Run the scenarios through `./run-prove.sh <catalog|fulfillment|shopping|basket|all>`, never by hand:
+# prove resolves a variable in four tiers — capture > `--var` > the document's own `**vars:**` block >
+# this file's `env.<name>.vars` — so a value written in a scenario **beats** the value written here.
+# Every environment-derived value therefore travels as `--var` from the runner (base_url: the port the
+# cluster publishes; *_token: minted per run from Keycloak; est_from/est_to: `today+2`/`today+4` in
+# Europe/Warsaw) and the documents' defaults stay inert placeholders. What is left here is the one
+# thing a `--var` cannot express: the HTTP driver's bound.
+#
+# 30s, not less: the first authenticated request of a cold pod is also its first JWKS fetch, and
+# Keycloak's first realm-key load can outlast a tight timeout. Lower it per run with `--timeout`,
+# never here.
+#
+# Config values are never substituted, so a `{{name}}` written in this file would reach the wire as
+# those literal characters. No secret is stored here: the tokens only ever arrive as `--var`.
+
+version: 1
+
+env:
+  catalog:
+    vars:
+      base_url: http://127.0.0.1:8080
+    drivers:
+      http:
+        request_timeout: 30s
+
+  fulfillment:
+    vars:
+      base_url: http://127.0.0.1:8081
+    drivers:
+      http:
+        request_timeout: 30s
+
+  shopping:
+    vars:
+      base_url: http://127.0.0.1:8082
+    drivers:
+      http:
+        request_timeout: 30s
