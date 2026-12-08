@@ -149,6 +149,33 @@ row + outbox row" without either CDC or a distributed transaction.
 
 - **Q1 — which outbox engine?** `A` in-house (F2) · `B` go-outbox as a Go sidecar · `C` Debezium ·
   `D` Spring Modulith. **Recommendation: A.**
+## Open items
+
+- **A full `./gradlew build` of fulfillment was not re-run after the last two changesets.** It was green on this
+  tree twice earlier the same day (57 suites / 525 tests in 3 m 32 s, and a 54 s run), and shopping's full build
+  was green at 934 tests *after* the outbox dedupe. What lands after that point are the two index changesets,
+  verified by applying them on the live cluster (`outbox_latest_idx` present in both databases), plus a test-infra
+  startup timeout. The host is now swap-exhausted (8.1 GB of 9 GB used, 126 MB free) and the Gradle test worker is
+  killed mid-run (`NoSuchFileException: in-progress-results-generic.bin`, `EOFException`) — a killed worker, not a
+  failed assertion. Re-run `./gradlew build` in both services on an idle machine to close this.
+- **`offer` topic**: catalog's `OfferEditor` lives on `feat/catalog-service`; the relay config and a
+  `KafkaIntegration` are the only pieces missing.
+- **No retention, no DLQ, no backoff** (C3): `published_at` rows accumulate; a poison row parks with `attempts`
+  rising. An alert on `max(attempts)` and a retention delete are follow-ups.
+- **The dedupe is not a mutual-exclusion lock.** Under READ COMMITTED two concurrent writers of the same key can
+  both insert; same-key writers are serialised today by the aggregate's `@Version`. A partial unique index would
+  close it and needs its own migration.
+- **`headers` is outside the dedupe identity** — latent until something writes a non-default header.
+
+## P4 — Provenance
+
+| Exp | Base mode | Workspace | Timebox planned / used |
+|---|---|---|---|
+| E1 | scrap (`/tmp/poc-outbox-go`) + live `shop-k3s` | no branch; evidence in `/tmp/poc-outbox-go/evidence` | 0.5 d / ~4 h, mostly the cluster's Kafka probe |
+| E2 | working tree (`feat/browsing-delivery`), serialized runs | `services/{fulfillment,shopping}` | 0.25 d / ~1.5 h |
+| E3 | live `shop-k3s` | same tree, deployed images | 0.5 d / ~1 h |
+| E4 | working tree | `docs/specs/publishing/` | 0.25 d / ~2 h — the gate found the dedupe defect |
+
 ## Q — Decisions
 
 **Answered by the operator:** Q1 = `B` (go-outbox as a Go sidecar). F2 (in-house relay) and F4
