@@ -2,9 +2,15 @@
 
 ## Status
 
-- **Status:** `P4 in progress` — Q1 answered: **B (go-outbox as a Go sidecar)**, E1 PROVEN
+- **Status:** `P8 close loop — closed` (P1–P5 done, P6 amends the blueprint in place, P7 landed, P8 gates green)
+- **Q1:** answered **B — go-outbox as a Go sidecar** (F2 in-house and F4 Debezium rejected; F3 Modulith out by the operator's own condition)
 - **Target blueprint:** `microservice-java-spring` (`services/*/AGENTS.md`)
 - **Prior art:** none in this repo (no outbox, no producer, no topic declaration anywhere)
+- **Shipped:** `eval/ecommerce` `30b6f7d`, `blueprints` `bcf6761`, decision record `docs/decisions/outbox-to-kafka.md`
+
+Phases are the `poc` skill's: P1 goal · P2 research · P3 pool · P4 experiment · P5 converge · P6 blueprint ·
+P7 migration · P8 close loop. P4 closed when E4's gate went green; the report kept an older header for
+too long, which read as if the pool were still running.
 
 ## P1 — Goal, decision rules, non-goals
 
@@ -174,6 +180,38 @@ row + outbox row" without either CDC or a distributed transaction.
 | E2 | working tree (`feat/browsing-delivery`), serialized runs | `services/{fulfillment,shopping}` | 0.25 d / ~1.5 h |
 | E3 | live `shop-k3s` | same tree, deployed images | 0.5 d / ~1 h |
 | E4 | working tree | `docs/specs/publishing/` | 0.25 d / ~2 h — the gate found the dedupe defect |
+
+## P5 — Converged shape
+
+**Architecture.** `docs/poc/outbox-kafka/architecture.md` — boundaries, moving parts, deployment units, port seams.
+**Contracts.** `docs/poc/outbox-kafka/contracts.md` — the outbox table, the `*Message` records, the topic list, the relay config.
+
+| Property | What it buys | Proof |
+|---|---|---|
+| one transaction over business row + intent | no lost snapshot when the broker is down, no 5xx because Kafka is slow | E1 R-d, E2 |
+| polling relay, not CDC | no replication slot, no Kafka Connect, each service green on its own | E1 |
+| `key = aggregate id`, topic per aggregate | compaction keeps the last snapshot per aggregate | E1 R-a/R-c |
+| topics declared in code | no hand-created topics, per service | E1 R-b |
+| the service holds no broker client | shopping keeps D39; catalog/fulfillment lose nothing | `services/shopping/AGENTS.md:5-7` |
+
+**Accepted trade-offs.** C1 no tombstone · C2 publisher/keying ours · C3 no prune/DLQ/backoff · C4 one more
+deployment unit · C5 a 12-day-old single-author dependency pinned at `v0.1.1`. `docs/decisions/outbox-to-kafka.md`
+records them.
+**Limitations carried forward.** `offer` needs catalog's aggregate (`feat/catalog-service`); the dedupe is not a
+lock; `headers` is outside the dedupe identity.
+**POC branch.** No spike branch — E1 lived in the scrap dir `/tmp/poc-outbox-go` and its evidence is there;
+nothing was merged into the tree.
+
+## P7/P8 — what landed and how it is gated
+
+| Rule | Gate that keeps it true |
+|---|---|
+| R1 atomicity | `*KafkaIntegrationTest` (committed save, rollback leaves no row) |
+| R2/R7 one record per change, no duplicate | `docs/specs/publishing/prototypes/prove-publications.sh` |
+| R3 compaction | same gate reads `cleanup.policy` back from the broker |
+| R4 per-service topics | each relay config declares only its own |
+| R5 adapter shape | `./gradlew test --tests '*Architecture*'` + `sqt check` |
+| R6 e2e | the same gate, one `OK` line per aggregate |
 
 ## Q — Decisions
 
