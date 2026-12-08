@@ -230,3 +230,45 @@ nothing was merged into the tree.
   message per change); `B` `*Integration` listens to `DomainEvent` and reads the snapshot back.
 - **Q5 — topic names.** `fullfilment-process` is misspelled; proposed `fulfillment-process`,
   `basket`, `offer`.
+
+## P6 — Pivot: the transport becomes CDC (`cli/pgoutbox`)
+
+**Decision changed after the first increment.** The operator's requirement moved from "polling relay"
+to "read by replication": the table is a write-ahead intent, not storage, and the service decides
+whether a row accumulates or is deleted. `relay/` (go-outbox polling + `published_at`) is superseded
+by `cli/pgoutbox` — a vendored fork of `kubeops/pgoutbox` (itself a fork of `ihippik/wal-listener`),
+pinned at `2c129da4`, Apache-2.0, reshaped to this contract.
+
+### What the fork had to change (verified against its source)
+
+| Fork as shipped | Our contract |
+|---|---|
+| topic = `schemas.<schema>.tables.<table>` or `topicsMap` (per **table**) | topic = the row's `topic` column |
+| Kafka producer never sets `Key`, `NewRandomPartitioner` | key = the row's `msg_key`, hash partitioner |
+| value = the whole `Event` envelope as JSON | value = the row's `payload`, byte-identical |
+| every action published | `INSERT` only |
+
+Two defects found in the fork while adapting it, both fixed and mutation-tested:
+
+- the keepalive branch assigned `ServerWALEnd` into the stored LSN, so the standby status could
+  confirm WAL that was never sent to the broker — a silent loss window;
+- acks were sent per frame rather than at the commit boundary.
+
+### Evidence, live cluster
+
+| Claim | Observation |
+|---|---|
+| topic from the column | `INSERT INTO outbox (topic,msg_key,payload) VALUES ('fulfillment-process','OP-POC-1',convert_to('{"poc":true,"n":1}','UTF8'))` → `Offset:8 key OP-POC-1 {"poc":true,"n":1}` |
+| key from `msg_key` | same record |
+| payload byte-identical | same record, 18 bytes, no envelope |
+| **INSERT + DELETE in one transaction still publishes** | `begin; insert …'OP-POC-2'…; delete …'OP-POC-2'; commit;` → table keeps **0** such rows, topic carries `Offset:10 key OP-POC-2` |
+| at-least-once, visible | the slot replayed after an unacked shutdown: `Offset:8` and `Offset:9` are byte-identical. Compaction absorbs it |
+
+### Traps found on the way
+
+| Trap | Solution |
+|---|---|
+| `wal_level` was `replica`; logical decoding cannot start | `ALTER SYSTEM SET wal_level='logical'` + restart **the postgres process inside the pod** (`pg_ctl restart`) so the `emptyDir` survives; the harness manifest now sets `-c wal_level=logical` for every fresh instance |
+| editing the postgres manifest rolled the Deployment → new `emptyDir` → every database wiped | services restarted so Liquibase recreated the schema; publications re-created. The dev databases are disposable by design, but this is a trap worth knowing |
+| bootstrapping Kafka through a port-forward fails: the broker advertises `catalog-kafka.catalog.svc.cluster.local`, which does not resolve on the host | run the consumer **in-cluster**; a port-forward only works if the advertised listener is reachable |
+| the vendored module landed in the workspace `cli/`, where every entry is a git submodule | it belongs to the ecommerce repo: `eval/ecommerce/cli/pgoutbox` |
