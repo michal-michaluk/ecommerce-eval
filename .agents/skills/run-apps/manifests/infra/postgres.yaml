@@ -88,7 +88,11 @@ spec:
           type: RuntimeDefault
       containers:
         - name: postgres
-          image: docker.io/library/postgres:16
+          # alpine: its layers carry no whiteouts, so `k3s-cluster-import` can unpack it
+          # in the sandbox. postgres:16 and :18 both fail there on
+          # `etc/alternatives/.wh.pager.1.gz` (operation not permitted) and then hang on a
+          # registry pull. The init script below is POSIX sh and runs unchanged.
+          image: docker.io/library/postgres:16-alpine
           imagePullPolicy: IfNotPresent
           # Logical decoding is what cli/pgoutbox consumes: without `wal_level=logical` the WAL carries
           # no row images and a replication slot cannot be created. It is not a runtime-changeable
