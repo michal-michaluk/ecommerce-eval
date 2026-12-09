@@ -343,6 +343,7 @@ fails on that assertion by design.
 | `postgresql` pod restarts or never becomes Ready | its init script failed — `kubectl -n catalog logs deploy/postgresql --previous --tail 40`; a bad line in `databases.txt` is the usual cause |
 | app logs `database "fulfillment" does not exist` | the init did not run on this data directory — `createdb` by hand as described above, or `stop` then `deploy` |
 | `status` shows `legacy container catalog-k3s PRESENT` | the old per-service cluster is still on the machine; `deploy` or `stop` removes it |
+| infra pods stuck in `ContainerCreating` on `Pulling image` (native k3s) | containerd pulls the shared images from the registry itself and can hang for minutes. Pre-seed them: `podman pull <images>` → `k3s-cluster-up` → `podman save <img> \| sudo -n /usr/local/bin/k3s-cluster-import` → `deploy` — the import cannot run before the cluster, `containerd.sock` does not exist yet. |
 | app logs `Couldn't find a token issuer` | Keycloak not Ready yet or `KC_HOSTNAME` changed; `rollout status deployment/keycloak -n catalog` |
 | `port 8080/8081/8082 is already taken by pid …` | a foreign process holds the port; `stop` refuses to kill it — free it yourself |
 | `auth` 401 `invalid_grant` | the realm was imported before the ConfigMap existed, or the realm set changed without a Keycloak restart (`stop`, then `deploy`) |
