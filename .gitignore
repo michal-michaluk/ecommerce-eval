@@ -36,3 +36,6 @@ docs/raw/*.mp4
 # JVM crash logs (a crashed test JVM, never a source of truth)
 hs_err_pid*.log
 replay_pid*.log
+
+# audit artifacts (audit skill)
+.audit/

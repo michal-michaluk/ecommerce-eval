@@ -74,3 +74,12 @@ and the touched docs above still match the code.
 
 New service: `scaffold generate microservice-java-spring services/<name> micro_name=<package> db_name=<name>`,
 then add its row above.
+
+<br />
+
+## Property-based testing
+
+`docs/pbt/` explains property-based testing on two real policies of `services/fulfillment`
+(`PickListCalculation`, `ReadyForDeliveryDecision`): the claims, their evidence in spec and code, and what they give
+the business. Read it before writing a property test, and keep a property list in step with the spec it encodes.
+No PBT library is on the classpath yet — `net.jqwik:jqwik` is the Java option.
