@@ -7,8 +7,8 @@
 # `--dry-run` does the whole environment half — cluster verdict and port, token mint, the variable-tier
 # assertion and the four route probes — then prints the prove command line with the tokens masked,
 # without executing it. `--dry-run` and `--help` are stripped wherever they appear; everything else is
-# forwarded to `prove run` verbatim, so `--format json`, `--keep-going` and `--step '<heading>'` work
-# unchanged. Scenario files resolve against docs/specs/checkout (the directory the contract's own command
+# forwarded to `prove run` verbatim, so `--format json` and `--keep-going` work unchanged. Scenario
+# files resolve against docs/specs/checkout (the directory the contract's own command
 # block runs from), then against the caller's directory, and a file argument replaces the default
 # prototypes/checkout-api.prove.md.
 #
@@ -66,8 +66,7 @@ usage: prove-local.sh [--dry-run] [--help] [prove run arguments]
               (basket D29) — a dry run is not side-effect free.
   --help      this text
 
-Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, `--step '<heading>'`, and
-scenario files, which resolve against docs/specs/checkout first and the caller's directory second (a file
+Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, and scenario files, which resolve against docs/specs/checkout first and the caller's directory second (a file
 argument replaces the default prototypes/checkout-api.prove.md). The exit code is prove's own: 0 pass,
 1 mismatch, 2 config, 3 input, 4 rate limit.
 

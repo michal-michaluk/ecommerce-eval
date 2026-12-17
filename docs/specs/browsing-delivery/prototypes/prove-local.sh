@@ -19,8 +19,8 @@
 # `--dry-run` does the whole environment half — cluster verdict and port, the provider's answer, the
 # token mint, the variable-tier assertion and the route probes — then prints one prove command line per
 # document with the token masked, without executing it. `--dry-run` and `--help` are stripped wherever
-# they appear; everything else is forwarded to `prove run` verbatim, so `--format json`, `--keep-going`
-# and `--step '<heading>'` reach it unchanged. Scenario files resolve against
+# they appear; everything else is forwarded to `prove run` verbatim, so `--format json` and
+# `--keep-going` reach it unchanged. Scenario files resolve against
 # docs/specs/browsing-delivery (the directory the contracts' own command blocks run from), then against
 # the caller's directory, and file arguments replace the four default documents.
 #
@@ -101,8 +101,7 @@ no argument (all three services, catalog first — the verdict counts every one 
 provider's own build/load/apply commands and its `8090` port-forward, which this runner prints verbatim
 when its pod is missing. `--dry-run` never substitutes for that first bring-up.
 
-Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, `--step '<heading>'`, and
-scenario files, which resolve against docs/specs/browsing-delivery first and the caller's directory second
+Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, and scenario files, which resolve against docs/specs/browsing-delivery first and the caller's directory second
 (file arguments replace the four default documents). Each document runs with its own `--var base_url`:
 catalog-api, search-api and offer-api on 8082, mock-provider on 8090. Each document is its own prove
 process, so stdout carries one prove output per document (`jq -s` reads the JSON of a `--format json` run
