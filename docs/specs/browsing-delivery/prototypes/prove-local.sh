@@ -2,7 +2,7 @@
 # The browsing contract against the local k3s cluster: one command, no hand-typed secret, no date typed
 # by hand. It starts nothing — the cluster must already be GREEN (`.agents/skills/run-apps`).
 #
-#   prove-local.sh [--dry-run] [--help] [prove run arguments]
+#   prove-local.sh [--dry-run] [--help] [prove execute arguments]
 #
 # GREEN is the skill's shop-wide verdict, not "shopping answers": it counts catalog and fulfillment too,
 # so `.agents/skills/run-apps/scripts/run-apps deploy shopping` on a cold machine leaves it RED and this
@@ -19,7 +19,7 @@
 # `--dry-run` does the whole environment half — cluster verdict and port, the provider's answer, the
 # token mint, the variable-tier assertion and the route probes — then prints one prove command line per
 # document with the token masked, without executing it. `--dry-run` and `--help` are stripped wherever
-# they appear; everything else is forwarded to `prove run` verbatim, so `--format json` and
+# they appear; everything else is forwarded to `prove execute` verbatim, so `--format json` and
 # `--keep-going` reach it unchanged. Scenario files resolve against
 # docs/specs/browsing-delivery (the directory the contracts' own command blocks run from), then against
 # the caller's directory, and file arguments replace the four default documents.
@@ -52,7 +52,7 @@
 # 18081 host forward, which writes `.agents/runtime/state.json` and appends
 # `.agents/runtime/logs/port-forward-keycloak.log`. All of it is gitignored and idempotent.
 #
-# Output: each document runs as its own `prove run` process, so stdout carries one prove output per
+# Output: each document runs as its own `prove execute` process, so stdout carries one prove output per
 # document, in the order named — with `--format json` that is one JSON text per document, four of them for
 # the default set, which `jq -s` reads as a stream. The runner's own `prove-local:` lines go to stderr for
 # exactly that reason. A failed document does not stop the others (four processes, no `--keep-going`
@@ -86,7 +86,7 @@ die() {
 
 usage() {
     cat <<'EOF'
-usage: prove-local.sh [--dry-run] [--help] [prove run arguments]
+usage: prove-local.sh [--dry-run] [--help] [prove execute arguments]
 
   --dry-run   check the cluster and its shopping port, the provider's answer, mint the customer token,
               verify the variable tiers, probe the three routes with and without a token, print the masked
@@ -101,7 +101,7 @@ no argument (all three services, catalog first — the verdict counts every one 
 provider's own build/load/apply commands and its `8090` port-forward, which this runner prints verbatim
 when its pod is missing. `--dry-run` never substitutes for that first bring-up.
 
-Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, and scenario files, which resolve against docs/specs/browsing-delivery first and the caller's directory second
+Everything else is forwarded to `prove execute`: `--format json`, `--keep-going`, and scenario files, which resolve against docs/specs/browsing-delivery first and the caller's directory second
 (file arguments replace the four default documents). Each document runs with its own `--var base_url`:
 catalog-api, search-api and offer-api on 8082, mock-provider on 8090. Each document is its own prove
 process, so stdout carries one prove output per document (`jq -s` reads the JSON of a `--format json` run
@@ -404,7 +404,7 @@ if [[ $dry_run -eq 1 ]]; then
     printf 'prove-local: environment ready, prove not invoked:\n' >&2
     for document in "${documents[@]}"; do
         prepare_vars "$document"
-        cmd=(prove run --config "$here/prove.yaml" --env local "${vars[@]}" "$@" "$document")
+        cmd=(prove execute --config "$here/prove.yaml" --env local "${vars[@]}" "$@" "$document")
         for arg in "${cmd[@]}"; do
             printf ' %q' "${arg//"$customer_token"/REDACTED}"
         done
@@ -418,7 +418,7 @@ for document in "${documents[@]}"; do
     prepare_vars "$document"
     printf 'prove-local: %s\n' "$document" >&2
     code=0
-    prove run --config "$here/prove.yaml" --env local "${vars[@]}" "$@" "$document" || code=$?
+    prove execute --config "$here/prove.yaml" --env local "${vars[@]}" "$@" "$document" || code=$?
     [[ $code -eq 0 || $status -ne 0 ]] || status=$code
 done
 exit "$status"

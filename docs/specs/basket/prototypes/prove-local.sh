@@ -2,12 +2,12 @@
 # The basket contract against the local k3s cluster: one command, no hand-typed secret, no hard-coded
 # date. It starts nothing — the cluster must already be GREEN (`.agents/skills/run-apps`).
 #
-#   prove-local.sh [--dry-run] [--help] [prove run arguments]
+#   prove-local.sh [--dry-run] [--help] [prove execute arguments]
 #
 # `--dry-run` does the whole environment half — cluster verdict and port, token mint, date derivation,
 # the variable-tier assertion and both route probes — then prints the prove command line with the
 # tokens masked, without executing it. `--dry-run` and `--help` are stripped wherever they appear;
-# everything else is forwarded to `prove run` verbatim, so `--format json` and `--keep-going` work
+# everything else is forwarded to `prove execute` verbatim, so `--format json` and `--keep-going` work
 # unchanged. Scenario files resolve against docs/specs/basket (the directory
 # the contract's own command block runs from), then against the caller's directory, and a file argument
 # replaces the default prototypes/basket-api.prove.md.
@@ -48,7 +48,7 @@ die() {
 
 usage() {
     cat <<'EOF'
-usage: prove-local.sh [--dry-run] [--help] [prove run arguments]
+usage: prove-local.sh [--dry-run] [--help] [prove execute arguments]
 
   --dry-run   check the cluster and its shopping port, mint the tokens, derive the dates, verify the
               variable tiers, probe the basket route with both tokens, print the masked prove command
@@ -56,7 +56,7 @@ usage: prove-local.sh [--dry-run] [--help] [prove run arguments]
               auto-creates the customer's basket (D29) — a dry run is not side-effect free.
   --help      this text
 
-Everything else is forwarded to `prove run`: `--format json`, `--keep-going`, and scenario files, which resolve against docs/specs/basket first and the caller's directory second (a
+Everything else is forwarded to `prove execute`: `--format json`, `--keep-going`, and scenario files, which resolve against docs/specs/basket first and the caller's directory second (a
 file argument replaces the default prototypes/basket-api.prove.md). The exit code is prove's own:
 0 pass, 1 mismatch, 2 config, 3 input, 4 rate limit.
 
@@ -253,7 +253,7 @@ preflight
 
 if [[ $dry_run -eq 1 ]]; then
     printf 'prove-local: environment ready, prove not invoked:\n'
-    cmd=(prove run --config "$here/prove.yaml" --env local "${vars[@]}" "$@")
+    cmd=(prove execute --config "$here/prove.yaml" --env local "${vars[@]}" "$@")
     for arg in "${cmd[@]}"; do
         arg=${arg//"$customer_token"/REDACTED}
         arg=${arg//"$service_token"/REDACTED}
@@ -263,4 +263,4 @@ if [[ $dry_run -eq 1 ]]; then
     exit 0
 fi
 
-exec prove run --config "$here/prove.yaml" --env local "${vars[@]}" "$@"
+exec prove execute --config "$here/prove.yaml" --env local "${vars[@]}" "$@"
